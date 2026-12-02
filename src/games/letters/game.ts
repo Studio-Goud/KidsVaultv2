@@ -32,7 +32,7 @@ import {
 } from '../../render/look';
 import { isVowelUnit, spellingName } from './phonics';
 import {
-  firstEmpty, isSolved, LEVELS, makeQuestion, rngFor, sayLabel, starsFor, teachElsewhere,
+  chooseLabel, firstEmpty, isSolved, levelsFor, makeQuestion, rngFor, sayLabel, starsFor, teachElsewhere,
   teachFor, teachHelp, tileFits,
   type Level, type Question,
 } from './model';
@@ -52,6 +52,12 @@ const NL = (): boolean => lang() === 'nl';
 const T = (en: string, nl: string): string => (NL() ? nl : en);
 const nameOf = (l: Level): string => (NL() ? l.nameNl : l.name);
 const saveKey = (l: Level): string => `letters:${l.id}`;
+/**
+ * The ladder for the language the page opened in: the Dutch one, or since 2026-12-02 the American
+ * English one with its own words. The language is fixed for the life of a page (it is changed on
+ * the parent screen, which is a page of its own).
+ */
+const LEVELS: Level[] = levelsFor(NL());
 
 interface Hit { id: string; x: number; y: number; w: number; h: number }
 interface Rect { x: number; y: number; w: number; h: number }
@@ -82,7 +88,10 @@ const TEACH_FOR = 4.5;
 const HELP_AFTER = 2;
 
 /** The picture on each level's card on the ladder. */
-const LEVEL_PICS = ['kat', 'maan', 'huis', 'trein', 'pauw', 'schaap', 'fiets', 'boom', 'scene:cow'];
+const LEVEL_PICS = NL()
+  ? ['kat', 'maan', 'huis', 'trein', 'pauw', 'schaap', 'fiets', 'boom', 'scene:cow']
+  // cat, fish, bike, boat, tree, crab, snake, hat: a word from each English rung, by its drawing
+  : ['kat', 'vis', 'fiets', 'boot', 'boom', 'krab', 'slang', 'hoed', 'scene:cow'];
 
 export class Letters {
   private ctx: Ctx;
@@ -814,7 +823,7 @@ export class Letters {
     // the English word under the picture, in the English half of the game: it gives away nothing
     // about the Dutch spelling and it is the only way an English speaker knows what they are
     // looking at
-    if (!NL()) this.plate(this.q.en, r.x + r.w / 2, r.y + 20 * u, this.font('800', 12), 'rgba(45,62,42,0.85)', r.w);
+    if (!NL() && this.q.book === 'nl') this.plate(this.q.en, r.x + r.w / 2, r.y + 20 * u, this.font('800', 12), 'rgba(45,62,42,0.85)', r.w);
     // the word itself: written once it has been built, and written all along for a child who has
     // the help switched on. Both live on the picture, where there is always room for them.
     if (this.solved || (save.letters.spell && this.q.kind !== 'chop')) {
@@ -884,7 +893,7 @@ export class Letters {
     const line = q.kind === 'chop' ? t('lettersChop')
       : q.kind === 'sentence' ? t('lettersMakeSentence')
         : q.kind === 'ladder' ? t('lettersChangeOne')
-          : q.kind === 'choose' ? `${q.parts[q.focus] === 'ij' || q.parts[q.focus] === 'ei' ? 'ei' : 'au'} ${T('or', 'of')} ${q.parts[q.focus] === 'ij' || q.parts[q.focus] === 'ei' ? 'ij' : 'ou'}?`
+          : q.kind === 'choose' ? chooseLabel(q, NL())
             : t('lettersMakeWord');
     glassPanel(ctx, r.x, r.y, r.w, r.h, 14 * u, 0.9);
     ctx.textAlign = 'center';
@@ -956,7 +965,7 @@ export class Letters {
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(45,62,42,0.7)';
       ctx.font = this.font('800', 11);
-      ctx.fillText(`${word} — ${spellingName(unit, NL())}`, cx, b.y + b.h * 0.86, b.w - 20 * u);
+      ctx.fillText(`${word} — ${spellingName(unit, NL(), this.q.book)}`, cx, b.y + b.h * 0.86, b.w - 20 * u);
       return;
     }
     ctx.fillStyle = '#a5432a';

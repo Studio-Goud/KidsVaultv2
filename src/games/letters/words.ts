@@ -14,9 +14,11 @@
  * has, and `cluster` is consonants stacked up against each other.
  */
 
-import { splitWord } from './phonics';
+import { splitWord, type Book } from './phonics';
 
-export type Band = 'kort' | 'lang' | 'duo' | 'ei' | 'ij' | 'au' | 'ou' | 'cluster';
+export type Band = 'kort' | 'lang' | 'duo' | 'ei' | 'ij' | 'au' | 'ou' | 'cluster'
+  // the American English ladder, which is its own word list (WORDS_EN below)
+  | 'short' | 'digraph' | 'magic' | 'team' | 'pair' | 'blend';
 
 export interface Word {
   /** the word as it is written */
@@ -156,3 +158,92 @@ export const SENTENCES: Sentence[] = [
 
 /** Every word that turns up in a sentence, so the rack can offer a wrong one that still fits. */
 export const SENTENCE_WORDS: string[] = Array.from(new Set(SENTENCES.flatMap(s => s.nl))).sort();
+
+// ---------------------------------------------------------------- the American English book
+
+/**
+ * The words the English half of Letterbos is built out of.
+ *
+ * Until 2026-12-02 an American child playing in English built the Dutch words - *kat*, *maan* -
+ * with an English caption over the picture. Now the English half has its own list, spelled the
+ * American way and laid out the way an American classroom teaches reading: short vowels, then
+ * digraphs, the silent e, vowel teams, and blends.
+ *
+ * Every word is drawn with a picture that already exists (the second column names it), because
+ * the picture is the only prompt a quiet game has. That is also why the list is shorter than the
+ * Dutch one: a word only goes in when there is a drawing that can only be that word.
+ */
+const RAW_EN: Array<[string, string, Band]> = [
+  // ---- three letters, one short vowel
+  ['bus', 'bus', 'short'], ['cat', 'kat', 'short'], ['pen', 'pen', 'short'], ['sun', 'zon', 'short'],
+  ['hen', 'kip', 'short'], ['cap', 'pet', 'short'], ['bag', 'zak', 'short'], ['net', 'net', 'short'],
+  ['pot', 'pot', 'short'], ['rat', 'rat', 'short'], ['six', 'zes', 'short'], ['mug', 'kop', 'short'],
+  ['man', 'man', 'short'], ['mat', 'mat', 'short'], ['fox', 'vos', 'short'], ['hat', 'hoed', 'short'],
+  ['mop', 'dweil', 'short'], ['nut', 'noot', 'short'],
+
+  // ---- two letters, one sound: sh, ch, th, ck, ng, ll, gg
+  ['fish', 'vis', 'digraph'], ['ship', 'schip', 'digraph'], ['sock', 'sok', 'digraph'],
+  ['bell', 'bel', 'digraph'], ['ring', 'ring', 'digraph'], ['bench', 'bank', 'digraph'],
+  ['thumb', 'duim', 'digraph'], ['doll', 'pop', 'digraph'], ['egg', 'ei', 'digraph'],
+
+  // ---- the quiet e at the end, which makes the vowel say its name
+  ['bone', 'bot', 'magic'], ['rose', 'roos', 'magic'], ['gate', 'hek', 'magic'], ['five', 'vijf', 'magic'],
+  ['nose', 'neus', 'magic'], ['hole', 'gat', 'magic'], ['vase', 'vaas', 'magic'], ['bike', 'fiets', 'magic'],
+  ['prize', 'prijs', 'magic'], ['snake', 'slang', 'magic'],
+
+  // ---- vowel teams. The 'pair' words carry ee/ea or oa/ow: one sound, two spellings
+  ['sail', 'zeil', 'team'], ['snail', 'slak', 'team'], ['train', 'trein', 'team'], ['moon', 'maan', 'team'],
+  ['roof', 'dak', 'team'],
+  ['tree', 'boom', 'pair'], ['sheep', 'schaap', 'pair'], ['bee', 'bij', 'pair'], ['cheese', 'kaas', 'pair'],
+  ['wheel', 'wiel', 'pair'], ['street', 'straat', 'pair'], ['beach', 'strand', 'pair'], ['peacock', 'pauw', 'pair'],
+  ['boat', 'boot', 'pair'], ['goat', 'geit', 'pair'], ['coat', 'jas', 'pair'], ['soap', 'zeep', 'pair'],
+  ['snow', 'sneeuw', 'pair'], ['bowl', 'kom', 'pair'],
+
+  // ---- consonants side by side, each still heard
+  ['crab', 'krab', 'blend'], ['flag', 'vlag', 'blend'], ['plant', 'plant', 'blend'], ['plank', 'plank', 'blend'],
+  ['belt', 'riem', 'blend'], ['twig', 'tak', 'blend'], ['clog', 'klomp', 'blend'],
+];
+
+export const WORDS_EN: Word[] = RAW_EN.map(([w, pic, band]) => ({ w, en: w, pic, band, parts: splitWord(w, 'en') }));
+
+const INDEX_EN: Record<string, Word> = Object.fromEntries(WORDS_EN.map(x => [x.w, x]));
+
+/** The word list of this book. */
+export const wordsOf = (book: Book): Word[] => (book === 'en' ? WORDS_EN : WORDS);
+
+export const byWordIn = (book: Book, w: string): Word | undefined => (book === 'en' ? INDEX_EN[w] : INDEX[w]);
+
+export const wordsInBook = (book: Book, ...bands: Band[]): Word[] => wordsOf(book).filter(x => bands.includes(x.band));
+
+/** One sound changes, and it is a different word with a different picture: the same idea in English. */
+export const LADDERS_EN: string[][] = [
+  ['man', 'mat', 'hat', 'cat', 'cap'],
+  ['rat', 'mat', 'man'],
+  ['pen', 'hen'],
+  ['net', 'nut'],
+];
+
+export const laddersOf = (book: Book): string[][] => (book === 'en' ? LADDERS_EN : LADDERS);
+
+/**
+ * The English sentences, on the same ten scenes as the Dutch ones. Short, and made of words a
+ * first grader meets every day; `nl` holds the words in order, as it does for the Dutch rows, so
+ * the game handles both the same way.
+ */
+export const SENTENCES_EN: Sentence[] = [
+  { nl: ['the', 'sun', 'is', 'hot'], en: 'the sun is hot', scene: 'sun' },
+  { nl: ['a', 'fish', 'can', 'swim'], en: 'a fish can swim', scene: 'fish' },
+  { nl: ['the', 'boat', 'can', 'float'], en: 'the boat can float', scene: 'boat' },
+  { nl: ['the', 'cat', 'naps'], en: 'the cat naps', scene: 'cat' },
+  { nl: ['the', 'cow', 'eats', 'grass'], en: 'the cow eats grass', scene: 'cow' },
+  { nl: ['I', 'see', 'an', 'owl'], en: 'I see an owl', scene: 'owl' },
+  { nl: ['the', 'mouse', 'eats', 'cheese'], en: 'the mouse eats cheese', scene: 'mouse' },
+  { nl: ['the', 'sheep', 'walks', 'off'], en: 'the sheep walks off', scene: 'sheep' },
+  { nl: ['the', 'train', 'is', 'fast'], en: 'the train is fast', scene: 'train' },
+  { nl: ['the', 'bee', 'can', 'fly'], en: 'the bee can fly', scene: 'bee' },
+];
+
+export const SENTENCE_WORDS_EN: string[] = Array.from(new Set(SENTENCES_EN.flatMap(s => s.nl))).sort();
+
+export const sentencesOf = (book: Book): Sentence[] => (book === 'en' ? SENTENCES_EN : SENTENCES);
+export const sentenceWordsOf = (book: Book): string[] => (book === 'en' ? SENTENCE_WORDS_EN : SENTENCE_WORDS);

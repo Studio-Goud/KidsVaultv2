@@ -1669,6 +1669,96 @@ const group = name => console.log(`\n${name}`);
   })(), LEVELS.reduce((a, l) => a + l.rounds, 0));
 }
 
+// ---------------------------------------------------------------- Letterbos: the American English book
+
+{
+  const W = await bundle('src/games/letters/words.ts', 'letterwords-en.mjs');
+  const P = await bundle('src/games/letters/phonics.ts', 'phonics-en.mjs');
+  const M = await bundle('src/games/letters/model.ts', 'lettermodel-en.mjs');
+  const { PICTURES, SCENES } = await bundle('src/games/letters/pictures.ts', 'pictures-en.mjs');
+  const { WORDS_EN, LADDERS_EN, SENTENCES_EN, byWordIn, wordsInBook, stepBetween } = W;
+  const inBand = b => wordsInBook('en', b);
+
+  group('Letterbos — the American English word list');
+  is('test_letters_en_every_breakdown_spells_its_own_word',
+    WORDS_EN.filter(w => w.parts.join('') !== w.w).map(w => w.w), []);
+  is('test_letters_en_every_sound_is_in_the_english_table',
+    WORDS_EN.flatMap(w => w.parts).filter(p => !P.knownUnit(p, 'en')), []);
+  is('test_letters_en_every_word_has_a_drawing',
+    WORDS_EN.filter(w => !PICTURES[w.pic]).map(w => w.w), []);
+  is('test_letters_en_no_word_twice', new Set(WORDS_EN.map(w => w.w)).size, WORDS_EN.length);
+  is('test_letters_en_no_drawing_stands_for_two_words', new Set(WORDS_EN.map(w => w.pic)).size, WORDS_EN.length);
+  // the Dutch words an American child was building before 2026-12-02
+  is('test_letters_en_no_dutch_word_is_left_in', WORDS_EN.filter(w => ['kat', 'maan', 'vis', 'huis'].includes(w.w)).length, 0);
+  is('test_letters_en_short_words_are_three_sounds_with_a_short_vowel_in_the_middle',
+    inBand('short').filter(w => w.parts.length !== 3 || !['a', 'e', 'i', 'o', 'u'].includes(w.parts[1])).map(w => w.w), []);
+  is('test_letters_en_digraph_words_all_have_two_letters_for_one_sound',
+    inBand('digraph').filter(w => !w.parts.some(p => p.length === 2 && P.knownUnit(p, 'en'))).map(w => w.w), []);
+  is('test_letters_en_quiet_e_words_end_vowel_consonant_e',
+    inBand('magic').filter(w => {
+      const n = w.parts.length;
+      return w.parts[n - 1] !== 'e' || !['a', 'i', 'o', 'u'].includes(w.parts[n - 3]);
+    }).map(w => w.w), []);
+  is('test_letters_en_team_words_all_have_a_vowel_team',
+    [...inBand('team'), ...inBand('pair')].filter(w => !w.parts.some(p => p.length === 2 && P.isVowelUnit(p, 'en'))).map(w => w.w), []);
+  is('test_letters_en_pair_words_all_carry_ee_ea_oa_or_ow',
+    inBand('pair').filter(w => !w.parts.some(p => ['ee', 'ea', 'oa', 'ow'].includes(p))).map(w => w.w), []);
+  is('test_letters_en_blend_words_put_two_consonants_side_by_side',
+    inBand('blend').filter(w => !w.parts.some((p, i) => i > 0 && !P.isVowelUnit(p, 'en') && !P.isVowelUnit(w.parts[i - 1], 'en'))).map(w => w.w), []);
+  is('test_letters_en_sheep_splits_into_sh_ee_p', P.splitWord('sheep', 'en'), ['sh', 'ee', 'p']);
+  is('test_letters_en_thumb_splits_into_th_u_mb', P.splitWord('thumb', 'en'), ['th', 'u', 'mb']);
+  is('test_letters_en_peacock_splits_into_p_ea_c_o_ck', P.splitWord('peacock', 'en'), ['p', 'ea', 'c', 'o', 'ck']);
+  is('test_letters_en_ee_and_ea_sound_the_same', P.sameSound('ee', 'ea', 'en'), true);
+  is('test_letters_en_oa_and_ow_sound_the_same', P.sameSound('oa', 'ow', 'en'), true);
+  is('test_letters_en_sh_and_ch_do_not_sound_the_same', P.sameSound('sh', 'ch', 'en'), false);
+  is('test_letters_en_dutch_still_splits_the_dutch_way', P.splitWord('schaap'), ['s', 'ch', 'aa', 'p']);
+
+  group('Letterbos — the American English ladders and sentences');
+  is('test_letters_en_every_ladder_word_is_in_the_list', LADDERS_EN.flat().filter(w => !byWordIn('en', w)), []);
+  is('test_letters_en_every_ladder_step_changes_one_sound',
+    LADDERS_EN.flatMap(c => c.slice(1).map((w, i) => (stepBetween(byWordIn('en', c[i]).parts, byWordIn('en', w).parts) < 0 ? `${c[i]}->${w}` : null))).filter(Boolean), []);
+  is('test_letters_en_sentences_are_three_or_four_words',
+    SENTENCES_EN.filter(x => x.nl.length < 3 || x.nl.length > 4).map(x => x.en), []);
+  is('test_letters_en_sentences_have_a_scene', SENTENCES_EN.filter(x => !SCENES[x.scene]).map(x => x.scene), []);
+  is('test_letters_en_sentence_words_spell_the_sentence', SENTENCES_EN.filter(x => x.nl.join(' ') !== x.en).map(x => x.en), []);
+
+  group('Letterbos — the American English levels');
+  const EN = M.levelsFor(false);
+  is('test_letters_en_english_gets_its_own_ladder', EN.every(l => l.book === 'en' && l.id.startsWith('en-')), true);
+  is('test_letters_en_dutch_keeps_the_dutch_ladder', M.levelsFor(true), M.LEVELS);
+  is('test_letters_en_ladder_has_nine_levels', EN.length, 9);
+  is('test_letters_en_every_level_plays_through_with_english_words', (() => {
+    const bad = [];
+    for (const l of EN) {
+      const rng = M.rngFor(l, 2); const asked = [];
+      for (let i = 0; i < l.rounds; i++) {
+        const q = M.makeQuestion(l, rng, i, asked); asked.push(q.word);
+        if (q.book !== 'en') bad.push(`${l.id}: book`);
+        if (q.kind !== 'sentence' && !byWordIn('en', q.word)) bad.push(`${l.id}: ${q.word}`);
+        if (q.kind === 'build' && !q.parts.every(p => q.rack.includes(p))) bad.push(`${l.id}: rack ${q.word}`);
+        if (q.kind === 'build' && q.rack.some(t => !P.knownUnit(t, 'en'))) bad.push(`${l.id}: odd tile ${q.rack}`);
+      }
+    }
+    return bad;
+  })(), []);
+  const pairQ = M.chooseQuestion(byWordIn('en', 'beach'), M.rngFor(EN[4], 1), 'en');
+  is('test_letters_en_beach_offers_ea_and_ee', pairQ.rack.slice().sort(), ['ea', 'ee']);
+  is('test_letters_en_boat_offers_oa_and_ow', M.chooseQuestion(byWordIn('en', 'boat'), M.rngFor(EN[4], 1), 'en').rack.slice().sort(), ['oa', 'ow']);
+  is('test_letters_en_the_two_spellings_explain_themselves',
+    M.teachFor(pairQ, pairQ.focus, 'ee', false), 'ea and ee sound the same. In this word it is the ea of beach.');
+  // the question over the word used to be "au or ou?" for every word that was not ei or ij
+  is('test_letters_en_the_prompt_over_beach_is_ee_or_ea', M.chooseLabel(pairQ, false), 'ee or ea?');
+  is('test_letters_en_the_prompt_over_snow_is_oa_or_ow',
+    M.chooseLabel(M.chooseQuestion(byWordIn('en', 'snow'), M.rngFor(EN[4], 1), 'en'), false), 'oa or ow?');
+  is('test_letters_the_prompt_over_trein_is_still_ei_of_ij',
+    M.chooseLabel(M.chooseQuestion(W.byWord('trein'), M.rngFor(EN[4], 1)), true), 'ei of ij?');
+  is('test_letters_the_prompt_over_blauw_is_still_au_of_ou',
+    M.chooseLabel(M.chooseQuestion(W.byWord('blauw'), M.rngFor(EN[4], 1)), true), 'au of ou?');
+  const boneQ = { kind: 'build', book: 'en', word: 'bone', en: 'bone', pic: 'bot', parts: ['b', 'o', 'n', 'e'], rack: [], filled: [null, null, null, null], focus: -1 };
+  is('test_letters_en_the_quiet_e_says_what_it_does',
+    M.teachFor(boneQ, 3, 'a', false), 'The quiet e goes at the end. It makes the o say its name.');
+}
+
 // ---------------------------------------------------------------- Wereldatlas: the map and its rules
 
 {

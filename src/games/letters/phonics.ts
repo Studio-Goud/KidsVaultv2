@@ -94,26 +94,102 @@ export const SOUNDS: Record<string, Sound> = {
   oei: { say: 'oei', phoneme: 'ui̯', example: 'koei', kind: 'vowel' },
 };
 
-/** Every spelling the game knows, longest first, which is how a word is cut up. */
-export const UNITS: string[] = Object.keys(SOUNDS).sort((a, b) => b.length - a.length || a.localeCompare(b));
+/**
+ * American English phonics, for the English half of Letterbos.
+ *
+ * The same idea as the Dutch table above, with the spellings an American kindergarten and first
+ * grade teach in roughly this order: the short vowels in three-letter words, the consonant
+ * digraphs (sh, ch, th, ck, ng, ll), the silent e that makes a vowel say its name, the vowel teams
+ * (ee, ea, oa, ow, ai, oo), and blends. The English half used to be the Dutch game with an English
+ * caption, which had an American child spell *kat*.
+ *
+ * Two things here are decisions rather than facts. `ow` is only the long o of *snow* and *bowl*:
+ * the *ow* of *cow* is a different sound with the same letters, and the word list leaves those
+ * words out rather than teach one spelling as two sounds. And a silent e is an ordinary `e` tile:
+ * the letter is the same, and what it does is what the silent-e level is about.
+ *
+ * `say` is kept for symmetry with the Dutch table; nothing is said in a game since 2026-12-02.
+ */
+export const SOUNDS_EN: Record<string, Sound> = {
+  b: { say: 'buh', phoneme: 'b', example: 'bus', kind: 'consonant' },
+  c: { say: 'kuh', phoneme: 'k', example: 'cat', kind: 'consonant' },
+  d: { say: 'duh', phoneme: 'd', example: 'doll', kind: 'consonant' },
+  f: { say: 'fff', phoneme: 'f', example: 'fox', kind: 'consonant' },
+  g: { say: 'guh', phoneme: 'g', example: 'gate', kind: 'consonant' },
+  h: { say: 'hhh', phoneme: 'h', example: 'hat', kind: 'consonant' },
+  j: { say: 'juh', phoneme: 'dʒ', example: 'jam', kind: 'consonant' },
+  k: { say: 'kuh', phoneme: 'k', example: 'bike', kind: 'consonant' },
+  l: { say: 'lll', phoneme: 'l', example: 'belt', kind: 'consonant' },
+  m: { say: 'mmm', phoneme: 'm', example: 'man', kind: 'consonant' },
+  n: { say: 'nnn', phoneme: 'n', example: 'net', kind: 'consonant' },
+  p: { say: 'puh', phoneme: 'p', example: 'pen', kind: 'consonant' },
+  r: { say: 'rrr', phoneme: 'r', example: 'rat', kind: 'consonant' },
+  s: { say: 'sss', phoneme: 's', example: 'sun', kind: 'consonant' },
+  t: { say: 'tuh', phoneme: 't', example: 'tree', kind: 'consonant' },
+  v: { say: 'vvv', phoneme: 'v', example: 'vase', kind: 'consonant' },
+  w: { say: 'wuh', phoneme: 'w', example: 'twig', kind: 'consonant' },
+  x: { say: 'ks', phoneme: 'ks', example: 'fox', kind: 'consonant' },
+  z: { say: 'zzz', phoneme: 'z', example: 'prize', kind: 'consonant' },
+  // two letters, one sound
+  sh: { say: 'shh', phoneme: 'ʃ', example: 'ship', kind: 'consonant' },
+  ch: { say: 'ch', phoneme: 'tʃ', example: 'bench', kind: 'consonant' },
+  th: { say: 'th', phoneme: 'θ', example: 'thumb', kind: 'consonant' },
+  wh: { say: 'wuh', phoneme: 'w', example: 'wheel', kind: 'consonant' },
+  ck: { say: 'kuh', phoneme: 'k', example: 'sock', kind: 'consonant' },
+  ng: { say: 'ng', phoneme: 'ŋ', example: 'ring', kind: 'consonant' },
+  ll: { say: 'lll', phoneme: 'l', example: 'bell', kind: 'consonant' },
+  gg: { say: 'guh', phoneme: 'g', example: 'egg', kind: 'consonant' },
+  mb: { say: 'mmm', phoneme: 'm', example: 'thumb', kind: 'consonant' },
+  // the short vowels
+  a: { say: 'a', phoneme: 'æ', example: 'cat', kind: 'vowel' },
+  e: { say: 'e', phoneme: 'ɛ', example: 'pen', kind: 'vowel' },
+  i: { say: 'i', phoneme: 'ɪ', example: 'six', kind: 'vowel' },
+  o: { say: 'o', phoneme: 'ɑ', example: 'fox', kind: 'vowel' },
+  u: { say: 'u', phoneme: 'ʌ', example: 'sun', kind: 'vowel' },
+  // the vowel teams: ee and ea are one sound, and so are oa and ow, which is the two-ways level
+  ee: { say: 'ee', phoneme: 'iː', example: 'tree', kind: 'vowel' },
+  ea: { say: 'ee', phoneme: 'iː', example: 'beach', kind: 'vowel' },
+  oa: { say: 'oh', phoneme: 'oʊ', example: 'boat', kind: 'vowel' },
+  ow: { say: 'oh', phoneme: 'oʊ', example: 'snow', kind: 'vowel' },
+  ai: { say: 'ay', phoneme: 'eɪ', example: 'sail', kind: 'vowel' },
+  oo: { say: 'oo', phoneme: 'uː', example: 'moon', kind: 'vowel' },
+};
 
-export const knownUnit = (u: string): boolean => Object.prototype.hasOwnProperty.call(SOUNDS, u);
+/** Which language's spelling a word is in. The Dutch is the default, as everywhere in the code. */
+export type Book = 'nl' | 'en';
+
+const TABLE: Record<Book, Record<string, Sound>> = { nl: SOUNDS, en: SOUNDS_EN };
+
+const unitsOf = (t: Record<string, Sound>): string[] =>
+  Object.keys(t).sort((a, b) => b.length - a.length || a.localeCompare(b));
+
+/** Every spelling the game knows, longest first, which is how a word is cut up. */
+export const UNITS: string[] = unitsOf(SOUNDS);
+export const UNITS_EN: string[] = unitsOf(SOUNDS_EN);
+const UNITS_OF: Record<Book, string[]> = { nl: UNITS, en: UNITS_EN };
+
+export const knownUnit = (u: string, book: Book = 'nl'): boolean => Object.prototype.hasOwnProperty.call(TABLE[book], u);
 
 /** How to say this sound out loud. Unknown spellings fall back to themselves rather than throw. */
-export const sayOf = (unit: string): string => SOUNDS[unit]?.say ?? unit;
+export const sayOf = (unit: string, book: Book = 'nl'): string => TABLE[book][unit]?.say ?? unit;
 
-export const phonemeOf = (unit: string): string => SOUNDS[unit]?.phoneme ?? unit;
+export const phonemeOf = (unit: string, book: Book = 'nl'): string => TABLE[book][unit]?.phoneme ?? unit;
 
 /** Do these two spellings make the same noise? `ei` and `ij` do; `f` and `v` do not. */
-export const sameSound = (a: string, b: string): boolean => phonemeOf(a) === phonemeOf(b);
+export const sameSound = (a: string, b: string, book: Book = 'nl'): boolean => phonemeOf(a, book) === phonemeOf(b, book);
 
-export const isVowelUnit = (unit: string): boolean => SOUNDS[unit]?.kind === 'vowel';
+/**
+ * Is this a vowel? Without a book it answers for either language, which is what the tile colour
+ * needs: no spelling is a vowel in one table and a consonant in the other.
+ */
+export const isVowelUnit = (unit: string, book?: Book): boolean =>
+  book ? TABLE[book][unit]?.kind === 'vowel' : SOUNDS[unit]?.kind === 'vowel' || SOUNDS_EN[unit]?.kind === 'vowel';
 
 /** Two or more letters for one sound - the thing a child has to stop reading letter by letter. */
-export const isDigraph = (unit: string): boolean => knownUnit(unit) && unit.length > 1;
+export const isDigraph = (unit: string, book: Book = 'nl'): boolean => knownUnit(unit, book) && unit.length > 1;
 
 /** The word this sound is borrowed from, for the moment a bare sound is not enough. */
-export const exampleOf = (unit: string): string => SOUNDS[unit]?.example ?? '';
+export const exampleOf = (unit: string, book: Book = 'nl'): string => TABLE[book][unit]?.example ?? '';
 
 /** "de aa van maan" - what a teacher says when the sound on its own has not landed. */
 export function exampleLine(unit: string, nl: boolean): string {
@@ -128,7 +204,11 @@ export function exampleLine(unit: string, nl: boolean): string {
  * Dutch has real names for the two hard pairs and they are the names a school uses: the ei is the
  * korte ei, the ij is the lange ij. Nothing else here needs a name of its own.
  */
-export function spellingName(unit: string, nl: boolean): string {
+export function spellingName(unit: string, nl: boolean, book: Book = 'nl'): string {
+  if (book === 'en') {
+    const ex = exampleOf(unit, 'en');
+    return ex ? `the ${unit} of ${ex}` : unit;
+  }
   const names: Record<string, [string, string]> = {
     ei: ['the short ei', 'de korte ei'],
     ij: ['the long ij', 'de lange ij'],
@@ -148,13 +228,14 @@ export function spellingName(unit: string, nl: boolean): string {
  * s-ch-aa-p, *leeuw* to l-eeuw and *angst* to a-ng-s-t. It is how the word list's breakdowns are
  * made, so the list cannot drift away from the table above.
  */
-export function splitWord(word: string): string[] {
+export function splitWord(word: string, book: Book = 'nl'): string[] {
+  const units = UNITS_OF[book];
   const w = word.toLowerCase();
   const out: string[] = [];
   let i = 0;
   while (i < w.length) {
     let took = '';
-    for (const u of UNITS) {
+    for (const u of units) {
       if (u.length <= w.length - i && w.startsWith(u, i)) { took = u; break; }
     }
     if (!took) { out.push(w[i]); i += 1; continue; }
@@ -188,16 +269,29 @@ export const CONFUSED: Record<string, string[]> = {
   ouw: ['auw', 'ou'], auw: ['ouw', 'au'], eeuw: ['ieuw', 'ee'],
 };
 
+/** The same, for American spelling: the mix-ups a first grader really makes. */
+export const CONFUSED_EN: Record<string, string[]> = {
+  b: ['d', 'p'], d: ['b', 'p'], p: ['b', 'd'],
+  m: ['n', 'w'], n: ['m', 'r'], w: ['m', 'v'],
+  a: ['e', 'o'], e: ['i', 'a'], i: ['e', 'a'], o: ['a', 'u'], u: ['o', 'a'],
+  f: ['v'], v: ['f', 'w'], s: ['z', 'c'], z: ['s'], c: ['k', 's'], k: ['c', 'ck'],
+  t: ['d', 'l'], l: ['t', 'll'], r: ['l', 'n'], g: ['j', 'k'], h: ['n', 'k'], x: ['s', 'z'],
+  sh: ['ch', 's'], ch: ['sh', 'th'], th: ['t', 'sh'], wh: ['w'], ck: ['k', 'c'],
+  ng: ['n', 'g'], ll: ['l'], gg: ['g'], mb: ['m'],
+  ee: ['ea', 'e'], ea: ['ee', 'e'], oa: ['ow', 'o'], ow: ['oa', 'o'], ai: ['a', 'ee'], oo: ['o', 'oa'],
+};
+
 /**
  * One wrong tile for this rack: something confusable with a sound the word actually uses, and
  * not a sound the word already needs. Deterministic, so a level plays the same way twice.
  */
-export function pickDistractor(parts: string[], rng: () => number, taken: string[] = []): string {
+export function pickDistractor(parts: string[], rng: () => number, taken: string[] = [], book: Book = 'nl'): string {
   const have = new Set([...parts, ...taken]);
+  const confused = book === 'en' ? CONFUSED_EN : CONFUSED;
   const pool: string[] = [];
-  for (const p of parts) for (const c of CONFUSED[p] ?? []) if (knownUnit(c) && !have.has(c)) pool.push(c);
+  for (const p of parts) for (const c of confused[p] ?? []) if (knownUnit(c, book) && !have.has(c)) pool.push(c);
   if (pool.length) return pool[Math.floor(rng() * pool.length)];
   // nothing confusable is left, so anything the word does not use will have to do
-  const rest = UNITS.filter(u => u.length === 1 && !have.has(u));
+  const rest = UNITS_OF[book].filter(u => u.length === 1 && !have.has(u));
   return rest[Math.floor(rng() * rest.length)] ?? 'w';
 }

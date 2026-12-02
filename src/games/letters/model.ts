@@ -21,8 +21,10 @@
  */
 
 import { makeRng } from '../../util/rng';
-import { isDigraph, pickDistractor, sameSound, spellingName } from './phonics';
-import { byWord, LADDERS, SENTENCES, SENTENCE_WORDS, stepBetween, WORDS, wordsIn, type Band, type Word } from './words';
+import { isDigraph, isVowelUnit, pickDistractor, sameSound, spellingName, type Book } from './phonics';
+import {
+  byWordIn, laddersOf, sentencesOf, sentenceWordsOf, stepBetween, WORDS, wordsInBook, type Band, type Word,
+} from './words';
 
 export type LevelKind = 'build' | 'choose' | 'chop' | 'ladder' | 'sentence';
 
@@ -38,6 +40,8 @@ export interface Level {
   extras: number;
   hint: string;
   hintNl: string;
+  /** which spelling the level is in; the Dutch ladder when left out */
+  book?: Book;
 }
 
 export const LEVELS: Level[] = [
@@ -90,8 +94,73 @@ export const LEVELS: Level[] = [
   },
 ];
 
+/**
+ * The American English ladder, for a child playing in English.
+ *
+ * Its own nine rungs in the order an American classroom teaches them, on its own word list
+ * (`WORDS_EN`): short vowels, two letters for one sound, the quiet e, vowel teams, the two
+ * spellings of one sound (ee or ea, oa or ow, the English twin of ei or ij), blends, then
+ * chopping, the word ladder and sentences. The ids start with `en-` so the progress of the two
+ * ladders is kept apart.
+ */
+export const LEVELS_EN: Level[] = [
+  {
+    id: 'en-short', name: 'Short sounds', nameNl: 'Short sounds', kind: 'build', rounds: 6, bands: ['short'], extras: 1, book: 'en',
+    hint: 'Look at the picture. Drag the letters into the boxes.',
+    hintNl: 'Look at the picture. Drag the letters into the boxes.',
+  },
+  {
+    id: 'en-digraph', name: 'Two letters, one sound', nameNl: 'Two letters, one sound', kind: 'build', rounds: 6, bands: ['digraph'], extras: 2, book: 'en',
+    hint: 'Some letters share one tile, like sh in fish and ck in sock.',
+    hintNl: 'Some letters share one tile, like sh in fish and ck in sock.',
+  },
+  {
+    id: 'en-magic', name: 'The quiet e', nameNl: 'The quiet e', kind: 'build', rounds: 6, bands: ['magic'], extras: 1, book: 'en',
+    hint: 'An e at the end says nothing, but it makes the vowel say its name, like in bone.',
+    hintNl: 'An e at the end says nothing, but it makes the vowel say its name, like in bone.',
+  },
+  {
+    id: 'en-team', name: 'Vowel teams', nameNl: 'Vowel teams', kind: 'build', rounds: 6, bands: ['team', 'pair'], extras: 2, book: 'en',
+    hint: 'Two vowels can share one tile, like ee in tree and oa in boat.',
+    hintNl: 'Two vowels can share one tile, like ee in tree and oa in boat.',
+  },
+  {
+    id: 'en-pair', name: 'ee or ea, oa or ow', nameNl: 'ee or ea, oa or ow', kind: 'choose', rounds: 8, bands: ['pair'], extras: 0, book: 'en',
+    hint: 'They sound exactly the same. Only the word itself says which one it is.',
+    hintNl: 'They sound exactly the same. Only the word itself says which one it is.',
+  },
+  {
+    id: 'en-blend', name: 'Letters in a row', nameNl: 'Letters in a row', kind: 'build', rounds: 6, bands: ['blend'], extras: 2, book: 'en',
+    hint: 'Lots of letters in a row. Look closely at the picture.',
+    hintNl: 'Lots of letters in a row. Look closely at the picture.',
+  },
+  {
+    id: 'en-chop', name: 'Chop it up', nameNl: 'Chop it up', kind: 'chop', rounds: 6, book: 'en',
+    bands: ['digraph', 'magic', 'team', 'pair', 'blend'], extras: 0,
+    hint: 'Now the other way round: tap between the letters to cut the word into its sounds.',
+    hintNl: 'Now the other way round: tap between the letters to cut the word into its sounds.',
+  },
+  {
+    id: 'en-ladder', name: 'Word ladder', nameNl: 'Word ladder', kind: 'ladder', rounds: 6, bands: ['short'], extras: 2, book: 'en',
+    hint: 'One letter changes and it is a different word. Look at the new picture.',
+    hintNl: 'One letter changes and it is a different word. Look at the new picture.',
+  },
+  {
+    id: 'en-sentence', name: 'Little sentences', nameNl: 'Little sentences', kind: 'sentence', rounds: 5, bands: [], extras: 1, book: 'en',
+    hint: 'Put the words in order to make the sentence.',
+    hintNl: 'Put the words in order to make the sentence.',
+  },
+];
+
+/** The ladder for the language the child is playing in. */
+export const levelsFor = (nl: boolean): Level[] => (nl ? LEVELS : LEVELS_EN);
+
+const bookOf = (level: Level): Book => level.book ?? 'nl';
+
 export interface Question {
   kind: LevelKind;
+  /** which spelling the word is in */
+  book: Book;
   /** the word being built, or the sentence written out */
   word: string;
   en: string;
@@ -142,7 +211,7 @@ export function rackFor(word: Word, level: Level, rng: () => number): string[] {
     if (long) extras.push(long[0]);
   }
   while (extras.length < level.extras) {
-    const d = pickDistractor(word.parts, rng, extras);
+    const d = pickDistractor(word.parts, rng, extras, bookOf(level));
     if (extras.includes(d)) break;
     extras.push(d);
   }
@@ -172,20 +241,21 @@ export function makeQuestion(level: Level, rng: () => number, index: number, avo
 }
 
 function roll(level: Level, rng: () => number, index: number): Question {
-  if (level.kind === 'sentence') return sentenceQuestion(rng);
-  if (level.kind === 'ladder') return ladderQuestion(rng, index);
-  const pool = wordsIn(...level.bands);
+  const book = bookOf(level);
+  if (level.kind === 'sentence') return sentenceQuestion(rng, book);
+  if (level.kind === 'ladder') return ladderQuestion(rng, index, book);
+  const pool = wordsInBook(book, ...level.bands);
   const word = pick(rng, level.kind === 'chop' ? pool.filter(w => w.parts.length >= 3) : pool);
   if (level.kind === 'chop') {
     return {
-      kind: 'chop', word: word.w, en: word.en, pic: word.pic, parts: word.parts,
+      kind: 'chop', book, word: word.w, en: word.en, pic: word.pic, parts: word.parts,
       rack: [], filled: word.parts.map(() => null), focus: -1,
       gaps: cutsOf(word.parts), letters: word.w.split(''),
     };
   }
-  if (level.kind === 'choose') return chooseQuestion(word, rng);
+  if (level.kind === 'choose') return chooseQuestion(word, rng, book);
   return {
-    kind: 'build', word: word.w, en: word.en, pic: word.pic, parts: word.parts,
+    kind: 'build', book, word: word.w, en: word.en, pic: word.pic, parts: word.parts,
     rack: rackFor(word, level, rng), filled: word.parts.map(() => null), focus: -1,
   };
 }
@@ -194,36 +264,53 @@ function roll(level: Level, rng: () => number, index: number): Question {
  * The ei/ij and au/ou question: the word is already there except for the one place that is the
  * trap, and the two spellings of that one sound are the only tiles on the rack.
  */
-export function chooseQuestion(word: Word, rng: () => number): Question {
-  const at = word.parts.findIndex(p => ['ei', 'ij', 'au', 'ou', 'auw', 'ouw'].includes(p));
+export const TWINS: Record<Book, Record<string, string>> = {
+  nl: { ei: 'ij', ij: 'ei', au: 'ou', ou: 'au', auw: 'ouw', ouw: 'auw' },
+  en: { ee: 'ea', ea: 'ee', oa: 'ow', ow: 'oa' },
+};
+
+export function chooseQuestion(word: Word, rng: () => number, book: Book = 'nl'): Question {
+  const twins = TWINS[book];
+  const at = word.parts.findIndex(p => p in twins);
   const right = word.parts[at];
-  const twin = right === 'ei' ? 'ij' : right === 'ij' ? 'ei'
-    : right === 'au' ? 'ou' : right === 'ou' ? 'au'
-      : right === 'auw' ? 'ouw' : 'auw';
+  const twin = twins[right];
   return {
-    kind: 'choose', word: word.w, en: word.en, pic: word.pic, parts: word.parts,
+    kind: 'choose', book, word: word.w, en: word.en, pic: word.pic, parts: word.parts,
     rack: shuffle([right, twin], rng),
     filled: word.parts.map((p, i) => (i === at ? null : p)),
     focus: at,
   };
 }
 
+/**
+ * The question over a choosing word: the two spellings it could be, in the order a teacher names
+ * them - "ei of ij", "au of ou", "ee or ea", "oa or ow". The `auw` of *blauw* is asked as au or
+ * ou, because that is the choice the child is making.
+ */
+export function chooseLabel(q: Question, nl: boolean): string {
+  const unit = (q.parts[q.focus] ?? '').replace(/w$/, '');
+  const pairs = q.book === 'en' ? [['ee', 'ea'], ['oa', 'ow']] : [['ei', 'ij'], ['au', 'ou']];
+  const pair = pairs.find(p => p.includes(unit) || p.includes(q.parts[q.focus] ?? '')) ?? pairs[0];
+  return `${pair[0]} ${nl ? 'of' : 'or'} ${pair[1]}?`;
+}
+
 /** A rung of a ladder: the word before it is on the board, and one sound has to change. */
-export function ladderQuestion(rng: () => number, index: number): Question {
-  const chain = LADDERS[Math.floor(rng() * LADDERS.length)];
+export function ladderQuestion(rng: () => number, index: number, book: Book = 'nl'): Question {
+  const ladders = laddersOf(book);
+  const chain = ladders[Math.floor(rng() * ladders.length)];
   const step = 1 + (index % (chain.length - 1));
-  const from = byWord(chain[step - 1]);
-  const to = byWord(chain[step]);
+  const from = byWordIn(book, chain[step - 1]);
+  const to = byWordIn(book, chain[step]);
   if (!from || !to) throw new Error(`ladder step missing a word: ${chain[step - 1]} -> ${chain[step]}`);
   const at = stepBetween(from.parts, to.parts);
   const extras: string[] = [from.parts[at]];
   while (extras.length < 3) {
-    const d = pickDistractor(to.parts, rng, extras);
+    const d = pickDistractor(to.parts, rng, extras, book);
     if (extras.includes(d)) break;
     extras.push(d);
   }
   return {
-    kind: 'ladder', word: to.w, en: to.en, pic: to.pic, parts: to.parts,
+    kind: 'ladder', book, word: to.w, en: to.en, pic: to.pic, parts: to.parts,
     rack: shuffle([to.parts[at], ...extras.filter(e => e !== to.parts[at])], rng),
     filled: to.parts.map((p, i) => (i === at ? null : p)),
     focus: at,
@@ -232,12 +319,12 @@ export function ladderQuestion(rng: () => number, index: number): Question {
 }
 
 /** A sentence, cut into its words, with one word on the rack that does not belong in it. */
-export function sentenceQuestion(rng: () => number): Question {
-  const s = pick(rng, SENTENCES);
-  const spare = SENTENCE_WORDS.filter(w => !s.nl.includes(w));
-  const extra = spare.length ? pick(rng, spare) : 'de';
+export function sentenceQuestion(rng: () => number, book: Book = 'nl'): Question {
+  const s = pick(rng, sentencesOf(book));
+  const spare = sentenceWordsOf(book).filter(w => !s.nl.includes(w));
+  const extra = spare.length ? pick(rng, spare) : s.nl[0];
   return {
-    kind: 'sentence', word: s.nl.join(' '), en: s.en, pic: `scene:${s.scene}`,
+    kind: 'sentence', book, word: s.nl.join(' '), en: s.en, pic: `scene:${s.scene}`,
     parts: s.nl, rack: shuffle([...s.nl, extra], rng),
     filled: s.nl.map(() => null), focus: -1,
   };
@@ -267,12 +354,17 @@ export function teachFor(q: Question, slot: number, given: string, nl: boolean):
   if (q.kind === 'sentence') {
     return nl ? `Hier hoort “${want}”.` : `“${want}” goes here.`;
   }
-  if (sameSound(want, given) && want !== given) {
+  if (sameSound(want, given, q.book) && want !== given) {
     return nl
       ? `${want} en ${given} klinken hetzelfde. In dit woord is het ${spellingName(want, true)}.`
-      : `${want} and ${given} sound the same. In this word it is ${spellingName(want, false)}.`;
+      : `${want} and ${given} sound the same. In this word it is ${spellingName(want, false, q.book)}.`;
   }
-  if (isDigraph(want) && want.startsWith(given)) {
+  // the quiet e: the one tile whose job is not a sound of its own
+  const vowel = q.parts[slot - 2];
+  if (q.book === 'en' && want === 'e' && slot === q.parts.length - 1 && slot >= 3 && vowel?.length === 1 && isVowelUnit(vowel, 'en')) {
+    return `The quiet e goes at the end. It makes the ${vowel} say its name.`;
+  }
+  if (isDigraph(want, q.book) && want.startsWith(given)) {
     return nl
       ? `${want} is één klank: twee letters, samen ${sayLabel(want)}.`
       : `${want} is one sound: two letters saying ${sayLabel(want)}.`;
