@@ -76,6 +76,7 @@ Concreet te toetsen rijen, met wat erachter zit:
 | Marsrover | vooruit denken, stappen in volgorde zetten, links en rechts vanuit de rover | geen bron; mijn inschatting. Het lijkt op wat met een bee-bot gedaan wordt, maar dat is geen meting |
 | Kralenketting | een patroon zien en voortzetten, op kleur, vorm en grootte | geen bron; mijn inschatting |
 | Legpuzzel | een deel in een geheel passen op vorm en plaatje, een stukje in gedachten draaien | geen bron; mijn inschatting |
+| Zoek de twee | onthouden waar je iets zag, zien wat bij elkaar hoort | geen bron; mijn inschatting |
 | Vormpuzzel | een vorm zien in een vorm, een vorm in gedachten draaien | geen bron; mijn inschatting |
 
 Twintig van de zesentwintig staan op "mijn inschatting" (dat waren er twaalf van de achttien; hier stond eerder "elf", wat een telfout was). Dat is de grootste open post in dit document.

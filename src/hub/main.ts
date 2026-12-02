@@ -10,6 +10,7 @@ import { drawSeasonsThumb, drawAnimalsThumb, drawAtlasThumb, drawCircuitThumb, d
 import { drawTrafficThumb } from './verkeerthumb';
 import { drawDarkThumb } from './donkerthumb';
 import { drawPeekThumb } from './kiekeboethumb';
+import { drawMemoryThumb } from './memorythumb';
 import { drawJigsawThumb } from './legpuzzelthumb';
 import { drawShapePuzzleThumb } from './vormpuzzelthumb';
 import { drawKralenThumb } from './kralenthumb';
@@ -79,6 +80,7 @@ const ART: Record<string, { img?: string; tint?: string; paint?: (c: HTMLCanvasE
   schaduw: { paint: drawShadowThumb },
   postbode: { paint: drawPostThumb },
   evolutie: { paint: drawEvoThumb },
+  memory: { paint: drawMemoryThumb },
   legpuzzel: { paint: drawJigsawThumb },
   vormpuzzel: { paint: drawShapePuzzleThumb },
   kralen: { paint: drawKralenThumb },

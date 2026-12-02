@@ -416,6 +416,12 @@ export const SFX: Record<string, SfxRow> = {
   'postbode.bell': { prompt: `a soft two-tone doorbell, ding dong, ${SOFT}`, secs: 1.5, max: 1.2 },
   'postbode.right': right('a bright soft wooden marimba double note going up, a small happy success'),
   'postbode.complete': done('a warm gentle marimba and glockenspiel flourish, a small celebration'),
+  'memory.tap': tap('a light tap on a cardboard card on a table'),
+  'memory.flip': { prompt: `one small cardboard playing card flipped over on a felt table, a soft quick flick, ${SOFT}`, secs: 0.5, max: 0.3 },
+  'memory.back': { prompt: `two small cardboard cards turned softly face down on felt, gentle and calm, ${SOFT}`, secs: 0.5, max: 0.45, gain: 0.8 },
+  'memory.pair': { prompt: `a happy little two-note chirp, like a small friendly animal calling, cartoon, ${SOFT}`, secs: 0.7, max: 0.6 },
+  'memory.away': { prompt: `a soft airy whoosh of two cards sliding up across a table, ${SOFT}`, secs: 0.5, max: 0.45 },
+  'memory.complete': done('a warm gentle marimba and glockenspiel flourish, every pair found'),
   // ---- Legpuzzel
   'legpuzzel.tap': tap('a soft wooden tap on a toy puzzle box'),
   'legpuzzel.pick': { prompt: `a light cardboard jigsaw piece being picked up off a wooden table, a soft brush, ${SOFT}`, secs: 0.5, max: 0.3 },

@@ -3341,7 +3341,7 @@ const group = name => console.log(`\n${name}`);
     rhythm: 'rhythm/chimesfx', seasons: 'seasons/seasonsfx', tidepool: 'tidepool/tidesfx',
     kiekeboe: 'kiekeboe/kiekeboesfx', vingerverf: 'vingerverf/vingerverfsfx', rijmbos: 'rijmbos/rijmsfx', trommel: 'trommel/trommelsfx',
     liedje: 'liedje/liedjesfx', knikkerbaan: 'knikkerbaan/knikkersfx', schaduw: 'schaduw/schaduwsfx', postbode: 'postbode/postbodesfx',
-    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx' };
+    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx' };
   const text = g => g === 'cloudhopper' ? readFileSync('src/util/audio.ts', 'utf8')
     : g === 'ui' ? readFileSync('src/platform/uisfx.ts', 'utf8')
     : g === 'reis' || g === 'diepzee' || g === 'dino' || g === 'lichaam' ? readFileSync('src/journey/journeysfx.ts', 'utf8')
@@ -5037,7 +5037,85 @@ const group = name => console.log(`\n${name}`);
 }
 
 // ---------------------------------------------------------------- memory
-// @@memory@@ (the memory agent puts its block here)
+{
+  const m = await bundle('src/games/memory/model.ts', 'memorymodel.mjs');
+  group('Zoek de twee - memory: real pairs, the same deal for the same seed, a grid on every screen');
+  const SEEDS = 120;
+  const all = [...m.SIMPLE_ROUNDS, ...m.LEVELS];
+  const deals = L => Array.from({ length: SEEDS }, (_, s) => m.deal(L, m.rngFor(L, s)));
+  const every = pred => all.every(L => deals(L).every(d => pred(d, L)));
+  is('test_memory_ladder_is_two_three_four_six_six_eight_ten_twelve_pairs', m.LEVELS.map(L => L.pairs), [2, 3, 4, 6, 6, 8, 10, 12]);
+  is('test_memory_simple_shape_is_open_three_then_closed_two', m.SIMPLE_ROUNDS.map(L => [L.pairs, !!L.open]), [[3, true], [2, false]]);
+  is('test_memory_every_level_deals_its_number_of_pairs', every((d, L) => d.pairs.length === L.pairs && d.cards.length === L.pairs * 2), true);
+  is('test_memory_every_card_belongs_to_exactly_one_pair', every(d => d.pairs.every((_, i) => d.cards.filter(c => c.pair === i).length === 2)), true);
+  // a real pair: the same picture, or the relation the level is about; and no card could also go with a card of another pair
+  const related = (L, a, b) => L.kind === 'same' ? a === b
+    : L.kind === 'young' ? a.startsWith('a:') && b === 'b:' + a.slice(2)
+    : m.EATS.some(([x, f]) => a === 'a:' + x && b === f);
+  is('test_memory_every_pair_is_a_real_pair', every((d, L) => d.pairs.every(p => related(L, p.a, p.b))), true);
+  is('test_memory_no_card_fits_a_card_of_another_pair', every((d, L) => d.cards.every((c, i) => d.cards.every((e, j) => i === j
+    || (c.pair === e.pair) === (related(L, c.face, e.face) || related(L, e.face, c.face))))), true);
+  is('test_memory_pictures_differ_between_pairs', every(d => new Set(d.pairs.map(p => p.a + '|' + p.b)).size === d.pairs.length
+    && new Set(d.cards.map(c => c.face)).size === (d.level.kind === 'same' ? d.pairs.length : d.cards.length)), true);
+  const key = d => d.cards.map(c => c.face).join();
+  is('test_memory_same_seed_deals_the_same', all.every(L => key(m.deal(L, m.rngFor(L, 7))) === key(m.deal(L, m.rngFor(L, 7)))), true);
+  is('test_memory_other_seeds_deal_otherwise', new Set(deals(m.LEVELS[3]).map(key)).size > SEEDS / 2, true);
+  is('test_memory_example_shown_only_where_pairs_are_not_the_same', every((d, L) => (d.example === null) === (L.kind === 'same')
+    && (!d.example || related(L, d.example.a, d.example.b))), true);
+  is('test_memory_food_example_is_not_in_the_game', deals(m.LEVELS[4]).every(d => !d.pairs.some(p => p.a === d.example.a)), true);
+  // turning: a miss stays up until settled or a third card, a match stays found, tries count looks
+  {
+    const d = m.deal(m.LEVELS[2], m.rngFor(m.LEVELS[2], 1));
+    const b = m.newBoard(d);
+    const a0 = 0, twin = m.twinOf(d, 0), other = d.cards.findIndex((c, i) => c.pair !== d.cards[0].pair);
+    const r1 = m.turn(b, a0), again = m.turn(b, a0), r2 = m.turn(b, other);
+    is('test_memory_two_different_cards_miss_and_stay_up', [r1.kind, again.kind, r2.kind, b.up.length], ['up', 'ignored', 'miss', 2]);
+    const r3 = m.turn(b, twin);
+    is('test_memory_a_third_card_turns_the_miss_back', [r3.kind, b.up.join()], ['up', String(twin)]);
+    const r4 = m.turn(b, a0);
+    is('test_memory_the_twin_is_found_and_stays', [r4.kind, b.found[a0], b.found[twin], b.up.length, m.turn(b, a0).kind], ['match', true, true, 0, 'ignored']);
+    is('test_memory_tries_and_flips_are_counted', [b.tries, b.flips, b.pairsFound], [2, 4, 1]);
+    m.turn(b, other);
+    const miss = d.cards.findIndex((c, i) => !b.found[i] && i !== other && c.pair !== d.cards[other].pair);
+    const before = m.turn(b, miss).kind;
+    m.settle(b);
+    is('test_memory_settle_turns_a_miss_back', [before, b.up.length], ['miss', 0]);
+    let last;
+    for (let i = 0; i < d.cards.length; i++) if (!b.found[i]) { m.turn(b, i); last = m.turn(b, m.twinOf(d, i)); }
+    is('test_memory_last_pair_completes_the_board', [last.kind, last.complete, m.isComplete(b)], ['match', true, true]);
+  }
+  {
+    const d = m.deal(m.SIMPLE_ROUNDS[0], m.rngFor(m.SIMPLE_ROUNDS[0], 2));
+    const b = m.newBoard(d);
+    const other = d.cards.findIndex(c => c.pair !== d.cards[0].pair);
+    is('test_memory_open_board_wrong_pair_is_nothing', [m.bring(b, 0, other), b.tries, b.found.some(Boolean)], [false, 0, false]);
+    is('test_memory_open_board_twin_is_found', [m.bring(b, 0, m.twinOf(d, 0)), b.pairsFound], [true, 1]);
+  }
+  {
+    const d = m.deal(m.LEVELS[3], m.rngFor(m.LEVELS[3], 4));
+    const b = m.newBoard(d);
+    m.turn(b, 0);
+    is('test_memory_hint_with_one_card_up_is_its_twin', m.hintFor(b), [0, m.twinOf(d, 0)]);
+  }
+  is('test_memory_stars_are_generous_and_never_zero', [m.starsFor(4, 4), m.starsFor(10, 4), m.starsFor(11, 4), m.starsFor(14, 4), m.starsFor(15, 4), m.starsFor(99, 4)], [3, 3, 2, 2, 1, 1]);
+  // the screen: inside, clear of Suri's corner and of the way home, no card on another, big enough for a finger
+  const uiScale = (w, h) => Math.max(1, Math.min(2.2, Math.min(w, h * 0.72) / 390));
+  const shapes = [[320, 568], [390, 844], [440, 861], [726, 369], [834, 1112], [667, 375], [1024, 700], [1366, 1024], [568, 320]];
+  const faults = [];
+  for (const [w, h] of shapes) for (const n of [2, 3, 4, 6, 8, 10, 12]) {
+    const G = m.grid(n * 2, w, h, uiScale(w, h)), where = `${w}x${h} n${n}`;
+    if (G.cards.length !== n * 2) faults.push(`${where} wrong count`);
+    if (!G.cards.every(r => r.x >= 0 && r.y >= 0 && r.x + r.w <= w && r.y + r.h <= h)) faults.push(`${where} off screen`);
+    if (G.cards.some(r => r.x < m.GUIDE_CORNER && r.y + r.h > h - m.GUIDE_CORNER)) faults.push(`${where} under Suri`);
+    if (G.cards.some(r => r.x + r.w > w - m.TOP_RIGHT_KEEP && r.y < m.TOP_KEEP)) faults.push(`${where} under the way home`);
+    if (G.cards.some((r, i) => G.cards.some((q, j) => i < j && m.rectsOverlap(r, q)))) faults.push(`${where} cards overlap`);
+    if (G.cw < 34) faults.push(`${where} cards too small (${Math.round(G.cw)})`);
+  }
+  is('test_memory_grid_fits_every_screen_shape', faults.slice(0, 5), []);
+  const lines = Object.values(m.LINES).concat(m.LEVELS.map(L => ({ en: L.name, nl: L.nameNl })));
+  is('test_memory_lines_have_no_exclamation_marks', lines.some(l => /!/.test(l.en + l.nl)), false);
+  is('test_memory_lines_never_say_leert', lines.some(l => /\bleer/i.test(l.nl)), false);
+}
 
 rmSync(out, { recursive: true, force: true });
 console.log(`\n${ran - failed}/${ran} checks passed`);

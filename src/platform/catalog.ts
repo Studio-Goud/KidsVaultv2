@@ -160,6 +160,15 @@ export const CATALOG: Entry[] = [
     reads: false, speaks: false, free: false,
   },
   {
+    id: 'memory', kind: 'spel', title: "Find the Pair", titleNl: "Zoek de twee",
+    line: "Turn two cards and find the two that belong together.",
+    lineNl: "Draai twee kaartjes om en zoek de twee die bij elkaar horen.",
+    practises: "Remembering where you saw something, and seeing what belongs together",
+    practisesNl: "Onthouden waar je iets zag, en zien wat bij elkaar hoort",
+    from: 2, to: 7, domains: ['dieren', 'vormen'], nature: 'beide', minutes: [3, 10],
+    reads: false, speaks: false, free: false,
+  },
+  {
     id: 'market', kind: 'spel', title: 'Market Day', titleNl: 'Marktdag',
     line: 'Fill the basket with exactly what they asked for, share fairly, and ring the bell.',
     lineNl: 'Vul de mand met precies wat ze vroegen, deel eerlijk, en bel.',
