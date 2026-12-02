@@ -6,7 +6,12 @@
  * is the order a child's own map actually grows in. Nothing here draws anything: a level is a
  * board to put pieces on and a list of pieces, and everything else falls out of `geo.ts`.
  *
- * One rule runs through all nine: a piece dropped in the wrong place is never a loss. It springs
+ * An American child gets its own first rungs (2026-12-02): the fifty states, the big rivers and the
+ * Great Lakes, the cities, the capitals and the neighbors, and then the same world as everyone
+ * else. `levelsFor` hands each language its ladder; the world levels are shared, with one id, so
+ * their progress is one record whichever language they were played in.
+ *
+ * One rule runs through every level: a piece dropped in the wrong place is never a loss. It springs
  * back, the map says where the thing really was and why it is worth knowing, and then the piece
  * goes home by itself. The stars only ever count what went home first time.
  */
@@ -17,11 +22,12 @@ import {
   NL_VIEW, NL_WATERS, OCEANS, PROVINCES, WORLD_COUNTRIES, WORLD_VIEW,
   type Feature, type Pt, type View, missDistance, spanOf,
 } from './geo';
+import { NA_COUNTRIES, NA_VIEW, US_CITIES, US_STATES, US_VIEW, US_WATERS } from './us';
 
 /** What a piece is, which decides how it is drawn in the hand and how it is checked. */
 export type PieceKind = 'shape' | 'pin' | 'line' | 'name' | 'flag';
 
-export type BoardId = 'nl' | 'near' | 'eu' | 'world';
+export type BoardId = 'nl' | 'near' | 'eu' | 'world' | 'us' | 'na';
 
 export interface Level {
   id: string;
@@ -94,7 +100,59 @@ export const LEVELS: Level[] = [
   },
 ];
 
-export const levelById = (id: string): Level | undefined => LEVELS.find(l => l.id === id);
+const byId = (id: string): Level => {
+  const l = LEVELS.find(x => x.id === id);
+  if (!l) throw new Error(`no atlas level ${id}`);
+  return l;
+};
+
+/**
+ * The ladder for a child playing in English: home first, which for them is the United States, then
+ * the world, and Europe after it, since Europe is somewhere else to an American child.
+ */
+export const LEVELS_EN: Level[] = [
+  {
+    id: 'us-states', name: 'The United States: the states', nameNl: 'De Verenigde Staten: de staten',
+    board: 'us', piece: 'shape', rounds: 12,
+    hint: 'Fifty states. Take one and drop it where it belongs. Alaska and Hawaii live in the corner.',
+    hintNl: 'Vijftig staten. Pak er een en laat hem los waar hij hoort. Alaska en Hawaii wonen in de hoek.',
+  },
+  {
+    id: 'us-water', name: 'The United States: rivers and lakes', nameNl: 'De Verenigde Staten: rivieren en meren',
+    board: 'us', piece: 'line', rounds: 8,
+    hint: 'The great rivers and the five Great Lakes. Lay each one where it runs.',
+    hintNl: 'De grote rivieren en de vijf Grote Meren. Leg ze neer waar ze lopen.',
+  },
+  {
+    id: 'us-cities', name: 'The United States: the cities', nameNl: 'De Verenigde Staten: de steden',
+    board: 'us', piece: 'pin', rounds: 10,
+    hint: 'Put the pin on the spot. Near enough is good enough.',
+    hintNl: 'Zet de speld op de plek. Dichtbij genoeg is goed genoeg.',
+  },
+  {
+    id: 'us-capitals', name: 'The United States: the capitals', nameNl: 'De Verenigde Staten: de hoofdsteden',
+    board: 'us', piece: 'name', rounds: 10,
+    hint: 'Every state has a capital. Drag it onto its state.',
+    hintNl: 'Elke staat heeft een hoofdstad. Sleep hem naar zijn staat.',
+  },
+  {
+    id: 'us-neighbors', name: 'The neighbors', nameNl: 'De buren',
+    board: 'na', piece: 'shape', rounds: 4,
+    hint: 'Who lives next door, north and south.',
+    hintNl: 'Wie er naast ons wonen, in het noorden en het zuiden.',
+  },
+  byId('werelddelen'),
+  byId('wereldlanden'),
+  byId('europa'),
+  byId('hoofdsteden'),
+  byId('vlaggen'),
+];
+
+/** The ladder for the language the child is playing in. */
+export const levelsFor = (nl: boolean): Level[] => (nl ? LEVELS : LEVELS_EN);
+
+export const levelById = (id: string): Level | undefined =>
+  LEVELS.find(l => l.id === id) ?? LEVELS_EN.find(l => l.id === id);
 
 /**
  * What a particular piece looks like in the hand.
@@ -108,7 +166,7 @@ export function pieceKindFor(level: Level, f: Feature): PieceKind {
 }
 
 export const VIEWS: Record<BoardId, View> = {
-  nl: NL_VIEW, near: NEAR_VIEW, eu: EU_VIEW, world: WORLD_VIEW,
+  nl: NL_VIEW, near: NEAR_VIEW, eu: EU_VIEW, world: WORLD_VIEW, us: US_VIEW, na: NA_VIEW,
 };
 
 /**
@@ -123,7 +181,7 @@ export const VIEWS: Record<BoardId, View> = {
  * roughly one pixel to the degree, so fourteen degrees is fourteen pixels, and a map of the
  * Netherlands is drawn at eighty, so a fifth of a degree is eighteen.
  */
-export const NEAR: Record<BoardId, number> = { nl: 0.22, near: 0.45, eu: 2.2, world: 14 };
+export const NEAR: Record<BoardId, number> = { nl: 0.22, near: 0.45, eu: 2.2, world: 14, us: 2.0, na: 5 };
 
 /**
  * How small a target may be and still be worth handing a child, in the degrees the board is drawn
@@ -135,13 +193,16 @@ export const NEAR: Record<BoardId, number> = { nl: 0.22, near: 0.45, eu: 2.2, wo
  * piece. The map of the Netherlands has no such problem: the smallest province on it is Utrecht,
  * and Utrecht is enormous.
  *
+ * The United States is drawn at about the scale of Europe, and gets about the same: Rhode Island,
+ * Delaware and Connecticut are on the map and never in the hand.
+ *
  * The world is the strict one. A map of the whole earth on a 320 pixel screen is about one pixel
  * to the degree, so a country has to be twelve degrees across before it is a target a finger can
  * find - and the one before it, at seven, made the level a game of hitting Kenya between Ethiopia
  * and Congo with a fingertip eight pixels wide. Twelve leaves thirty-three countries, which is
  * three times what the level deals, and it is the level that says "the big ones" on its own card.
  */
-export const MIN_SPAN: Record<BoardId, number> = { nl: 0, near: 0.35, eu: 2.0, world: 12 };
+export const MIN_SPAN: Record<BoardId, number> = { nl: 0, near: 0.35, eu: 2.0, world: 12, us: 1.6, na: 0 };
 
 /**
  * Can this level outline its empty places?
@@ -176,6 +237,11 @@ function rawPool(level: Level): Feature[] {
     case 'hoofdsteden': return EU_COUNTRIES.filter(c => c.capNl);
     case 'werelddelen': return [...CONTINENTS, ...OCEANS];
     case 'wereldlanden': return WORLD_COUNTRIES;
+    case 'us-states': return US_STATES;
+    case 'us-water': return US_WATERS;
+    case 'us-cities': return US_CITIES;
+    case 'us-capitals': return US_STATES.filter(c => c.capEn);
+    case 'us-neighbors': return NA_COUNTRIES;
     case 'vlaggen': return FLAG_COUNTRIES
       .map(id => EU_COUNTRIES.find(c => c.id === id))
       .filter((f): f is Feature => !!f && !!f.flag);
@@ -192,6 +258,8 @@ export function boardFor(level: Level): Feature[] {
     case 'near': return NEIGHBOURS.filter(f => f.kind === 'country');
     case 'eu': return EU_COUNTRIES;
     case 'world': return CONTINENTS;
+    case 'us': return US_STATES;
+    case 'na': return NA_COUNTRIES;
     default: return [];
   }
 }
@@ -267,10 +335,11 @@ export function starsFor(firstTry: number, total: number): number {
   return 0;
 }
 
-/** Which level comes after this one, or null at the top of the ladder. */
-export function nextLevel(id: string): Level | null {
-  const i = LEVELS.findIndex(l => l.id === id);
-  return i >= 0 && i + 1 < LEVELS.length ? LEVELS[i + 1] : null;
+/** Which level comes after this one on this language's ladder, or null at the top of it. */
+export function nextLevel(id: string, nl = true): Level | null {
+  const ladder = levelsFor(nl);
+  const i = ladder.findIndex(l => l.id === id);
+  return i >= 0 && i + 1 < ladder.length ? ladder[i + 1] : null;
 }
 
 /**

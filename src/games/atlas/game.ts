@@ -30,7 +30,7 @@ import {
   type Box, type Feature,
 } from './geo';
 import {
-  boardFor, dropTarget, isRight, LEVELS, nextLevel, outlinable, pieceKindFor, poolFor, rngFor,
+  boardFor, dropTarget, isRight, levelsFor, nextLevel, outlinable, pieceKindFor, poolFor, rngFor,
   runFor, SEA_OFF, SEA_STORM, starsFor, teachLine, VIEWS, type Level,
 } from './model';
 import {
@@ -38,6 +38,7 @@ import {
   drawSatellite, drawSea, drawShape, scaleToFit, INK, SEA,
 } from './paint';
 import { atlassfx } from './atlassfx';
+import { US_INSETS } from './us';
 import { U } from '../../util/units';
 import { NL, T } from '../../util/lang';
 import { forgetLine, sayRecorded, speakLine } from '../../platform/voice';
@@ -90,7 +91,7 @@ export class Atlas {
 
   private phase: Phase = 'levels';
   private levelIndex = 0;
-  private level: Level = LEVELS[0];
+  private level: Level = levelsFor(NL())[0];
   private attempt = 0;
   private queue: Feature[] = [];
   private placed: Feature[] = [];
@@ -296,12 +297,13 @@ export class Atlas {
   // ---------------------------------------------------------------- the run of a level
 
   private unlocked(i: number): boolean {
-    return i === 0 || levelProgress(saveKey(LEVELS[i - 1])).completed;
+    return i === 0 || levelProgress(saveKey(levelsFor(NL())[i - 1])).completed;
   }
 
   private start(i: number): void {
-    this.levelIndex = clamp(i, 0, LEVELS.length - 1);
-    this.level = LEVELS[this.levelIndex];
+    const ladder = levelsFor(NL());
+    this.levelIndex = clamp(i, 0, ladder.length - 1);
+    this.level = ladder[this.levelIndex];
     this.attempt++;
     this.queue = runFor(this.level, rngFor(this.level, this.attempt));
     this.placed = [];
@@ -614,7 +616,7 @@ export class Atlas {
       return;
     }
     if (id === 'retry') { atlassfx.tap(); this.start(this.levelIndex); return; }
-    if (id === 'next') { atlassfx.tap(); this.start(Math.min(LEVELS.length - 1, this.levelIndex + 1)); return; }
+    if (id === 'next') { atlassfx.tap(); this.start(Math.min(levelsFor(NL()).length - 1, this.levelIndex + 1)); return; }
     if (id.startsWith('animals:')) {
       atlassfx.tap();
       // the animal book opens at this part of the world: `animals.html#af` is Africa
@@ -652,7 +654,7 @@ export class Atlas {
     this.sat = drawSatellite(ctx, this.level.board, view, L.board, this.t);
     if (!this.sat) {
       drawSea(ctx, L.board, Math.min(L.board.w, L.board.h) * 0.04);
-      drawGraticule(ctx, view, L.board, this.level.board === 'world' ? 30 : this.level.board === 'eu' ? 10 : 1);
+      drawGraticule(ctx, view, L.board, { world: 30, eu: 10, na: 10, us: 5 }[this.level.board as string] ?? 1);
     }
 
     const board = boardFor(this.level);
@@ -712,6 +714,21 @@ export class Atlas {
           });
         }
       }
+    }
+
+    // Alaska and Hawaii are not really in the corner: a frame round each says they were moved
+    // there, the way a school map of the United States does it
+    if (this.level.board === 'us') {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([5, 4]);
+      for (const b of US_INSETS) {
+        const a = project([b.lon0, b.lat1], view, L.board), z = project([b.lon1, b.lat0], view, L.board);
+        roundRectPath(ctx, a.x, a.y, z.x - a.x, z.y - a.y, 6);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     // the empty places, outlined, for a child still finding the holes
@@ -906,7 +923,7 @@ export class Atlas {
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(18,48,71,0.6)';
     ctx.font = this.font('800', 11);
-    ctx.fillText(T('Look and listen first', 'Eerst kijken en luisteren'), r.x + r.w / 2, r.y + 19 * u, r.w - 20 * u);
+    ctx.fillText(T('Look around first', 'Eerst rondkijken'), r.x + r.w / 2, r.y + 19 * u, r.w - 20 * u);
     ctx.fillStyle = '#123047';
     ctx.font = this.font('900', 17);
     ctx.fillText(`${levelName(this.level)} · ${this.exploreAt + 1} / ${pool.length}`, r.x + r.w / 2, r.y + 40 * u, r.w - 20 * u);
@@ -1326,7 +1343,7 @@ export class Atlas {
 
     // the ladder is always one of the ways on, not only after the last level: a child who wants a
     // different map should not have to find the arrow in the corner to get to it
-    const next = nextLevel(this.level.id);
+    const next = nextLevel(this.level.id, NL());
     const n = next ? 3 : 2, gap = 8 * u;
     const bw = Math.min(n === 3 ? 108 * u : 136 * u, (cw - 28 * u - gap * (n - 1)) / n), bh = 48 * u, by = y + ch - 66 * u;
     const x0 = this.w / 2 - (bw * n + gap * (n - 1)) / 2;
@@ -1356,7 +1373,7 @@ export class Atlas {
     heading(ctx, T('World atlas', 'Wereldatlas'), this.w / 2, 44 * u, this.font('900', 23), '#123047');
     ctx.fillStyle = 'rgba(18,48,71,0.72)';
     ctx.font = this.font('700', 11.5);
-    ctx.fillText(T('From your own province outward to the whole world.',
+    ctx.fillText(T('From your own state outward to the whole world.',
       'Van je eigen provincie naar de hele wereld.'), this.w / 2, 66 * u);
 
     const cols = this.w > 640 * u ? 4 : this.w > 440 * u ? 3 : 2;
@@ -1367,7 +1384,7 @@ export class Atlas {
     const total = cols * cw + (cols - 1) * pad;
     const x0 = (this.w - total) / 2;
     const listTop = 82 * u;
-    const rows = Math.ceil(LEVELS.length / cols);
+    const rows = Math.ceil(levelsFor(NL()).length / cols);
     const needed = rows * chh + (rows - 1) * pad;
     const squeeze = Math.min(1, (this.h - listTop - 14 * u) / needed);
 
@@ -1377,7 +1394,7 @@ export class Atlas {
       ctx.scale(squeeze, squeeze);
       ctx.translate(-this.w / 2, -listTop);
     }
-    LEVELS.forEach((L, i) => {
+    levelsFor(NL()).forEach((L, i) => {
       const col = i % cols, row = Math.floor(i / cols);
       const x = x0 + col * (cw + pad), y = listTop + row * (chh + pad);
       const open = this.unlocked(i);

@@ -2117,6 +2117,67 @@ const group = name => console.log(`\n${name}`);
     [capitalOf(byId('belgie'), true), capitalOf(byId('belgie'), false)], ['Brussel', 'Brussels']);
 }
 
+// ---------------------------------------------------------------- Wereldatlas: the American ladder
+
+{
+  const us = await bundle('src/games/atlas/us.ts', 'atlasus.mjs');
+  const geo = await bundle('src/games/atlas/geo.ts', 'atlasgeo-us.mjs');
+  const mod = await bundle('src/games/atlas/model.ts', 'atlasmodel-us.mjs');
+  const { US_STATES, US_WATERS, US_CITIES, NA_COUNTRIES, US_VIEW, US_INSETS } = us;
+  const { anchorOf, bounds } = geo;
+  const { LEVELS, LEVELS_EN, levelsFor, levelById, nextLevel, poolFor, boardFor, dropTarget, runFor, rngFor, placeable } = mod;
+  const inView = ([lon, lat]) => lon >= US_VIEW.lon0 && lon <= US_VIEW.lon1 && lat >= US_VIEW.lat0 && lat <= US_VIEW.lat1;
+
+  group('Wereldatlas — the American ladder');
+  is('test_atlas_us_english_starts_at_home_in_america', levelsFor(false)[0].id, 'us-states');
+  is('test_atlas_us_dutch_keeps_the_provinces_first', levelsFor(true)[0].id, 'provincies');
+  is('test_atlas_us_english_has_no_dutch_map', LEVELS_EN.filter(l => l.board === 'nl' || l.board === 'near').map(l => l.id), []);
+  is('test_atlas_us_world_levels_are_the_same_levels_in_both_ladders',
+    LEVELS_EN.filter(l => !l.id.startsWith('us-')).every(l => LEVELS.includes(l)), true);
+  is('test_atlas_us_level_by_id_finds_an_english_level', levelById('us-water').board, 'us');
+  is('test_atlas_us_next_after_the_states_is_the_water', nextLevel('us-states', false).id, 'us-water');
+  is('test_atlas_us_the_english_ladder_ends_at_the_flags', nextLevel('vlaggen', false), null);
+  is('test_atlas_us_every_level_has_enough_pieces',
+    LEVELS_EN.filter(l => poolFor(l).length < Math.min(l.rounds, 4)).map(l => l.id), []);
+  is('test_atlas_us_every_level_deals_a_full_run',
+    LEVELS_EN.filter(l => runFor(l, rngFor(l, 1)).length !== Math.min(l.rounds, poolFor(l).length)).map(l => l.id), []);
+
+  group('Wereldatlas — the fifty states');
+  is('test_atlas_us_fifty_states', US_STATES.length, 50);
+  is('test_atlas_us_every_state_has_a_capital_and_a_fact',
+    US_STATES.filter(f => !f.capEn || f.factEn.length < 20).map(f => f.en), []);
+  is('test_atlas_us_every_state_has_a_real_outline',
+    US_STATES.filter(f => !f.rings.length || f.rings.some(r => r.length < 4)).map(f => f.en), []);
+  is('test_atlas_us_every_state_is_inside_the_map',
+    US_STATES.filter(f => f.rings.some(r => r.some(p => !inView(p)))).map(f => f.en), []);
+  const ak = US_STATES.find(f => f.en === 'Alaska'), hi = US_STATES.find(f => f.en === 'Hawaii');
+  const inBox = (f, b) => { const x = bounds(f.rings); return x.lon0 >= b.lon0 && x.lon1 <= b.lon1 && x.lat0 >= b.lat0 && x.lat1 <= b.lat1; };
+  is('test_atlas_us_alaska_sits_in_its_frame', inBox(ak, US_INSETS[0]), true);
+  is('test_atlas_us_hawaii_sits_in_its_frame', inBox(hi, US_INSETS[1]), true);
+  const states = levelById('us-states');
+  is('test_atlas_us_only_the_three_smallest_states_stay_out_of_the_hand',
+    US_STATES.filter(f => !placeable(states, f)).map(f => f.en).sort(), ['Connecticut', 'Delaware', 'Rhode Island']);
+  is('test_atlas_us_a_state_dropped_on_itself_is_found',
+    poolFor(states).filter(f => dropTarget(states, anchorOf(f))?.id !== f.id).map(f => f.en), []);
+  is('test_atlas_us_the_board_is_the_fifty_states', boardFor(states).length, 50);
+
+  group('Wereldatlas — American water, cities and neighbors');
+  const water = levelById('us-water'), cities = levelById('us-cities');
+  is('test_atlas_us_every_river_and_lake_is_inside_the_map',
+    US_WATERS.filter(f => [...(f.path ?? []), ...(f.rings ?? []).flat()].some(p => !inView(p))).map(f => f.en), []);
+  is('test_atlas_us_every_river_and_lake_is_found_where_it_is',
+    US_WATERS.filter(f => dropTarget(water, anchorOf(f))?.id !== f.id).map(f => f.en), []);
+  is('test_atlas_us_the_five_great_lakes_are_there', US_WATERS.filter(f => f.en.startsWith('Lake')).length, 5);
+  is('test_atlas_us_every_city_is_found_where_it_is',
+    US_CITIES.filter(f => dropTarget(cities, f.at)?.id !== f.id).map(f => f.en), []);
+  is('test_atlas_us_washington_is_a_city_not_a_state', US_CITIES.some(f => f.en.startsWith('Washington, D.C.')), true);
+  is('test_atlas_us_the_neighbors_include_where_you_stand', NA_COUNTRIES.map(f => f.id),
+    ['na_verenigdestaten', 'na_canada', 'na_mexico', 'na_groenland']);
+  const nb = levelById('us-neighbors');
+  is('test_atlas_us_every_neighbor_is_found_where_it_is',
+    NA_COUNTRIES.filter(f => dropTarget(nb, anchorOf(f))?.id !== f.id).map(f => f.en), []);
+}
+
 // ---------------------------------------------------------------- Stroomkring: what the circuit does
 
 {

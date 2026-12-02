@@ -453,7 +453,10 @@ function seaMask(board: Board, img: HTMLImageElement): HTMLCanvasElement | null 
  * The earth under a map: the photograph, lightened for a phone held in daylight, and the sea
  * glittering slowly. Returns false while the picture is still loading.
  */
-export function drawSatellite(ctx: Ctx, board: Board, view: View, box: Box, t: number): boolean {
+export function drawSatellite(ctx: Ctx, which: string, view: View, box: Box, t: number): boolean {
+  // the American boards have no photograph yet, and should not ask the network for one
+  if (!(which in SAT)) return false;
+  const board = which as Board;
   const img = picture(board);
   const b = SAT[board];
   if (!img || !b) return false;

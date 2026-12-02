@@ -387,9 +387,9 @@ export const CATALOG: Entry[] = [
   },
   {
     id: 'atlas', kind: 'spel', title: 'World Atlas', titleNl: 'Wereldatlas',
-    line: 'Drag provinces, rivers, countries and flags onto a drawn map, from your own province outward.',
+    line: 'Drag states, rivers, countries and flags onto a drawn map, from your own state outward.',
     lineNl: 'Sleep provincies, rivieren, landen en vlaggen op een getekende kaart, van je eigen provincie naar buiten.',
-    practises: 'Where things are, reading a map, the Netherlands, Europe and the world',
+    practises: 'Where things are, reading a map, the United States and the world',
     practisesNl: 'Waar dingen liggen, kaartlezen, Nederland, Europa en de wereld',
     from: 6, to: 8, domains: ['aardrijkskunde'], nature: 'leren', minutes: [5, 12],
     reads: true, speaks: false, free: false,

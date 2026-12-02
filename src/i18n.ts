@@ -436,7 +436,7 @@ const en: Dict = {
   animalsTypeLetters: 'type a few letters',
   // World atlas
   atlasTitle: 'World atlas',
-  atlasTag: 'From your own province outward to the whole world.',
+  atlasTag: 'From your own state outward to the whole world.',
   atlasPutHere: 'Put it where it belongs',
   atlasWhichCountry: 'Which country has this capital?',
   atlasWhoseFlag: 'Whose flag is this?',

@@ -1213,3 +1213,31 @@ op Suri die de opdracht zei. Voor een kind dat nog niet leest moet elk spel éé
 nagelopen en waar nodig een gebaar krijgen in plaats van een zin. Rijmbos is het lastigste: rijmen
 is horen. De opnames van spellen die al gemaakt zijn blijven voorlopig in `public/voice/` staan en
 gaan dus mee in de app, zonder dat iemand ze hoort; opruimen maakt de app kleiner.
+
+## 2026-12-02 — De Wereldatlas begint in het Engels in Amerika
+
+Een Amerikaans kind begon de Wereldatlas bij de twaalf Nederlandse provincies. Dat is waar een
+Nederlands kind staat, en de hele ladder is gebouwd op "begin waar je staat en ga naar buiten".
+De Engelse ladder (`LEVELS_EN` in `src/games/atlas/model.ts`) begint nu in de Verenigde Staten:
+de staten, de rivieren en de Grote Meren, de steden, de hoofdsteden en de buren, en daarna dezelfde
+wereld, Europa en vlaggen als de Nederlandse ladder. Die gedeelde levels zijn dezelfde levels met
+hetzelfde id, dus wie van taal wisselt houdt zijn sterren daar.
+
+De vijftig staten komen uit Natural Earth (publiek domein, 1:50m, de variant met de meren eruit),
+vereenvoudigd door `scripts/usstates.mjs` en ingecheckt als `usstates.ts`; het bronbestand zelf
+gaat niet mee. Alaska en Hawaii staan verkleind linksonder in een gestippeld kader, zoals op elke
+Amerikaanse schoolkaart. De kleuren zijn zo gekozen dat buurstaten nooit dezelfde hebben; vier
+kleuren bleken genoeg. Washington D.C. is geen staat maar een speld bij de steden. Rhode Island,
+Delaware en Connecticut zijn te klein voor een vinger (`MIN_SPAN` 1,6 graad, ongeveer wat Europa
+krijgt) en liggen wel op de kaart maar komen nooit in de hand. De rivieren, de Grote Meren en de
+twaalf steden zijn met de hand ingetekend vanaf hun echte coördinaten. De buren zijn de vormen die
+de wereldkaart al had: de Verenigde Staten, Canada, Mexico en Groenland.
+
+Bij elke staat staat een feit dat een kind in elke encyclopedie kan nakijken. Waar er een getal
+in staat is het een naam (de Indianapolis 500) of een jaartal.
+
+**Wat nog niet af is.** De Amerikaanse kaarten hebben geen satellietfoto zoals de Nederlandse en
+Europese; ze worden getekend, en de code vraagt ook niet om een foto die er niet is. Een foto
+erbij is `scripts/atlasimg.mjs` met een nieuw kader, maar dat is een download van NASA die nog
+niet gedaan is. De namen in het oosten staan in de kijkronde dicht op elkaar. De Nederlandse velden
+van de Amerikaanse levels bevatten de Engelse tekst; ze worden alleen in het Engels gespeeld.
