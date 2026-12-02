@@ -9,7 +9,7 @@ import { feel } from '../platform/feel';
  * - Sfx: one-shot effects
  * - Ambience: sea, wind, gulls and a soft music bed
  * - EngineMixer: a continuous engine voice per aircraft
- * - Radio: ATC phrases through speech synthesis with a squelch click
+ * - Radio: ATC phrases from recordings, with a squelch click (silent since 2026-12-02: see `Radio.say`)
  */
 
 let ctx: AudioContext | null = null;
@@ -388,7 +388,9 @@ export type Speaker = 'tower' | 'pilot';
  *
  * Since 2026-09-23 the voices are recordings - the tower is Ruth, the pilots an English man - put
  * together from pieces by `scripts/radio.mjs`, and played through the narrow band a real radio
- * passes. A call with a piece nobody recorded falls back to the device's speech, whole.
+ * passes. A call with a piece nobody recorded is not said: there is no device voice in the app.
+ * Since 2026-12-02 the radio is quiet altogether, because Cloudhopper is not one of the pages that
+ * speak (`SPEAKING_PAGES` in src/platform/voice.ts); the code stays for the day it is.
  */
 type RadioItem = { text: string; urgent: boolean; who: Speaker; t: number };
 
@@ -404,7 +406,7 @@ export class Radio {
     this.loading ??= fetch('./voice/radio.json')
       .then(r => (r.ok ? r.json() : null))
       .then(j => { if (j) this.recorded = { tower: j.tower ?? {}, pilot: j.pilot ?? {} }; })
-      .catch(() => { /* no recordings: the device speaks */ });
+      .catch(() => { /* no recordings: the radio stays quiet */ });
     return this.loading;
   }
 

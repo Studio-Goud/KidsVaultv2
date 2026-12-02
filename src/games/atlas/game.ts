@@ -26,7 +26,7 @@ import {
   heading, hexA, outlinedText, Particles, roundRectPath, shade, Shake, vignette,
 } from '../../render/look';
 import {
-  anchorOf, capitalOf, factOf, fit, nameOf, project, spanOf, unproject, NL_WATERS, PROVINCES,
+  anchorOf, capitalOf, factOf, fit, nameOf, pointInRings, project, spanOf, unproject, NL_WATERS, PROVINCES,
   type Box, type Feature,
 } from './geo';
 import {
@@ -41,7 +41,7 @@ import { atlassfx } from './atlassfx';
 import { US_INSETS } from './us';
 import { U } from '../../util/units';
 import { NL, T } from '../../util/lang';
-import { forgetLine, sayRecorded, speakLine } from '../../platform/voice';
+import { forgetLine, sayRecorded, speakLine, speaksHere } from '../../platform/voice';
 
 type Ctx = CanvasRenderingContext2D;
 type Phase = 'levels' | 'explore' | 'play' | 'won';
@@ -73,6 +73,9 @@ const RIGHT_FOR = 4;
 const WRONG_FOR = 6.5;
 
 interface Flight { from: Vec; to: Vec; t: number; dur: number; into: boolean }
+
+/** How long the outline a city pin lies in stays lit when the pin comes into the hand, in seconds. */
+const REGION_FOR = 2.6;
 
 export class Atlas {
   private ctx: Ctx;
@@ -119,6 +122,13 @@ export class Atlas {
   private exploreAt = 0;
   /** when the hint was asked for, so the map can glow round the right part of it for a while */
   private hintT = 0;
+  /**
+   * The province or state a city pin belongs in, lit for a moment when that pin comes into the
+   * hand. A city piece is only a word on a pin - "Middelburg" - and a child who cannot read it has
+   * nothing else to go on; the outline it lies in is the picture that word stands for.
+   */
+  private region: Feature | null = null;
+  private regionT = 0;
   /** whether the photograph was under the map this frame: pieces are then glass, not paint */
   private sat = false;
 
@@ -327,9 +337,28 @@ export class Atlas {
     // guess where a stretch of river went without anyone ever having shown them the map, so
     // Ruth first walks through every place in the level with its name and what is worth knowing
     // about it, and the puzzle comes after. A child who already knows presses Puzzelen.
-    this.phase = 'explore';
     this.exploreAt = 0;
+    // On a page that does not speak, the look round is ten to forty-seven cards of reading. A
+    // child goes straight to the puzzle instead, and the eye at the top brings the look round back
+    // for whoever wants it.
+    if (!speaksHere()) { this.startPuzzle(); return; }
+    this.phase = 'explore';
     this.tellAbout(poolFor(this.level)[0], true);
+  }
+
+  /** The outline that is lit for this piece, if it is the one the light was meant for. */
+  private regionOf(p: Feature | null): Feature | null {
+    return p && this.region && p.at && this.region.rings && pointInRings(p.at, this.region.rings) ? this.region : null;
+  }
+
+  /** Light the outline a city pin lies in, if the piece now in the hand is one. */
+  private showRegion(): void {
+    const p = this.piece();
+    this.region = null;
+    this.regionT = 0;
+    if (!p?.at || this.phase !== 'play') return;
+    const home = boardFor(this.level).find(f => f.rings?.length && pointInRings(p.at!, f.rings));
+    if (home) { this.region = home; this.regionT = REGION_FOR; }
   }
 
   /** The puzzle itself, after the look round. */
@@ -338,6 +367,7 @@ export class Atlas {
     this.shown = null;
     this.showT = 0;
     this.say(NL() ? this.level.hintNl : this.level.hint, 6);
+    this.showRegion();
   }
 
   /**
@@ -378,6 +408,7 @@ export class Atlas {
     if (p) this.placed.push(p);
     this.round = this.placed.length;
     this.tried = false;
+    this.showRegion();
     if (!this.queue.length) {
       this.earned = starsFor(this.firstTry, this.level.rounds);
       recordLevelResult(saveKey(this.level), this.firstTry, this.earned, true);
@@ -414,6 +445,8 @@ export class Atlas {
       this.showT = 0;
       this.missed = null;
       atlassfx.snap(this.streak);
+      this.note = `${nameOf(p, NL())}. ${factOf(p, NL())}`;
+      this.noteT = 0;
       this.sayPlace(p);
       const home = project(anchorOf(p), VIEWS[this.level.board], L.board);
       this.ps.spawn('spark', home.x, home.y, 14, {
@@ -436,7 +469,10 @@ export class Atlas {
     this.showT = WRONG_FOR;
     this.shake.add(0.45);
     atlassfx.miss();
-    // the correction is heard as well as shown: where it really was, and why it is worth knowing
+    // the correction is heard as well as shown: where it really was, and why it is worth knowing.
+    // And it is what Suri says again when tapped - he used to repeat the line from before the drop.
+    this.note = `${teachLine(p, this.missed, NL())} ${factOf(p, NL())}`;
+    this.noteT = 0;
     this.sayPlace(p);
     this.flight = {
       from: at,
@@ -468,6 +504,7 @@ export class Atlas {
     this.noteT = Math.max(0, this.noteT - dt);
     this.showT = Math.max(0, this.showT - dt);
     this.hintT = Math.max(0, this.hintT - dt);
+    this.regionT = Math.max(0, this.regionT - dt);
     this.ps.update(dt);
     this.shake.update(dt);
     this.pop = Math.min(1, this.pop + dt * 2.8);
@@ -756,10 +793,17 @@ export class Atlas {
     // every name after every shape: Limburg goes down after Noord-Brabant and would otherwise
     // cover the tail of its neighbour's label
     // (the one being told about is named by the light on it instead, further down)
+    if (exploring && this.shown) this.labels.push(this.pointedSpot(this.shown, view, L.board));
     for (const f of home) if (!(exploring && f === this.shown)) this.drawPlacedLabel(f, view, L.board);
 
     // ---- the hint: a soft light over the part of the map the piece is in, never on the spot
     if (this.phase === 'play' && this.hintT > 0 && piece) this.drawHintGlow(piece, view, L.board);
+    if (this.phase === 'play' && this.regionT > 0 && this.region?.rings && this.region === this.regionOf(piece)) {
+      const k = clamp(this.regionT, 0, 1) * (0.7 + 0.3 * breathe(this.t, 4));
+      drawShape(ctx, this.region.rings, view, L.board, {
+        fill: `rgba(255, 224, 138, ${0.32 * k})`, stroke: `rgba(232, 160, 32, ${0.9 * k})`, width: 2.4,
+      });
+    }
 
     // ---- the one the map is pointing at, after a wrong drop
     if (this.shown && (this.showT > 0 || exploring)) this.drawPointedAt(this.shown, view, L.board);
@@ -823,7 +867,13 @@ export class Atlas {
     if (f.rings?.length && !f.at && f.kind !== 'ocean') {
       if (spanOf(f, view.kx) * fit(view, box).s < 34 * u) return;
     }
-    const label = kind === 'name' && f.capNl ? capitalOf(f, NL()) : nameOf(f, NL());
+    // On the map of the fifty states a whole name does not fit on most states, and the names that
+    // did not fit were pushed a line and a half away - onto the next state: "Oklahoma" sat in
+    // Texas. So a state carries its two letters, the way an American school map does, and the
+    // one being told about or asked for is named in full by the light on it.
+    const us = this.level.board === 'us' && kind !== 'name' && f.id.startsWith('us_') && !!f.rings?.length && !f.at;
+    const label = us ? f.id.slice(3).toUpperCase()
+      : kind === 'name' && f.capNl ? capitalOf(f, NL()) : nameOf(f, NL());
     ctx.save();
     ctx.textAlign = 'center';
     ctx.font = this.font('900', f.kind === 'ocean' ? 11 : this.level.board === 'nl' ? 10 : 9);
@@ -831,20 +881,47 @@ export class Atlas {
     const half = ctx.measureText(label).width / 2 + 4 * u;
     const lx = clamp(q.x, box.x + half, box.x + box.w - half);
     const line = 13 * u;
-    // Leeuwarden and Groningen are eighty kilometres apart and their names are longer than that
-    // on a phone. A name that would land on one already written steps a line down, then a line
-    // up; if both are taken it stays where it belongs and takes the overlap.
-    let ly = clamp(q.y + (f.at ? -16 * u : 3 * u), box.y + 13 * u, box.y + box.h - 6 * u);
+    const top = box.y + 13 * u, foot = box.y + box.h - 6 * u;
+    let ly = clamp(q.y + (f.at ? -16 * u : 3 * u), top, foot);
     const free = (y: number): boolean => !this.labels.some(r =>
       Math.abs(r.x - lx) < (r.w + half * 2) / 2 && Math.abs(r.y - y) < line);
     if (!free(ly)) {
-      if (free(ly + line * 1.6)) ly += line * 1.6;
-      else if (free(ly - line * 1.6)) ly -= line * 1.6;
+      // Leeuwarden and Groningen are eighty kilometres apart and their names are longer than that
+      // on a phone. A pin's name may step a line down or up, because the pin still says where it
+      // belongs. A shape's name may not: moved, it lands on the neighbour and names the wrong
+      // place, which is worse than no name. It is left off, and the shape is still there.
+      const down = clamp(ly + line * 1.6, top, foot), up = clamp(ly - line * 1.6, top, foot);
+      if (f.at && free(down)) ly = down;
+      else if (f.at && free(up)) ly = up;
+      else { ctx.restore(); return; }
     }
     this.labels.push({ x: lx, y: ly, w: half * 2, h: line });
     outlinedText(ctx, label, lx, ly, ctx.font,
       f.kind === 'ocean' ? '#1c5a86' : '#123047', 'rgba(255,255,255,0.95)', 4);
     ctx.restore();
+  }
+
+  /**
+   * Where the name of the place the map is pointing at goes, worked out before the other names are
+   * written so they can keep out of its way: on the map of the capitals "Oklahoma City" and
+   * "Atlanta" were written under "Alabama" in the look round.
+   */
+  private pointedSpot(f: Feature, view: typeof VIEWS['nl'], box: Box): Rect & { ly: number } {
+    const ctx = this.ctx, u = this.u();
+    const q = project(anchorOf(f), view, box);
+    ctx.save();
+    ctx.font = this.font('900', 12);
+    const half = ctx.measureText(nameOf(f, NL())).width / 2 + 4 * u;
+    ctx.restore();
+    const lx = clamp(q.x, box.x + half, box.x + box.w - half);
+    // The name goes across the shape where the shape is big enough to carry it, and above it
+    // where it is not. Switzerland on a map of Europe that fits a phone is seventeen pixels wide
+    // and the word Zwitserland is eighty, so writing it at the middle hides the very thing the
+    // map has just lit up - which is the one moment the whole correction exists for.
+    const wide = !!f.rings?.length && spanOf(f, view.kx) * fit(view, box).s >= 46 * u;
+    const dy = f.at || !wide ? -20 * u : 4 * u;
+    const ly = clamp(q.y + dy, box.y + 15 * u, box.y + box.h - 7 * u);
+    return { x: lx, y: ly, w: half * 2, h: 15 * u, ly };
   }
 
   /** The place the map is pointing at: a bright outline that pulses, with its name beside it. */
@@ -865,15 +942,8 @@ export class Atlas {
     ctx.restore();
     ctx.textAlign = 'center';
     ctx.font = this.font('900', 12);
-    const half = ctx.measureText(nameOf(f, NL())).width / 2 + 4 * u;
-    const lx = clamp(q.x, box.x + half, box.x + box.w - half);
-    // The name goes across the shape where the shape is big enough to carry it, and above it
-    // where it is not. Switzerland on a map of Europe that fits a phone is seventeen pixels wide
-    // and the word Zwitserland is eighty, so writing it at the middle hides the very thing the
-    // map has just lit up - which is the one moment the whole correction exists for.
-    const wide = !!f.rings?.length && spanOf(f, view.kx) * fit(view, box).s >= 46 * u;
-    const dy = f.at || !wide ? -20 * u : 4 * u;
-    const ly = clamp(q.y + dy, box.y + 15 * u, box.y + box.h - 7 * u);
+    // where it goes is worked out in one place, so the other names can keep out of its way
+    const { x: lx, ly } = this.pointedSpot(f, view, box);
     outlinedText(ctx, nameOf(f, NL()), lx, ly,
       this.font('900', 12), '#7a3d10', 'rgba(255,255,255,0.96)', 5);
   }

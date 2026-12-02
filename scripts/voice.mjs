@@ -139,7 +139,7 @@ async function spokenData() {
   const dir = mkdtempSync(join(tmpdir(), 'suri-data-'));
   const file = join(dir, 'data.mjs');
   await build({
-    stdin: { contents: "export * from './src/games/letters/words.ts'; export { SPEAKING_GAMES } from './src/platform/voice.ts';", resolveDir: process.cwd(), loader: 'ts' },
+    stdin: { contents: "export * from './src/games/letters/words.ts'; export { SPEAKING_GAMES } from './src/platform/voice.ts'; export { clockLines } from './src/games/clock/model.ts';", resolveDir: process.cwd(), loader: 'ts' },
     bundle: true, format: 'esm', outfile: file, logLevel: 'warning',
   });
   const L = await import(pathToFileURL(file).href);
@@ -154,6 +154,10 @@ async function spokenData() {
       ...L.sentenceWordsOf(book),
     );
   }
+  // Klokkijken says a time in pieces ("Zet de klok op" + "kwart voor vier"), built at runtime from
+  // the hour and the minute; clockLines() lists every piece. Every minute, not just the fives:
+  // "Losse minuten" asks for them, and the owner wants every game that speaks to be complete.
+  if (L.SPEAKING_GAMES.includes('clock')) out.push(...L.clockLines(LANG === 'nl', true));
   // last, so that if the credit runs out it is the animal names that wait
   if (L.SPEAKING_GAMES.includes('animals')) {
     const animals = JSON.parse(readFileSync('public/animals/animals.json', 'utf8')).species;
@@ -350,6 +354,10 @@ async function render(voice, dry) {
       } catch (e) {
         failed++;
         console.error(`\n  failed: ${t.slice(0, 60)} - ${String(e.message).slice(0, 160)}`);
+        // a key that is wrong or may not speak fails every line the same way: stop at the first
+        // one rather than send the other thousand. (Node's fetch ignores HTTPS_PROXY unless
+        // NODE_USE_ENV_PROXY=1 is set, which is one way to arrive here with no key at all.)
+        if (String(e.message).startsWith('401')) queue.length = 0;
       }
       done++;
       // written as it goes, so a run that is stopped halfway keeps what it paid for

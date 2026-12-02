@@ -5,7 +5,7 @@ import { LEVELS_PER_WORLD, MAX_STARS, WORLDS, buildMission, firstAppearance, gra
 import { UPGRADES, buyUpgrade, nextCost, upgradeDesc, upgradeName } from '../game/upgrades';
 import { PORTS_IN_ORDER, placeLine } from '../game/realports';
 import { lang, t } from '../i18n';
-import { isSpeaking, say } from '../platform/voice';
+import { isSpeaking, say, speaksHere } from '../platform/voice';
 import { T } from '../util/lang';
 import { levelProgress, persist, realId, save, upgradeLevel } from '../util/storage';
 
@@ -413,7 +413,13 @@ export class UI {
       speak(lines[k]);
     };
     const finish = (): void => { done = true; ok.style.opacity = '1'; };
-    const nudge = (): void => { nudged = true; speak(T('Keep listening a moment.', 'Nog even luisteren.')); };
+    // A tap before the last picture has lit used to say "keep listening" - on a page that has not
+    // spoken since 2026-12-02. On a quiet page the tap lights the next picture instead, so the
+    // child's tap moves things on; where there is a voice it still waits for the line to finish.
+    const nudge = (): void => {
+      if (speaksHere()) { nudged = true; speak(T('Keep listening a moment.', 'Nog even luisteren.')); return; }
+      if (i + 1 < lines.length) show(i + 1); else finish();
+    };
 
     ok.addEventListener('click', () => { if (done) this.actions.tutorialDone(); else nudge(); });
     steps.forEach((el, j) => el.addEventListener('click', () => { if (done) speak(lines[j]); else nudge(); }));
@@ -541,16 +547,19 @@ export class UI {
     const s = this.screen();
     const card = document.createElement('div'); card.className = 'card';
     const render = (): void => {
-      const toggle = (k: 'sound' | 'music' | 'radio' | 'haptics', label: string): string => `<div class="toggle"><span>${label}</span><button class="switch ${save[k] ? 'on' : ''}" data-k="${k}" aria-label="${label}"></button></div>`;
+      // No radio switch: the radio has been quiet since 2026-12-02 (Cloudhopper does not speak), and
+      // a switch that changes nothing is rule 7. `save.radio` stays in the save, unread, for the day
+      // the radio comes back.
+      const toggle = (k: 'sound' | 'music' | 'haptics', label: string): string => `<div class="toggle"><span>${label}</span><button class="switch ${save[k] ? 'on' : ''}" data-k="${k}" aria-label="${label}"></button></div>`;
       card.innerHTML = `<h2>${t('settings')}</h2>
-        ${toggle('sound', t('sound'))}${toggle('music', t('music'))}${toggle('radio', t('radio'))}${toggle('haptics', t('haptics'))}
+        ${toggle('sound', t('sound'))}${toggle('music', t('music'))}${toggle('haptics', t('haptics'))}
         <div class="toggle"><span>${t('language')}</span><div class="seg">
           <button data-l="auto" class="${save.lang === 'auto' ? 'on' : ''}">Auto</button>
           <button data-l="nl" class="${save.lang === 'nl' ? 'on' : ''}">NL</button>
           <button data-l="en" class="${save.lang === 'en' ? 'on' : ''}">EN</button></div></div>
         <div class="stack"><button class="btn secondary" data-a="back">${t('back')}</button></div>`;
       card.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => {
-        const k = (b as HTMLElement).dataset.k as 'sound' | 'music' | 'radio' | 'haptics';
+        const k = (b as HTMLElement).dataset.k as 'sound' | 'music' | 'haptics';
         save[k] = !save[k]; persist(); render();
       }));
       card.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => {

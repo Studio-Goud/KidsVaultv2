@@ -10,6 +10,7 @@ import { drawWindmillBlades } from './decor';
 import { WeatherFx } from './weatherfx';
 import { drawVehicles } from './airportfx';
 import { mustContainPoints } from '../game/ground';
+import { handCursor } from './look';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -245,6 +246,7 @@ export class Renderer {
       }
     }
     for (const pf of world.puffs) drawPuff(ctx, pf, world.time, this.W, this.H);
+    if (world.showHow && !world.demo) this.drawShowHow(ctx, world, time, px);
 
     if (this.windField) { this.windField.update(dt, world.wind.vec); this.windField.draw(ctx, world.wind.vec, world.wind.kmh); }
     if (this.wxfx) this.wxfx.drawPrecip(ctx, world.weather, time, dt);
@@ -300,6 +302,39 @@ export class Renderer {
     } else {
       this.hudHits = null;
     }
+  }
+
+  /**
+   * A hand drawing the first path: from the first aeroplane, round in a bend, into the green arrows
+   * of the runway, along the way they point. It is the exact gesture the game accepts, so a child
+   * who copies it lands the plane. It leaves a dashed line behind it and starts again every three
+   * seconds, until the child draws a path of their own (`World.beginPath` turns it off).
+   */
+  private drawShowHow(ctx: Ctx, world: World, time: number, px: number): void {
+    const plane = world.planes.find(p => p.state === 'flying');
+    const rw = world.runways.find(r => !r.closed && r.kind !== 'helipad');
+    if (!plane || !rw) return;
+    const from = plane.pos, to = rw.gate;
+    // the bend comes in from behind the gate, so the line meets the arrows going their way
+    const c = { x: to.x - rw.dir.x * 260, y: to.y - rw.dir.y * 260 };
+    const at = (k: number): Vec => ({
+      x: (1 - k) * (1 - k) * from.x + 2 * (1 - k) * k * c.x + k * k * to.x,
+      y: (1 - k) * (1 - k) * from.y + 2 * (1 - k) * k * c.y + k * k * to.y,
+    });
+    const LOOP = 3;
+    const k = clamp(((time % LOOP) / LOOP - 0.15) / 0.6, 0, 1);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 3.5 * px; ctx.lineCap = 'round';
+    ctx.setLineDash([9 * px, 9 * px]);
+    ctx.beginPath();
+    const p0 = at(0); ctx.moveTo(p0.x, p0.y);
+    for (let i = 1; i <= 24; i++) { const q = at((i / 24) * k); ctx.lineTo(q.x, q.y); }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const tip = at(k);
+    handCursor(ctx, tip.x + 8 * px, tip.y + 10 * px, 34 * px, k > 0 && k < 1 ? 1 : 0);
+    ctx.restore();
   }
 
   private drawGate(ctx: Ctx, rw: Runway, world: World, time: number, px: number): void {

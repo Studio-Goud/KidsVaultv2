@@ -1,5 +1,5 @@
 {
- "_": "Recorded lines, rendered by scripts/voice.mjs. Filed under lineKey() of their words; a line not in here falls back to the device voice. See docs/voice.md.",
+ "_": "Recorded lines, rendered by scripts/voice.mjs. Filed under lineKey() of their words; a line not in here is not said. See docs/voice.md.",
  "_voice": {
   "nl": "yO6w2xlECAQRFP6pX7Hw",
   "en": "XrExE9yKIg1WjnnlVkGX"

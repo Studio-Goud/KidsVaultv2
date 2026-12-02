@@ -90,9 +90,15 @@ export function buildReport(world: World): Report {
     const faster = (typeA?.speed ?? 0) >= (typeB?.speed ?? 0) ? nameA : nameB;
     const slower = faster === nameA ? nameB : nameA;
     const dv = Math.abs(displayKmh(typeA?.speed ?? 0) - displayKmh(typeB?.speed ?? 0));
-    causes.push(nl()
-      ? `Beide toestellen zaten op dezelfde nadering. <strong>${faster}</strong> vliegt ${dv} km/u sneller dan <strong>${slower}</strong> en liep in. Laat het snelle toestel eerst landen of geef het langzame een lus.`
-      : `Both aircraft were on the same approach. <strong>${faster}</strong> flies ${dv} km/h faster than <strong>${slower}</strong> and caught up. Land the fast one first or give the slow one a loop.`);
+    // two of the same type fly at the same speed, and "flies 0 km/h faster and caught up" is not
+    // a reason anybody can act on: then it was the gap between them, not the speed
+    causes.push(dv < 5
+      ? (nl()
+        ? `Beide toestellen zaten op dezelfde nadering, vlak achter elkaar. <strong>${slower}</strong> kwam te dicht achter <strong>${faster}</strong>. Geef de tweede een lus, zodat er ruimte tussen komt.`
+        : `Both aircraft were on the same approach, right behind each other. <strong>${slower}</strong> came in too close behind <strong>${faster}</strong>. Give the second one a loop, so there is room between them.`)
+      : nl()
+        ? `Beide toestellen zaten op dezelfde nadering. <strong>${faster}</strong> vliegt ${dv} km/u sneller dan <strong>${slower}</strong> en liep in. Laat het snelle toestel eerst landen of geef het langzame een lus.`
+        : `Both aircraft were on the same approach. <strong>${faster}</strong> flies ${dv} km/h faster than <strong>${slower}</strong> and caught up. Land the fast one first or give the slow one a loop.`);
   }
   if (!unguided.length && finals.length !== 2) {
     if (rel < 0.7) {

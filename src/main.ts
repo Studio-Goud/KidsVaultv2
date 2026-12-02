@@ -106,6 +106,8 @@ function startMission(worldIndex: number, index: number): void {
   currentPort = null;
   world = new World(lv, renderer.suggestWorldWidth());
   world.onEvent = onWorldEvent;
+  // the first mission of the first island shows the one gesture the whole game is made of
+  world.showHow = worldIndex === 0 && index === 0;
   renderer.setWorld(world);
   input.cancelAll();
   ui.clear();

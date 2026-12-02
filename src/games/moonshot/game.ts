@@ -22,15 +22,10 @@ import { persist, save } from '../../util/storage';
 import { countFinished } from '../../platform/clock';
 import {
   bleedEdges, chunkyButton, drawStar, easeOutBack, glassPanel, handCursor, heading,
-  outlinedText, Particles, Shake, vignette,
+  outlinedText, Particles, Shake, vignette, hexA,
 } from '../../render/look';
 import {
-  airAt, buildProblem, canLift, canPlace, clash, cleanDesign, clampDelay, coastHeight, collapse, COLS, nearestSpot,
-  deadWeight, DELAYS, densityAt,
-  forecast, gravityAt, GROUPS, holdFree, isFlyable, kitOf, kmLabel, LADDER, MAX_PARTS, missionOf, nextRung, padThrust,
-  padWeight, partById, partsIn, ROWS, rungFor, shapeHint, shapeOf, slipperiness, stagesByColumn,
-  STOWABLE, stillAttached, stowedMass, topRow, totalMass, totalThrust,
-  type Design, type Forecast, type Group, type Milestone, type Mission, type Part, type Placed, type Stage,
+  airAt, buildProblem, canLift, canPlace, clash, cleanDesign, clampDelay, coastHeight, collapse, COLS, nearestSpot, deadWeight, DELAYS, densityAt, forecast, gravityAt, GROUPS, holdFree, isFlyable, kitOf, kmLabel, LADDER, MAX_PARTS, missionOf, nextRung, padThrust, padWeight, partById, partsIn, ROWS, rungFor, shapeHint, shapeOf, slipperiness, stagesByColumn, STOWABLE, stillAttached, stowedMass, topRow, totalMass, totalThrust, type Design, type Forecast, type Group, type Milestone, type Mission, type Part, type Placed, type Stage, isOnePiece, dudEngines,
 } from './design';
 import {
   designBounds, paintBalloon, paintBirds, paintCloud, paintDesign, paintEarthBelow, paintFlame,
@@ -108,6 +103,9 @@ const JOB_TAGS: Record<string, [string, string]> = {
   shuttle: ['5 aboard', '5 aan boord'], 'shuttle-s': ['2 aboard', '2 aan boord'],
 };
 
+/** How long the first flight spends showing the two steering arrows, in seconds: half each. */
+const STEER_DEMO = 3.2;
+
 export class Moonshot {
   private ctx: Ctx;
   private dpr = 1;
@@ -151,6 +149,16 @@ export class Moonshot {
   private camSet = false;
   /** an example rocket putting itself together, one part at a time */
   private raise: { parts: Placed[]; i: number; t: number } | null = null;
+  /**
+   * What a refused launch is missing, for a few seconds: the shelf tab to open and the kind of
+   * part on it, both pulsing. "Zet er een capsule of sonde op" is a sentence; a child who cannot
+   * read it can still follow a tab that is breathing and a part that is lit.
+   */
+  private want: { tab: Group; kinds: string[]; t: number } | null = null;
+  /** the steering arrows have been shown once on this visit, by a hand pressing them in turn */
+  private steerShown = false;
+  /** seconds into the steering demonstration, while it runs */
+  private steerDemo = -1;
   /** how high each example gets, worked out once from the same forecast the rail uses */
   private egKm: number[] = [];
 
@@ -587,9 +595,38 @@ export class Moonshot {
 
   // ---------- flying ----------
 
+  /** The tab and the kind of part a design that will not fly needs next, where there is one. */
+  private wantFor(): { tab: Group; kinds: string[] } | null {
+    const d = this.design;
+    if (!d.length) return { tab: 'top', kinds: ['pod'] };
+    if (!isOnePiece(d)) return null;
+    if (!d.some(p => partById(p.id).kind === 'pod')) return { tab: 'top', kinds: ['pod'] };
+    if (padThrust(d) <= 0) return totalThrust(d) > 0 ? null : { tab: 'engine', kinds: ['engine'] };
+    if (dudEngines(d).length) return { tab: 'tank', kinds: ['tank'] };
+    if (deadWeight(d).length) return { tab: 'engine', kinds: ['engine'] };
+    if (!isFlyable(d)) return { tab: 'engine', kinds: ['engine'] };
+    return null;
+  }
+
   private launch(): void {
+    // an example still putting itself together is not finished yet: a tap on Launch in that second
+    // used to be refused with "put a capsule on it", because the capsule had not landed yet
+    if (this.raise) { rocket.tap(); return; }
     if (!isFlyable(this.design)) {
       rocket.blocked();
+      const w = this.wantFor();
+      this.want = w ? { ...w, t: 0 } : null;
+      // and turn that shelf to the page the part is on, so opening the tab shows it lit: the pods
+      // are on the second page of "Punt", behind nine nose cones
+      if (w) {
+        const all = partsIn(w.tab);
+        const k = all.findIndex(q => w.kinds.includes(q.kind));
+        const saved = this.tab;
+        this.tab = w.tab;
+        const { per } = this.trayGrid();
+        this.tab = saved;
+        if (k >= 0) this.page[w.tab] = Math.floor(k / per);
+      }
       this.say(buildProblem(this.design, NL()) ?? T('It will not fly like that.', 'Zo gaat hij niet vliegen.'));
       this.shake.add(0.5);
       return;
@@ -832,9 +869,21 @@ export class Moonshot {
       if (c !== this.lastTick && c > 0) { this.lastTick = c; rocket.tick(); }
       if (this.countdown <= 0) {
         this.phase = 'fly'; this.phaseT = 0; rocket.ignite(); this.shake.add(1);
+        // the first flight of the visit shows the two arrows being pressed, once each
+        if (!this.steerShown) { this.steerShown = true; this.steerDemo = 0; }
         engineSound.start();
       }
       return;
+    }
+    if (this.want) { this.want.t += dt; if (this.want.t > 6) this.want = null; }
+    if (this.steerDemo >= 0) {
+      this.steerDemo += dt;
+      // the demonstration really steers, gently, right and then left, so the lean is seen with the
+      // press; the two halves cancel, and the rocket is back upright when the child takes over
+      const half = STEER_DEMO / 2;
+      this.steer = this.steerDemo > STEER_DEMO ? 0 : (this.steerDemo < half ? 0.5 : -0.5)
+        * clamp(Math.sin(((this.steerDemo % half) / half) * Math.PI) * 1.6, 0, 1);
+      if (this.steerDemo > STEER_DEMO) this.steerDemo = -1;
     }
     // an example rocket going up part by part, slowly enough to watch each piece land
     const r = this.raise;
@@ -1130,8 +1179,8 @@ export class Moonshot {
       rocket.clunk();
       return;
     }
-    if (hit === 'left') { this.steer = -1; return; }
-    if (hit === 'right') { this.steer = 1; return; }
+    if (hit === 'left') { this.steer = -1; this.steerDemo = -1; return; }
+    if (hit === 'right') { this.steer = 1; this.steerDemo = -1; return; }
     if (hit === 'stage') { this.manualStage(); return; }
     if (hit === 'warp') {
       // While there is air there is something to steer, so the burn goes no faster than 2x. Once
@@ -1689,6 +1738,14 @@ export class Moonshot {
       const on = this.tab === g.id;
       ctx.fillStyle = on ? 'rgba(142, 232, 173, 0.9)' : 'rgba(255,255,255,0.1)';
       ctx.beginPath(); ctx.roundRect(x, b.tabsY, cw, b.tabsH, b.tabsH * 0.36); ctx.fill();
+      // the tab a refused launch needs, breathing until it is opened
+      if (this.want && this.want.tab === g.id && !on) {
+        const pulse = 0.5 + 0.5 * Math.sin(this.t * 7);
+        ctx.strokeStyle = hexA('#ffd86b', 0.55 + 0.45 * pulse);
+        ctx.lineWidth = (2 + 2 * pulse) * u;
+        ctx.beginPath(); ctx.roundRect(x - 1 * u, b.tabsY - 1 * u, cw + 2 * u, b.tabsH + 2 * u, b.tabsH * 0.4); ctx.stroke();
+        handCursor(ctx, x + cw * 0.6, b.tabsY + b.tabsH * 0.7, 13 * u, pulse > 0.8 ? 1 : 0);
+      }
       ctx.fillStyle = on ? '#0b2a1c' : 'rgba(226,238,252,0.8)';
       ctx.font = this.font('900', 10.5);
       ctx.textAlign = 'center';
@@ -1728,6 +1785,14 @@ export class Moonshot {
       const x = left + col * cell;
       const ry = b.trayY + row * rowH;
       const cy = ry + rowH * 0.36;
+      // the kind of part a refused launch needs, lit on its shelf
+      if (this.want && this.want.tab === this.tab && this.want.kinds.includes(p.kind)) {
+        const pulse = 0.5 + 0.5 * Math.sin(this.t * 7);
+        ctx.fillStyle = hexA('#ffd86b', 0.12 + 0.16 * pulse);
+        ctx.strokeStyle = hexA('#ffd86b', 0.5 + 0.45 * pulse);
+        ctx.lineWidth = 2 * u;
+        ctx.beginPath(); ctx.roundRect(x + 2 * u, ry + 2 * u, cell - 4 * u, rowH - 4 * u, 10 * u); ctx.fill(); ctx.stroke();
+      }
       const pu = Math.min((cell - 16 * u) / Math.max(1, p.w), (rowH * 0.42) / Math.max(1, p.rows));
       paintPart(ctx, p, x + cell / 2, cy + (p.rows * pu) / 2, pu, this.t);
       ctx.fillStyle = 'rgba(226,238,252,0.92)';
@@ -1792,7 +1857,7 @@ export class Moonshot {
     const ux = left + (this.w - 8 * u - left - rowW) / 2;
     const bx = ux + side + gap;
     const cx0 = bx + bw + gap;
-    const ready = isFlyable(this.design);
+    const ready = isFlyable(this.design) && !this.raise;
     const face = chunkyButton(ctx, bx, by, bw, bh, { tone: ready ? '#65d48c' : '#6d7787', pressed: this.held === 'launch' });
     ctx.fillStyle = ready ? '#0b2a1c' : 'rgba(255,255,255,0.7)';
     ctx.font = this.font('900', 16);
@@ -2411,7 +2476,9 @@ export class Moonshot {
   private drawSteering(): void {
     const ctx = this.ctx, u = this.u();
     const size = Math.min(76 * u, this.w * 0.2);
-    const y = this.h - size - 20 * u;
+    // above Suri's corner rather than in it: the left arrow sat on top of the guide button, and a
+    // thumb steering left kept making him talk (GUIDE_KEEP is his corner, 62 px from the edge)
+    const y = this.h - size - Math.max(20 * u, GUIDE_KEEP);
     for (const [id, x, rot] of [['left', 16 * u, Math.PI], ['right', this.w - size - 16 * u, 0]] as const) {
       const on = this.held === id || (id === 'left' ? this.steer < 0 : this.steer > 0);
       const face = chunkyButton(ctx, x, y, size, size, { tone: on ? '#8ee8ad' : '#e9eef6', radius: size * 0.32, pressed: on });
@@ -2429,7 +2496,7 @@ export class Moonshot {
       this.hits.push({ id, x, y, w: size, h: size });
     }
     // how far off straight up the rocket is leaning
-    const lx = this.w / 2, ly = this.h - 42 * u, lw = Math.min(150 * u, this.w * 0.4);
+    const lx = this.w / 2, ly = y + size / 2, lw = Math.min(150 * u, this.w * 0.4);
     ctx.fillStyle = 'rgba(8, 16, 30, 0.42)';
     ctx.beginPath(); ctx.roundRect(lx - lw / 2, ly - 7 * u, lw, 14 * u, 7 * u); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.35)';
@@ -2440,8 +2507,18 @@ export class Moonshot {
     this.warpButton();
     this.stageButton();
 
-    // the hand, if nothing has been touched and the rocket is drifting
-    if (this.idle > 2 && Math.abs(this.tilt) > 0.22) {
+    // The first flight shows what the arrows are for: a hand presses the right one, then the left,
+    // and nothing else explains them. The rocket really leans while it does, so the press and the
+    // lean are seen together.
+    if (this.steerDemo >= 0) {
+      const want = this.steerDemo < STEER_DEMO / 2 ? 'right' : 'left';
+      const b = this.hits.find(h => h.id === want);
+      if (b) {
+        const press = clamp(Math.sin(((this.steerDemo % (STEER_DEMO / 2)) / (STEER_DEMO / 2)) * Math.PI) * 1.6, 0, 1);
+        handCursor(ctx, b.x + b.w * 0.6, b.y + b.h * 0.55, 22 * u, press);
+      }
+    } else if (this.idle > 2 && Math.abs(this.tilt) > 0.22) {
+      // the hand, if nothing has been touched and the rocket is drifting
       const want = this.tilt > 0 ? 'left' : 'right';
       const b = this.hits.find(h => h.id === want);
       if (b) {

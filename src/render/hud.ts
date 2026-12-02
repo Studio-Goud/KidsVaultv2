@@ -71,6 +71,9 @@ export function drawCoin(ctx: Ctx, x: number, y: number, r: number): void {
   ctx.beginPath(); ctx.arc(x, y, r * 0.62, 0, Math.PI * 2); ctx.stroke();
 }
 
+/** Where the page's own home and back buttons end, in CSS pixels below the safe top (10 + 46). */
+const BUTTONS_FOOT = 56;
+
 export function drawHud(ctx: Ctx, world: World, L: HudLayout, time: number, pal: Palette): HudHits {
   const u = L.ui;
   const font = (w: string, s: number): string => `${w} ${Math.round(s * u)}px Nunito, system-ui, sans-serif`;
@@ -112,6 +115,10 @@ export function drawHud(ctx: Ctx, world: World, L: HudLayout, time: number, pal:
   ctx.beginPath(); ctx.roundRect(px + 2 * u, py - 8 * u, 5 * u, 16 * u, 2 * u); ctx.fill();
   const hits: HudHits = { pause: { x: px - pr - 8, y: py - pr - 8, w: pr * 2 + 16, h: pr * 2 + 16 } };
 
+  // the foot of the right-hand column - the corner buttons, then the build button and its purse -
+  // which is where the weather pill and the toasts start
+  const colFoot = Math.max(L.safeTop + BUTTONS_FOOT, world.demo ? 0 : py + pr + 12 * u + 44 * u + 18 * u);
+
   // --- build button ---
   // The airport is upgraded here, in the middle of the shift, not on a menu tab somewhere else:
   // the coins are on the button, and it glows the moment one of them will buy something.
@@ -148,9 +155,12 @@ export function drawHud(ctx: Ctx, world: World, L: HudLayout, time: number, pal:
   // --- weather pill ---
   {
     const wx = world.weather;
-    const wy = top + 22 * u;
     const pillW = 150 * u, pillH = 44 * u;
-    const x0 = right - 44 * u - 10 * u - pillW;
+    // In the right-hand column, under the build button, rather than beside the corner buttons:
+    // the way home and the way back are page buttons (src/hub/homebtn.ts) that take the top right
+    // corner, 46 px each from 10 px in, and the pill used to run half under the back arrow.
+    const wy = colFoot + 8 * u + pillH / 2;
+    const x0 = right - pillW;
     roundedCard(ctx, x0, wy - pillH / 2, pillW, pillH, pillH / 2, pal.hud);
     drawWeatherIcon(ctx, wx.kind(), x0 + 22 * u, wy, 22 * u);
     // wind arrow
@@ -189,7 +199,8 @@ export function drawHud(ctx: Ctx, world: World, L: HudLayout, time: number, pal:
   }
 
   // --- toasts ---
-  let ty = top + 96 * u;
+  // the toasts start under the weather pill, which now hangs at the foot of the right column
+  let ty = Math.max(top + 96 * u, colFoot + 8 * u + 44 * u + 26 * u);
   ctx.textAlign = 'center';
   for (const toast of world.toasts) {
     const remain = toast.until - world.time;

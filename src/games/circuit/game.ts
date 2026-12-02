@@ -66,6 +66,9 @@ const IDLE: PartState = { i: 0, v: 0, power: 0, duty: 0, on: false };
  */
 const SLOP = 16;
 
+/** One drawing of the loop by the hand in the lesson, in seconds; it is shown twice. */
+const LOOP_SHOW = 3.4;
+
 /**
  * How far past the edge of a cell a drawn line has to go before it counts as the next cell, as a
  * share of a cell. Without it a finger resting on the line between two squares lays wire into both
@@ -159,6 +162,11 @@ export class Circuit {
   private idle = 0;
   private coach = new Coach();
   private teach = false;
+  /** the opening lesson is running, as opposed to the one-beat nudge for a child who is stuck */
+  private lesson = false;
+  /** the beat in which the hand draws the whole loop, and how far into it we are */
+  private loopBeat: Beat | null = null;
+  private loopT = 0;
   private history: Board[] = [];
   private cheer = 0;
   /** which of the bench's open challenges the goal card is up to */
@@ -649,8 +657,12 @@ export class Circuit {
 
   private update(dt: number): void {
     this.idle += dt;
-    if (this.teach && this.cam.unit > 0) { this.teach = false; this.coach.start(this.coachScript(), false); }
+    if (this.teach && this.cam.unit > 0) { this.teach = false; this.coach.start(this.coachScript(), false); this.lesson = this.coach.busy; }
     this.coach.update(dt);
+    // the lesson ends on a beat that is watched, not copied, so nothing the child does closes it:
+    // it is over when the coach lets go, and that is the moment to remember it has been taught
+    if (this.lesson && !this.coach.busy) { this.lesson = false; this.taught(); }
+    this.loopT = this.loopBeat && this.coach.beat === this.loopBeat ? this.loopT + dt : 0;
     // a child who has sat and looked at it for a while has lost the thread, not lost interest
     if (!this.coach.busy) { this.coach.trouble('idle', dt); this.coach.offer(this.stuckHint()); }
     this.noteT = Math.max(0, this.noteT - dt);
@@ -762,8 +774,12 @@ export class Circuit {
     if (this.coach.tappedGuide(p.x, p.y)) return;
     // while the hand is still demonstrating, a tap means "yes, I have seen it" and skips ahead;
     // once it has handed over, the tap is the child's own and goes to the game as usual
-    if (this.coach.busy && !this.coach.listening) { if (this.coach.did()) this.taught(); return; }
-    if (this.coach.listening) { if (this.coach.did()) this.taught(); }
+    if (this.lesson && this.coach.busy && !this.coach.listening) { if (this.coach.did()) this.taught(); return; }
+    // The nudge for a child who is stuck is different: it goes away on a touch, and the touch is
+    // still the child's. It used to keep it - the line a child drew at that moment was never laid.
+    if (this.coach.busy) { if (this.coach.did()) this.taught(); }
+    // a child who is touching the bench is busy, not stuck: the quiet-while count starts again
+    this.coach.played();
     const hit = this.hitAt(p);
     this.held = hit;
     if (!hit) { this.cancel(); return; }
@@ -853,6 +869,7 @@ export class Circuit {
 
   private onMove(e: PointerEvent): void {
     const p = this.at(e);
+    if (this.line || this.drag) { this.idle = 0; this.coach.played(); }
     if (this.line) {
       const cell = this.cellDrawn(p, this.line.last);
       if (cell) this.drawTo(cell.col, cell.row);
@@ -955,6 +972,11 @@ export class Circuit {
     this.sim = solve(this.board());
     // the very first puzzle shows itself off once, and only once, ever
     if (this.puzzle === 0) this.coach.start(this.coachScript(), save.taught.includes('circuit'));
+    this.lesson = this.coach.busy;
+    // a new puzzle is a new start: the quiet while spent looking at the last one does not count,
+    // or the hand is there before the child has seen what is on the bench
+    this.idle = 0;
+    this.coach.played();
     bench.tap();
     this.remember();
   }
@@ -981,10 +1003,9 @@ export class Circuit {
       y: this.cam.oy + (row + 0.5) * this.cam.unit,
       r: this.cam.unit * 0.62,
     });
-    const trayWire = (): { x: number; y: number; r: number } | null => {
-      const h = this.hits.find(x => x.id === 'tray:wire');
-      return h ? { x: h.x + h.w / 2, y: h.y + h.h / 2, r: Math.min(h.w, h.h) * 0.5 } : null;
-    };
+    const boardSpot = (): { x: number; y: number; w: number; h: number } => ({
+      x: this.cam.ox, y: this.cam.oy, w: COLS * this.cam.unit, h: ROWS * this.cam.unit,
+    });
     const partSpot = (id: string) => (): { x: number; y: number; r: number } | null => {
       const i = this.board().findIndex(q => q.id === id);
       return i < 0 ? null : cellOf(this.board()[i].col, this.board()[i].row);
@@ -996,10 +1017,61 @@ export class Circuit {
       { act: 'watch', hold: 2.2, at: partSpot('bulb'),
         say: 'And this is the lamp. It wants the push to reach it.',
         sayNl: 'En dit is het lampje. Daar moet de duw naartoe.' },
-      { act: 'drag', at: trayWire, to: partSpot('bulb'),
-        say: 'Take the wire and draw a line from one to the other.',
-        sayNl: 'Pak de draad en trek een lijn van het een naar het ander.' },
+      // The third beat used to be a hand dragging from the shelf to the lamp. A child who copied
+      // it exactly got one line that touched nothing, because a circuit is a ring and the hand had
+      // drawn a stroke. Now the board itself is lit and the hand draws the whole way round on it
+      // (`drawLoopHand`): out of the battery, through the lamp, and back in underneath.
+      (this.loopBeat = { act: 'watch', hold: LOOP_SHOW * 2, at: boardSpot,
+        say: 'Draw a line all the way round: out of the battery, through the lamp, and back.',
+        sayNl: 'Trek een lijn helemaal rond: uit de batterij, door het lampje, en terug.' }),
     ];
+  }
+
+  /**
+   * The squares a finger passes to close the first circuit, in the order it passes them.
+   *
+   * Out of the square beside the battery, straight through the lamp, down, back underneath and up
+   * into the battery's other side. It is the stroke the game accepts as it stands - a line may run
+   * through a part - so what the hand shows is exactly what works when a child copies it.
+   */
+  private loopPath(): Array<[number, number]> {
+    const b = this.board();
+    const bat = b.find(q => q.id === 'battery'), bulb = b.find(q => q.id === 'bulb');
+    if (!bat || !bulb || bat.row !== bulb.row) return [];
+    const left = Math.min(bat.col, bulb.col) - 1, right = Math.max(bat.col, bulb.col) + 1;
+    if (left < 0 || right >= COLS) return [];
+    const under = bat.row + 2 < ROWS ? bat.row + 2 : bat.row - 2;
+    return [[Math.min(bat.col, bulb.col) + 1, bat.row], [right, bat.row], [right, under], [left, under], [left, bat.row]];
+  }
+
+  /** The hand drawing that loop on the board, with the line it leaves behind it. */
+  private drawLoopHand(): void {
+    const ctx = this.ctx, unit = this.cam.unit;
+    const pts = this.loopPath().map(([c, r]) => ({ x: this.cam.ox + (c + 0.5) * unit, y: this.cam.oy + (r + 0.5) * unit }));
+    if (pts.length < 2) return;
+    const lens = pts.slice(1).map((q, i) => Math.hypot(q.x - pts[i].x, q.y - pts[i].y));
+    const total = lens.reduce((a, c) => a + c, 0);
+    // arrive, draw, and stay a moment on the closed ring before starting again
+    const k = clamp(((this.loopT % LOOP_SHOW) / LOOP_SHOW - 0.12) / 0.7, 0, 1);
+    let left = k * total;
+    let tip = pts[0];
+    ctx.save();
+    ctx.strokeStyle = hexA('#ffd86b', 0.95);
+    ctx.lineWidth = Math.max(3, unit * 0.16);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 0; i < lens.length; i++) {
+      const f = lens[i] > 0 ? Math.min(1, left / lens[i]) : 1;
+      tip = { x: pts[i].x + (pts[i + 1].x - pts[i].x) * f, y: pts[i].y + (pts[i + 1].y - pts[i].y) * f };
+      ctx.lineTo(tip.x, tip.y);
+      left -= lens[i];
+      if (left <= 0) break;
+    }
+    ctx.stroke();
+    handCursor(ctx, tip.x + unit * 0.12, tip.y + unit * 0.1, unit * 0.62, k > 0 && k < 1 ? 1 : 0);
+    ctx.restore();
   }
 
   /** The hand, brought back for one beat when a child has plainly lost the thread. */
@@ -1049,6 +1121,7 @@ export class Circuit {
     if (this.picking) { this.hits = []; this.drawPicker(); }
     vignette(ctx, this.w, this.h, 0.22, '4, 12, 22');
     this.coach.draw(ctx, this.w, this.h, this.u(), NL(), (weight, size) => this.font(weight, size));
+    if (this.loopBeat && this.coach.beat === this.loopBeat) this.drawLoopHand();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
   }
@@ -1227,7 +1300,8 @@ export class Circuit {
     }
 
     // a hand drawing a line, for a bench nobody has touched in a while
-    if (this.idle > 9 && !this.drag && !this.line && !this.picking) {
+    // (never beside the coach's own hand: two hands at once point at two things)
+    if (this.idle > 9 && !this.drag && !this.line && !this.picking && !this.coach.busy) {
       const k = (this.t % 2.6) / 2.6;
       const hx = ox + unit * (0.6 + k * 2.4), hy = oy + bh - unit * 0.9;
       ctx.save();

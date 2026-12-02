@@ -74,6 +74,12 @@ export class World {
   goalReached = false;
   endless = false;
   demo = false;
+  /**
+   * Show how a path is drawn: a hand drags from the first aeroplane round to the green arrows of
+   * the runway, until the child draws a path of their own. Only on the very first mission (set in
+   * main.ts): the game has no voice, and "draw a line to the runway" was a sentence on a card.
+   */
+  showHow = false;
   events: GameEvent[] = [];
   snapshots: Snapshot[] = [];
   toasts: Toast[] = [];
@@ -230,6 +236,7 @@ export class World {
     plane.lockedRunway = null;
     plane.hold = false; plane.evadeUntil = -1;
     plane.pathDrawnAt = this.time;
+    this.showHow = false;
     sfx.pathStart();
   }
 
