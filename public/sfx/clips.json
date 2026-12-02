@@ -738,7 +738,15 @@
   "vormpuzzel.pick": "vormpuzzel/pick.mp3",
   "vormpuzzel.snap": "vormpuzzel/snap.mp3",
   "vormpuzzel.tap": "vormpuzzel/tap.mp3",
-  "vormpuzzel.turn": "vormpuzzel/turn.mp3"
+  "vormpuzzel.turn": "vormpuzzel/turn.mp3",
+  "weegschaal.bell": "weegschaal/bell.mp3",
+  "weegschaal.complete": "weegschaal/complete.mp3",
+  "weegschaal.creak": "weegschaal/creak.mp3",
+  "weegschaal.pick": "weegschaal/pick.mp3",
+  "weegschaal.pin": "weegschaal/pin.mp3",
+  "weegschaal.tap": "weegschaal/tap.mp3",
+  "weegschaal.thunk": "weegschaal/thunk.mp3",
+  "weegschaal.wobble": "weegschaal/wobble.mp3"
  },
  "prompts": {
   "animal.10070": "d4db3b6387",
@@ -1478,6 +1486,14 @@
   "vormpuzzel.pick": "edfa16a4bf",
   "vormpuzzel.snap": "7aea2da668",
   "vormpuzzel.tap": "787efb5f7f",
-  "vormpuzzel.turn": "680e561a4d"
+  "vormpuzzel.turn": "680e561a4d",
+  "weegschaal.bell": "3957c46ab9",
+  "weegschaal.complete": "6bc31eec64",
+  "weegschaal.creak": "51c9a3b5dc",
+  "weegschaal.pick": "0ba33dbc93",
+  "weegschaal.pin": "6aa3202a6a",
+  "weegschaal.tap": "a107895da1",
+  "weegschaal.thunk": "b537395ca1",
+  "weegschaal.wobble": "40920b2cd4"
  }
 }

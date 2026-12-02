@@ -223,6 +223,15 @@ export const CATALOG: Entry[] = [
     reads: false, speaks: false, free: false,
   },
   {
+    id: 'weegschaal', kind: 'spel', title: "Balance Scale", titleNl: "Weegschaal",
+    line: "Put things on the scales and watch them tip.",
+    lineNl: "Leg dingen op de weegschaal en kijk hoe hij kantelt.",
+    practises: "Comparing heavier, lighter and the same, and counting with weights",
+    practisesNl: "Vergelijken: zwaarder, lichter, even zwaar, en tellen met gewichten",
+    from: 3, to: 8, domains: ['rekenen'], nature: 'beide', minutes: [5, 12],
+    reads: false, speaks: false, free: false,
+  },
+  {
     id: 'rijmbos', kind: 'spel', title: 'Rhyme Wood', titleNl: 'Rijmbos',
     line: 'Animals hold up pictures. Tap the one that rhymes.',
     lineNl: 'Dieren houden plaatjes omhoog. Tik het plaatje dat rijmt.',

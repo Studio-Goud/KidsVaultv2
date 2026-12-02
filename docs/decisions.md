@@ -1266,7 +1266,7 @@ zin het werk deed. Het wolkje staat nu boven Suri en gaat weg bij de volgende aa
 zin verandert. De coach kreeg `played()`, omdat de hulphand in Stroomkring terugkwam terwijl een
 kind druk tekende.
 
-## 2026-12-02 — De stem compleet, en vijf nieuwe spellen: drie puzzels, een rover en memory
+## 2026-12-02 — De stem compleet, en zes nieuwe spellen: drie puzzels, een rover, memory en een weegschaal
 
 **De stem.** Na het besluit dat vijf spellen weer praten is alles opgenomen wat de pratende pagina's
 zeggen: 1.029 Engelse regels (Matilda) en 2.527 Nederlandse (Ruth), waarvan 1.707 opnieuw zodat het
@@ -1276,7 +1276,7 @@ spraak maken, en Node's fetch sloeg de proxy over tot `NODE_USE_ENV_PROXY=1` (be
 (`scripts/voiceprune.mjs`): de stem ging van 198 naar 156 MB, onder de 200 MB die Google Play per
 download toestaat.
 
-**Vijf nieuwe spellen.** De eigenaar wil uitbreiden met puzzels en andere dingen die iets oefenen,
+**Zes nieuwe spellen.** De eigenaar wil uitbreiden met puzzels en andere dingen die iets oefenen,
 en zei: niet voorstellen, doen. Gekozen op wat de plank mist: echte puzzels en memory waren er niet, de tegel
 Bouwen en vormen had niets voor twee- en driejarigen, en Ruimte en aarde had niets onder de vier.
 
@@ -1287,8 +1287,9 @@ Bouwen en vormen had niets voor twee- en driejarigen, en Ruimte en aarde had nie
 | Marsrover | 3-8 | Ruimte en aarde | vooruit denken, stappen in volgorde, links en rechts (zoals een bee-bot) |
 | Kralenketting | 3-7 | Tellen en tijd | patronen zien en voortzetten |
 | Zoek de twee | 2-7 | Dieren en natuur | onthouden waar je iets zag, zien wat bij elkaar hoort (memory) |
+| Weegschaal | 3-8 | Tellen en tijd | zwaarder, lichter, even zwaar; tellen en optellen met gewichten |
 
-Alle vijf zijn stil (regel 6) en betaald; de zes gratis dingen zijn het besluit van de eigenaar en
+Alle zes zijn stil (regel 6) en betaald; de zes gratis dingen zijn het besluit van de eigenaar en
 zijn niet veranderd. Elk is door een eigen agent gebouwd met één brief, met een model zonder browser
 en tests (oplosbaarheid van elk niveau, een eenduidig antwoord), de coach-hand voor de eerste stap,
 een eenvoudige vorm voor de jongsten, en een browsercheck. Het aansluiten (catalogus, Vite,

@@ -3341,7 +3341,7 @@ const group = name => console.log(`\n${name}`);
     rhythm: 'rhythm/chimesfx', seasons: 'seasons/seasonsfx', tidepool: 'tidepool/tidesfx',
     kiekeboe: 'kiekeboe/kiekeboesfx', vingerverf: 'vingerverf/vingerverfsfx', rijmbos: 'rijmbos/rijmsfx', trommel: 'trommel/trommelsfx',
     liedje: 'liedje/liedjesfx', knikkerbaan: 'knikkerbaan/knikkersfx', schaduw: 'schaduw/schaduwsfx', postbode: 'postbode/postbodesfx',
-    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx' };
+    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx', weegschaal: 'weegschaal/weegschaalsfx' };
   const text = g => g === 'cloudhopper' ? readFileSync('src/util/audio.ts', 'utf8')
     : g === 'ui' ? readFileSync('src/platform/uisfx.ts', 'utf8')
     : g === 'reis' || g === 'diepzee' || g === 'dino' || g === 'lichaam' ? readFileSync('src/journey/journeysfx.ts', 'utf8')
@@ -5115,6 +5115,72 @@ const group = name => console.log(`\n${name}`);
   const lines = Object.values(m.LINES).concat(m.LEVELS.map(L => ({ en: L.name, nl: L.nameNl })));
   is('test_memory_lines_have_no_exclamation_marks', lines.some(l => /!/.test(l.en + l.nl)), false);
   is('test_memory_lines_never_say_leert', lines.some(l => /\bleer/i.test(l.nl)), false);
+}
+
+// ---------------------------------------------------------------- weegschaal
+// ---------------------------------------------------------------- weegschaal
+{
+  const m = await bundle('src/games/weegschaal/model.ts', 'weegschaalmodel.mjs');
+  group('Weegschaal - a balance that tips, levels with one answer each');
+  const SEEDS = 300;
+  const all = [m.SIMPLE_LEVEL, ...m.LEVELS];
+  const deal = (L, s) => m.makeTask(L, m.rngFor(L, s * 4243 + 5, s % 5));
+  const every = (L, pred) => Array.from({ length: SEEDS }, (_, s) => deal(L, s)).every(t => pred(t));
+  const lv = id => m.LEVELS.find(L => L.id === id);
+  const heft = id => m.thing(id).heft;
+  is('test_weegschaal_ladder_has_six_levels_and_a_simple_shape', [m.LEVELS.length, m.SIMPLE_LEVEL.kind], [6, 'free']);
+  is('test_weegschaal_ladder_kinds_in_order', m.LEVELS.map(L => L.kind).join(), 'pick,order,balance,balance,balance,riddle');
+  // the tilt
+  is('test_weegschaal_tilt_is_zero_only_when_equal', [m.tiltFor(3, 3), m.tiltFor(3, 4) > 0, m.tiltFor(4, 3) < 0], [0, true, true]);
+  is('test_weegschaal_tilt_grows_with_the_difference', [1, 2, 3, 5, 8, 12].map(d => m.tiltFor(0, d)).every((a, i, arr) => i === 0 || a > arr[i - 1]), true);
+  is('test_weegschaal_tilt_is_bounded', [m.tiltFor(0, 1000) <= m.MAX_TILT, m.tiltFor(1000, 0) >= -m.MAX_TILT, m.tiltFor(1, 12) > m.MAX_TILT * 0.8], [true, true, true]);
+  is('test_weegschaal_one_block_is_visible', m.tiltFor(4, 5) > 0.05, true);
+  const settle = (target, secs) => { let s = { angle: 0, speed: 0 }; let peak = 0; for (let i = 0; i < secs * 60; i++) { s = m.swing(s.angle, s.speed, target, 1 / 60); peak = Math.max(peak, s.angle); } return { ...s, peak }; };
+  const sw = settle(m.MAX_TILT * 0.8, 3);
+  is('test_weegschaal_swing_settles_on_the_target', Math.abs(sw.angle - m.MAX_TILT * 0.8) < 0.002, true);
+  is('test_weegschaal_swing_overshoots_a_little', sw.peak > m.MAX_TILT * 0.8 && sw.peak < m.MAX_TILT * 1.12 + 1e-9, true);
+  is('test_weegschaal_swing_survives_a_long_frame', Number.isFinite(m.swing(0, 0, 0.3, 5).angle) && Math.abs(m.swing(0, 0, 0.3, 5).angle) <= m.MAX_TILT * 1.12 + 1e-9, true);
+  // heavier is never a tie
+  is('test_weegschaal_known_pairs_are_never_equal', m.KNOWN_PAIRS.every(([a, b]) => heft(a) > heft(b)), true);
+  is('test_weegschaal_heavier_answer_is_the_heavier_side', every(lv(1), t => {
+    const l = heft(t.left[0]), r = heft(t.right[0]);
+    return l !== r && (t.answer === 'left') === (l > r);
+  }), true);
+  is('test_weegschaal_simple_puts_two_different_things_on_the_table', every(m.SIMPLE_LEVEL, t => t.table.length === 2 && heft(t.table[0]) !== heft(t.table[1])), true);
+  // order
+  is('test_weegschaal_order_three_different_weights', every(lv(2), t => new Set(t.table.map(heft)).size === 3), true);
+  is('test_weegschaal_order_answer_is_light_to_heavy_and_not_already_laid_out', every(lv(2), t => m.inOrder(t.order) && t.table.join() !== t.order.join()
+    && [...t.table].sort().join() === [...t.order].sort().join()), true);
+  is('test_weegschaal_order_has_exactly_one_right_shelf', every(lv(2), t => {
+    const [a, b, c] = t.table; const perms = [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]];
+    return perms.filter(p => m.inOrder(p)).length === 1;
+  }), true);
+  // balance: always reachable with what is in the tray, and the fewest is right
+  for (const id of [3, 4, 5]) {
+    const L = lv(id);
+    is(`test_weegschaal_level${id}_target_in_range_and_reachable`, every(L, t => t.target >= L.range[0] && t.target <= L.range[1]
+      && t.left.length === L.things && t.target === m.heftOf(t.left)
+      && m.fewestPieces(t.target, t.pieces).reduce((s, p) => s + p, 0) === t.target), true);
+  }
+  is('test_weegschaal_fewest_pieces_is_truly_fewest', Array.from({ length: 20 }, (_, n) => n + 1).every(n => {
+    // breadth first over 1, 2 and 5 for the true fewest
+    const best = [0]; for (let k = 1; k <= n; k++) best[k] = 1 + Math.min(...[1, 2, 5].filter(p => p <= k).map(p => best[k - p]));
+    return m.fewestPieces(n, [1, 2, 5]).length === best[n];
+  }), true);
+  is('test_weegschaal_fewest_for_eight_is_a_five_two_and_one', m.fewestPieces(8, [1, 2, 5]).join(), '5,2,1');
+  is('test_weegschaal_level5_has_a_choice_to_make', every(lv(5), t => m.fewestPieces(t.target, t.pieces).length < t.target), true);
+  // riddle
+  is('test_weegschaal_riddle_has_exactly_one_answer', every(lv(6), t => {
+    const ans = t.target - heft(t.known);
+    return t.choices.length === 3 && new Set(t.choices).size === 3 && t.choices.filter(n => n === ans).length === 1
+      && ans === heft(t.asked) && t.choices.every(n => n >= 1);
+  }), true);
+  is('test_weegschaal_riddle_balances_and_the_two_differ', every(lv(6), t => m.heftOf(t.left) === t.target && heft(t.known) !== heft(t.asked) && t.target <= 12), true);
+  // the rest
+  is('test_weegschaal_every_level_has_rounds', all.every(L => L.rounds >= 3), true);
+  is('test_weegschaal_stars_by_clean_rounds', [m.starsFor(4, 4), m.starsFor(3, 4), m.starsFor(2, 4), m.starsFor(1, 4)], [3, 2, 2, 1]);
+  is('test_weegschaal_lines_have_no_exclamation_marks', Object.values(m.LINES).some(l => /!/.test(l.en + l.nl)), false);
+  is('test_weegschaal_every_thing_has_a_dutch_name', m.THINGS.every(t => t.nameNl && t.name && t.heft >= 1), true);
 }
 
 rmSync(out, { recursive: true, force: true });

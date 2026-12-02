@@ -86,8 +86,8 @@ Alles hieronder is nagelopen, niet aangenomen.
 | 26 | Cloudhopper | 7-8 | luchtverkeersleiding; het oudste deel |
 
 Vier spellen zijn er op 2026-12-02 bij gekomen: **Legpuzzel** (2-8), **Vormpuzzel** (3-8),
-**Marsrover** (3-8), **Kralenketting** (3-7) en **Zoek de twee** (2-7, memory); zie `docs/decisions.md`
-van die dag. Daarmee zijn het er eenenveertig, dertig spellen.
+**Marsrover** (3-8), **Kralenketting** (3-7), **Zoek de twee** (2-7, memory) en **Weegschaal** (3-8); zie
+`docs/decisions.md` van die dag. Daarmee zijn het er tweeënveertig, eenendertig spellen.
 
 Acht spellen zijn er op 2026-10-02 bij gekomen: **Kiekeboe** (2-5), **Vingerverf** (2-6),
 **Trommelkring** (2-7), **Liedjesmaker** (2-8), **Postbode Suri** (3-7), **Rijmbos** (4-7),
@@ -167,11 +167,12 @@ en de Engelse woorden van Letterbos wachten op hun opname.
 ### 6. Nieuwe spellen
 
 De eigenaar wil uitbreiden met puzzels en dingen die iets oefenen. Op 2 december kwamen er vier bij
-(zie hierboven), en daarna Zoek de twee. Een nieuw spel volgt dezelfde brief: een model zonder browser met tests, de
+(zie hierboven), en daarna Zoek de twee en Weegschaal. Een nieuw spel volgt dezelfde brief: een model zonder browser met tests, de
 eenvoudige vorm uit `who.ts` waar het kan, `debugState()` met `buttons`, Suri in de hoek, de hand uit
 `coach.ts` voor de eerste stap, stil tenzij het om woorden gaat (regel 6), en aangesloten in de
 catalogus, Vite, de voorpagina, de audit en de geluidslijst; daarna `npm run sfx` voor de geluiden.
-Wat de plank nog mist: meten en wegen, en Ruimte en aarde heeft nog geen gratis ding.
+Wat de plank nog mist: Ruimte en aarde heeft nog geen gratis ding (de zes gratis dingen zijn een
+besluit van de eigenaar).
 
 ### Daarna
 
