@@ -1265,3 +1265,34 @@ de namen van de dieren weer mee, omdat die als gegevens en niet als zinnen in de
 zin het werk deed. Het wolkje staat nu boven Suri en gaat weg bij de volgende aanraking of als de
 zin verandert. De coach kreeg `played()`, omdat de hulphand in Stroomkring terugkwam terwijl een
 kind druk tekende.
+
+## 2026-12-02 — De stem compleet, en vier nieuwe spellen: drie puzzels en een rover
+
+**De stem.** Na het besluit dat vijf spellen weer praten is alles opgenomen wat de pratende pagina's
+zeggen: 1.029 Engelse regels (Matilda) en 2.527 Nederlandse (Ruth), waarvan 1.707 opnieuw zodat het
+Nederlands in één stem klinkt. Het tegoed had de eigenaar bijgekocht; de eerste sleutel mocht geen
+spraak maken, en Node's fetch sloeg de proxy over tot `NODE_USE_ENV_PROXY=1` (beide staan nu in
+`docs/prompt.md`). Daarna gingen de opnames van de twintig stille spellen eruit
+(`scripts/voiceprune.mjs`): de stem ging van 198 naar 156 MB, onder de 200 MB die Google Play per
+download toestaat.
+
+**Vier nieuwe spellen.** De eigenaar wil uitbreiden met puzzels en andere dingen die iets oefenen,
+en zei: niet voorstellen, doen. Gekozen op wat de plank mist: echte puzzels waren er niet, de tegel
+Bouwen en vormen had niets voor twee- en driejarigen, en Ruimte en aarde had niets onder de vier.
+
+| | voor | tegel | oefent |
+|---|---|---|---|
+| Legpuzzel | 2-8 | Bouwen en vormen | een deel in een geheel passen op vorm en plaatje |
+| Vormpuzzel | 3-8 | Bouwen en vormen | een vorm zien in een vorm, draaien in gedachten (tangram) |
+| Marsrover | 3-8 | Ruimte en aarde | vooruit denken, stappen in volgorde, links en rechts (zoals een bee-bot) |
+| Kralenketting | 3-7 | Tellen en tijd | patronen zien en voortzetten |
+
+Alle vier zijn stil (regel 6) en betaald; de zes gratis dingen zijn het besluit van de eigenaar en
+zijn niet veranderd. Elk is door een eigen agent gebouwd met één brief, met een model zonder browser
+en tests (oplosbaarheid van elk niveau, een eenduidig antwoord), de coach-hand voor de eerste stap,
+een eenvoudige vorm voor de jongsten, en een browsercheck. Het aansluiten (catalogus, Vite,
+voorpagina, audit, geluidslijst) is hier gedaan. De coach dimde bij een rechthoekig doel alleen
+het doel zelf; Marsrover vond het, het is in `coach.ts` hersteld.
+
+**Wat nog niet goed is.** Niemand heeft deze spellen op een telefoon gespeeld of de geluiden
+gehoord. Liggend met 24 of meer stukken liggen de stukjes van de Legpuzzel klein tot je ze oppakt.

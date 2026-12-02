@@ -5036,6 +5036,9 @@ const group = name => console.log(`\n${name}`);
   is('test_kralen_lines_never_say_leert', lines.some(l => /\bleer/i.test(l.nl)), false);
 }
 
+// ---------------------------------------------------------------- memory
+// @@memory@@ (the memory agent puts its block here)
+
 rmSync(out, { recursive: true, force: true });
 console.log(`\n${ran - failed}/${ran} checks passed`);
 process.exit(failed ? 1 : 0);

@@ -85,6 +85,10 @@ Alles hieronder is nagelopen, niet aangenomen.
 | 25 | Wereldatlas | 6-8 | provincies, landen, vlaggen |
 | 26 | Cloudhopper | 7-8 | luchtverkeersleiding; het oudste deel |
 
+Vier spellen zijn er op 2026-12-02 bij gekomen: **Legpuzzel** (2-8), **Vormpuzzel** (3-8),
+**Marsrover** (3-8) en **Kralenketting** (3-7); zie `docs/decisions.md` van die dag. Daarmee zijn
+het er veertig, negenentwintig spellen.
+
 Acht spellen zijn er op 2026-10-02 bij gekomen: **Kiekeboe** (2-5), **Vingerverf** (2-6),
 **Trommelkring** (2-7), **Liedjesmaker** (2-8), **Postbode Suri** (3-7), **Rijmbos** (4-7),
 **Schaduwspel** (4-8) en **Knikkerbaan** (5-8); zie `docs/decisions.md` van die dag.
@@ -162,11 +166,13 @@ en de Engelse woorden van Letterbos wachten op hun opname.
 
 ### 6. Nieuwe spellen
 
-Twee soort-tegels (*Bouwen en vormen*, *Ruimte en aarde*) hebben alleen betaalde dingen; een gratis
-ding in elk is het eerste wat een nieuw spel kan oplossen. Een nieuw spel volgt de brief van
-2026-10-02 in `docs/decisions.md`: model zonder browser met tests, de eenvoudige vorm uit `who.ts`
-waar het kan, `debugState()` met `buttons`, Suri in de hoek, en alles in de catalogus, de audit en
-het stemscript aangesloten.
+De eigenaar wil uitbreiden met puzzels en dingen die iets oefenen. Op 2 december kwamen er vier bij
+(zie hierboven). Een nieuw spel volgt dezelfde brief: een model zonder browser met tests, de
+eenvoudige vorm uit `who.ts` waar het kan, `debugState()` met `buttons`, Suri in de hoek, de hand uit
+`coach.ts` voor de eerste stap, stil tenzij het om woorden gaat (regel 6), en aangesloten in de
+catalogus, Vite, de voorpagina, de audit en de geluidslijst; daarna `npm run sfx` voor de geluiden.
+Wat de plank nog mist: iets met geheugen (memory) voor de jongsten, meten en wegen, en Ruimte en
+aarde heeft nog geen gratis ding.
 
 ### Daarna
 
