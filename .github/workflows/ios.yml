@@ -53,7 +53,13 @@ jobs:
         run: |
           if [ -n "$KEY_BASE64" ]; then
             mkdir -p "$RUNNER_TEMP/keys"
-            echo "$KEY_BASE64" | base64 -d > "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
+            # the secret may be the .p8 file itself, pasted from a text editor, or that file in
+            # base64; the first is easier for someone without a terminal, so both are taken
+            if printf '%s' "$KEY_BASE64" | grep -q 'BEGIN PRIVATE KEY'; then
+              printf '%s\n' "$KEY_BASE64" > "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
+            else
+              echo "$KEY_BASE64" | base64 -d > "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
+            fi
             echo "SURI_KEY_PATH=$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8" >> "$GITHUB_ENV"
           else
             echo "::warning::No APPLE_API_KEY_BASE64 secret: this build is unsigned and cannot be uploaded."

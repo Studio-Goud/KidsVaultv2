@@ -87,7 +87,7 @@ Dan in GitHub, bij de repository onder *Settings → Secrets and variables → A
 
 | Naam | Inhoud |
 |---|---|
-| `APPLE_API_KEY_BASE64` | de uitvoer van `base64 -w0 AuthKey_XXXXXXXXXX.p8` (macOS: `base64 -i …`) |
+| `APPLE_API_KEY_BASE64` | de hele inhoud van `AuthKey_XXXXXXXXXX.p8`, geopend in Kladblok of TextEdit en geplakt, van `-----BEGIN PRIVATE KEY-----` tot en met `-----END PRIVATE KEY-----` (base64 van het bestand mag ook) |
 | `APPLE_API_KEY_ID` | de Key ID, tien tekens |
 | `APPLE_API_ISSUER_ID` | de Issuer ID, een UUID |
 | `APPLE_TEAM_ID` | het Team ID, tien tekens |
