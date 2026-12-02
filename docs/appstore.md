@@ -138,8 +138,9 @@ Engels (U.S.) is de eerste taal; Nederlands komt erbij als vertaling. Geen "leer
 
 **Schermafbeeldingen.** Liggen klaar in `docs/store/appstore/`: zes per toestelklasse, staand, als JPEG,
 in het Engels (`en-…`) en het Nederlands (`nl-…`), voor de iPhone van 6,9 inch (1320 × 2868) en
-de iPad van 13 inch (2064 × 2752). De voorpagina, Kiekeboe, de raket, de Opgraving, het Klankhuis en
-Planetarium, gemaakt uit de echte app in een browser op 2026-12-02. Apple maakt de kleinere maten
+de iPad van 13 inch (2064 × 2752). De voorpagina, de Legpuzzel, Kiekeboe, Marsrover, de Kralenketting
+en Planetarium, gemaakt uit de echte app met `node scripts/storeshots.mjs` (opnieuw op 2026-12-02,
+nu de voorpagina tegels heeft). Apple maakt de kleinere maten
 zelf uit deze. Upload de Engelse bij English (U.S.) en de Nederlandse bij de Nederlandse vertaling.
 
 **Categorie:** *Education*, met *Kids* als tweede. Vink **Made for Kids** aan en kies een
