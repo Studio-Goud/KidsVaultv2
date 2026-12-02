@@ -50,38 +50,57 @@ jobs:
         env:
           KEY_BASE64: ${{ secrets.APPLE_API_KEY_BASE64 }}
           KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          if [ -n "$KEY_BASE64" ]; then
-            mkdir -p "$RUNNER_TEMP/keys"
-            # the secret may be the .p8 file itself, pasted from a text editor, or that file in
-            # base64; the first is easier for someone without a terminal, so both are taken
-            if printf '%s' "$KEY_BASE64" | grep -q 'BEGIN PRIVATE KEY'; then
-              printf '%s\n' "$KEY_BASE64" > "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
-            else
-              echo "$KEY_BASE64" | base64 -d > "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
-            fi
-            echo "SURI_KEY_PATH=$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8" >> "$GITHUB_ENV"
-          else
+          if [ -z "$KEY_BASE64" ]; then
             echo "::warning::No APPLE_API_KEY_BASE64 secret: this build is unsigned and cannot be uploaded."
+            exit 0
           fi
+          # A secret pasted from a web form easily picks up a space or a line break at the end; the
+          # IDs are trimmed (and masked again, since a trimmed value no longer matches the secret).
+          clean() { printf '%s' "$1" | tr -d '[:space:]'; }
+          for v in KEY_ID ISSUER_ID TEAM_ID; do
+            c=$(clean "${!v}"); echo "::add-mask::$c"; echo "SURI_$v=$c" >> "$GITHUB_ENV"
+          done
+          key_id=$(clean "$KEY_ID")
+          mkdir -p "$RUNNER_TEMP/keys"
+          raw="$RUNNER_TEMP/keys/raw"
+          key="$RUNNER_TEMP/keys/AuthKey_$key_id.p8"
+          # The secret may be the .p8 file pasted from a text editor or the file in base64. Pasting
+          # from Notepad brings Windows line ends, and some forms join the lines into one; so the key
+          # is rebuilt from its body: header, the base64 in lines of 64, footer, which is what
+          # xcodebuild reads.
+          printf '%s' "$KEY_BASE64" | tr -d '\r' > "$raw"
+          if ! grep -q 'BEGIN PRIVATE KEY' "$raw"; then
+            tr -d '[:space:]' < "$raw" | base64 --decode > "$raw.dec" 2>/dev/null && mv "$raw.dec" "$raw" || true
+          fi
+          body=$(sed -e 's/-----BEGIN PRIVATE KEY-----//' -e 's/-----END PRIVATE KEY-----//' "$raw" | tr -d '[:space:]')
+          { echo '-----BEGIN PRIVATE KEY-----'; printf '%s\n' "$body" | fold -w 64; echo '-----END PRIVATE KEY-----'; } > "$key"
+          rm -f "$raw"
+          # Say what is wrong without showing the key: a .p8 from Apple has a body of about 200
+          # characters and is an EC key on P-256.
+          if ! openssl pkey -in "$key" -noout 2>/dev/null; then
+            grep -q 'BEGIN PRIVATE KEY' <<< "$KEY_BASE64" && h=yes || h=no
+            echo "::error::APPLE_API_KEY_BASE64 is not a readable .p8 key (header found: $h; body ${#body} characters, a key from Apple has about 200). Open AuthKey_….p8 in a text editor, copy everything from -----BEGIN PRIVATE KEY----- to -----END PRIVATE KEY-----, and paste it as the secret again."
+            exit 1
+          fi
+          echo "Key read: $(openssl pkey -in "$key" -noout -text 2>/dev/null | grep -m1 -o 'ASN1 OID: [a-z0-9]*' || echo 'private key')"
+          echo "SURI_KEY_PATH=$key" >> "$GITHUB_ENV"
 
       - name: Archive
         working-directory: ios/App
-        env:
-          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
-          ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
         run: |
           if [ -n "$SURI_KEY_PATH" ]; then
             xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
               -destination 'generic/platform=iOS' \
               -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
               MARKETING_VERSION="$SURI_VERSION" CURRENT_PROJECT_VERSION="$SURI_BUILD" \
-              DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+              DEVELOPMENT_TEAM="$SURI_TEAM_ID" CODE_SIGN_STYLE=Automatic \
               -allowProvisioningUpdates \
               -authenticationKeyPath "$SURI_KEY_PATH" \
-              -authenticationKeyID "$KEY_ID" \
-              -authenticationKeyIssuerID "$ISSUER_ID"
+              -authenticationKeyID "$SURI_KEY_ID" \
+              -authenticationKeyIssuerID "$SURI_ISSUER_ID"
           else
             xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
               -destination 'generic/platform=iOS' \
@@ -93,10 +112,6 @@ jobs:
       - name: Export .ipa
         if: env.SURI_KEY_PATH != ''
         working-directory: ios/App
-        env:
-          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
-          ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
         run: |
           cat > "$RUNNER_TEMP/export.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
@@ -105,7 +120,7 @@ jobs:
             <key>method</key><string>app-store-connect</string>
             <key>destination</key><string>export</string>
             <key>signingStyle</key><string>automatic</string>
-            <key>teamID</key><string>$TEAM_ID</string>
+            <key>teamID</key><string>$SURI_TEAM_ID</string>
             <key>uploadSymbols</key><true/>
           </dict></plist>
           EOF
@@ -114,8 +129,8 @@ jobs:
             -exportPath "$RUNNER_TEMP/export" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$SURI_KEY_PATH" \
-            -authenticationKeyID "$KEY_ID" \
-            -authenticationKeyIssuerID "$ISSUER_ID"
+            -authenticationKeyID "$SURI_KEY_ID" \
+            -authenticationKeyIssuerID "$SURI_ISSUER_ID"
           ls -la "$RUNNER_TEMP/export"
 
       - uses: actions/upload-artifact@v4
@@ -130,10 +145,6 @@ jobs:
       - name: Upload to App Store Connect
         if: env.SURI_KEY_PATH != '' && (inputs.upload || startsWith(github.ref, 'refs/tags/v'))
         working-directory: ios/App
-        env:
-          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
-          ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
         run: |
           sed 's#<string>export</string>#<string>upload</string>#' "$RUNNER_TEMP/export.plist" > "$RUNNER_TEMP/upload.plist"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
@@ -141,5 +152,5 @@ jobs:
             -exportPath "$RUNNER_TEMP/upload" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$SURI_KEY_PATH" \
-            -authenticationKeyID "$KEY_ID" \
-            -authenticationKeyIssuerID "$ISSUER_ID"
+            -authenticationKeyID "$SURI_KEY_ID" \
+            -authenticationKeyIssuerID "$SURI_ISSUER_ID"
