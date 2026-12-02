@@ -51433,6 +51433,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t002a5945",
+   "file": "en/t002a5945.mp3",
+   "secs": 1.5,
+   "text": "twenty-three minutes to three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t002dd948",
    "file": "en/t002dd948.mp3",
    "secs": 2.2,
@@ -51501,6 +51509,22 @@
    "file": "en/t006b3909.mp3",
    "secs": 1.7,
    "text": "Red-backed Shrike",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t006dc100",
+   "file": "en/t006dc100.mp3",
+   "secs": 1.6,
+   "text": "thirteen minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t008e38b2",
+   "file": "en/t008e38b2.mp3",
+   "secs": 1.7,
+   "text": "eleven minutes to nine",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -51721,10 +51745,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t01465c92",
+   "file": "en/t01465c92.mp3",
+   "secs": 1.8,
+   "text": "twenty-four minutes past three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t0149b26d",
    "file": "en/t0149b26d.mp3",
    "secs": 1.2,
    "text": "Landed",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t014eb1b2",
+   "file": "en/t014eb1b2.mp3",
+   "secs": 1.8,
+   "text": "twenty-four minutes past four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -51745,10 +51785,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t017a181f",
+   "file": "en/t017a181f.mp3",
+   "secs": 1.4,
+   "text": "six minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t01901e93",
    "file": "en/t01901e93.mp3",
    "secs": 1.3,
    "text": "one thousand",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t01ae617c",
+   "file": "en/t01ae617c.mp3",
+   "secs": 1.6,
+   "text": "twenty-five to nine",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -51993,6 +52049,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t027a2d88",
+   "file": "en/t027a2d88.mp3",
+   "secs": 2.1,
+   "text": "eleven minutes past eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t027b943f",
    "file": "en/t027b943f.mp3",
    "secs": 1.5,
@@ -52045,6 +52109,14 @@
    "file": "en/t0291484e.mp3",
    "secs": 1.8,
    "text": "Too heavy to lift.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t02932149",
+   "file": "en/t02932149.mp3",
+   "secs": 1.6,
+   "text": "twenty-nine minutes to two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -52225,6 +52297,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t03713222",
+   "file": "en/t03713222.mp3",
+   "secs": 1.6,
+   "text": "three minutes past five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t037e1702",
    "file": "en/t037e1702.mp3",
    "secs": 1.9,
@@ -52261,6 +52341,14 @@
    "file": "en/t03961084.mp3",
    "secs": 1.6,
    "text": "Galápagos Land Iguana",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t03a4e8e1",
+   "file": "en/t03a4e8e1.mp3",
+   "secs": 1.5,
+   "text": "sixteen minutes to four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -52377,6 +52465,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t0418f793",
+   "file": "en/t0418f793.mp3",
+   "secs": 1.7,
+   "text": "twenty-six minutes to four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t042418a9",
    "file": "en/t042418a9.mp3",
    "secs": 2.1,
@@ -52397,6 +52493,14 @@
    "file": "en/t042d1755.mp3",
    "secs": 1.8,
    "text": "Broad-faced Sac Spider",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t044e321a",
+   "file": "en/t044e321a.mp3",
+   "secs": 1.6,
+   "text": "twenty-five past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -52469,6 +52573,14 @@
    "file": "en/t049abe44.mp3",
    "secs": 1.6,
    "text": "Alder Spittlebug",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t04a149f5",
+   "file": "en/t04a149f5.mp3",
+   "secs": 1.4,
+   "text": "ten past eleven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -52553,6 +52665,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t05089252",
+   "file": "en/t05089252.mp3",
+   "secs": 1.7,
+   "text": "one minute to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t0514c8ff",
    "file": "en/t0514c8ff.mp3",
    "secs": 1.4,
@@ -52589,6 +52709,14 @@
    "file": "en/t05658077.mp3",
    "secs": 2,
    "text": "Zebra-tailed Lizard",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t0567d037",
+   "file": "en/t0567d037.mp3",
+   "secs": 1.7,
+   "text": "twenty-three minutes to five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -52721,6 +52849,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t0629f909",
+   "file": "en/t0629f909.mp3",
+   "secs": 2.5,
+   "text": "twenty past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t062eab0f",
    "file": "en/t062eab0f.mp3",
    "secs": 1.8,
@@ -52785,6 +52921,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t068072bd",
+   "file": "en/t068072bd.mp3",
+   "secs": 1.3,
+   "text": "eighteen minutes to eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t0688896d",
    "file": "en/t0688896d.mp3",
    "secs": 1.5,
@@ -52797,6 +52941,14 @@
    "file": "en/t068af59e.mp3",
    "secs": 1.8,
    "text": "Varied Carpet Beetle",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t068b85b7",
+   "file": "en/t068b85b7.mp3",
+   "secs": 1.5,
+   "text": "six minutes to six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -52829,6 +52981,14 @@
    "file": "en/t06c191de.mp3",
    "secs": 8.1,
    "text": "This game practices attention and planning inside the game. Whether that carries over to school is not established, so we do not claim it.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t06c5108b",
+   "file": "en/t06c5108b.mp3",
+   "secs": 1.8,
+   "text": "eleven minutes past three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -53041,6 +53201,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t077b7ad4",
+   "file": "en/t077b7ad4.mp3",
+   "secs": 1.5,
+   "text": "five past eleven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t077c1e89",
    "file": "en/t077c1e89.mp3",
    "secs": 1.3,
@@ -53181,6 +53349,14 @@
    "file": "en/t0826b072.mp3",
    "secs": 1.1,
    "text": "Plain Pocketbook",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t08342eb4",
+   "file": "en/t08342eb4.mp3",
+   "secs": 1.2,
+   "text": "five past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -53381,6 +53557,14 @@
    "file": "en/t094f07ac.mp3",
    "secs": 1.3,
    "text": "Caracal",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t09592300",
+   "file": "en/t09592300.mp3",
+   "secs": 1.4,
+   "text": "nine minutes to seven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -54065,6 +54249,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t0cddd2f2",
+   "file": "en/t0cddd2f2.mp3",
+   "secs": 1.6,
+   "text": "twelve minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t0cde0dd9",
    "file": "en/t0cde0dd9.mp3",
    "secs": 1.2,
@@ -54145,6 +54337,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t0d31dd90",
+   "file": "en/t0d31dd90.mp3",
+   "secs": 1.7,
+   "text": "twenty-eight minutes to five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t0d392f5b",
    "file": "en/t0d392f5b.mp3",
    "secs": 2.1,
@@ -54201,6 +54401,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t0d6eadff",
+   "file": "en/t0d6eadff.mp3",
+   "secs": 1.6,
+   "text": "twenty-one minutes to two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t0d6fe0f1",
    "file": "en/t0d6fe0f1.mp3",
    "secs": 2.1,
@@ -54225,6 +54433,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t0da8bed9",
+   "file": "en/t0da8bed9.mp3",
+   "secs": 1.3,
+   "text": "three minutes to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t0db7fb34",
    "file": "en/t0db7fb34.mp3",
    "secs": 1.6,
@@ -54245,6 +54461,14 @@
    "file": "en/t0dc65a49.mp3",
    "secs": 1.7,
    "text": "meters down",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t0dd0769b",
+   "file": "en/t0dd0769b.mp3",
+   "secs": 1.8,
+   "text": "quarter to ten",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -54401,10 +54625,34 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t0e91d653",
+   "file": "en/t0e91d653.mp3",
+   "secs": 1.7,
+   "text": "45 minutes",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t0ea033cb",
+   "file": "en/t0ea033cb.mp3",
+   "secs": 1.6,
+   "text": "twenty-nine minutes to six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t0eafbf36",
    "file": "en/t0eafbf36.mp3",
    "secs": 1.6,
    "text": "Common Tiger Fly",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t0eb2cde2",
+   "file": "en/t0eb2cde2.mp3",
+   "secs": 1.7,
+   "text": "twenty-one minutes past two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -54529,6 +54777,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t0f4bde64",
+   "file": "en/t0f4bde64.mp3",
+   "secs": 1.7,
+   "text": "fourteen minutes past three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t0f588f58",
    "file": "en/t0f588f58.mp3",
    "secs": 1.8,
@@ -54641,6 +54897,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t0fc19c5f",
+   "file": "en/t0fc19c5f.mp3",
+   "secs": 1.4,
+   "text": "three minutes to six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t0fc51ec3",
    "file": "en/t0fc51ec3.mp3",
    "secs": 1.3,
@@ -54733,6 +54997,14 @@
    "file": "en/t101dd51e.mp3",
    "secs": 1.9,
    "text": "All three naps used up",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t1020c01d",
+   "file": "en/t1020c01d.mp3",
+   "secs": 1.3,
+   "text": "eight minutes to eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -54905,6 +55177,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t10bda0e5",
+   "file": "en/t10bda0e5.mp3",
+   "secs": 1.8,
+   "text": "twenty-eight minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t10ca236e",
    "file": "en/t10ca236e.mp3",
    "secs": 0.9,
@@ -54977,6 +55257,22 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t10eef1d1",
+   "file": "en/t10eef1d1.mp3",
+   "secs": 1.3,
+   "text": "one minute past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t10fce6f2",
+   "file": "en/t10fce6f2.mp3",
+   "secs": 1.8,
+   "text": "quarter past eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t11013dc4",
    "file": "en/t11013dc4.mp3",
    "secs": 1.1,
@@ -55025,6 +55321,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t11316a47",
+   "file": "en/t11316a47.mp3",
+   "secs": 2,
+   "text": "three minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t113fb013",
    "file": "en/t113fb013.mp3",
    "secs": 3.3,
@@ -55065,6 +55369,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t11576fa1",
+   "file": "en/t11576fa1.mp3",
+   "secs": 1.6,
+   "text": "twenty-four minutes to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t115b2718",
    "file": "en/t115b2718.mp3",
    "secs": 1.3,
@@ -55085,6 +55397,14 @@
    "file": "en/t1164d57b.mp3",
    "secs": 1.4,
    "text": "Sicklefin Lemon Shark",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t117737bd",
+   "file": "en/t117737bd.mp3",
+   "secs": 1.4,
+   "text": "nine o'clock",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -55225,6 +55545,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t11f3f860",
+   "file": "en/t11f3f860.mp3",
+   "secs": 1.5,
+   "text": "eleven o'clock",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t11f5879e",
    "file": "en/t11f5879e.mp3",
    "secs": 1.3,
@@ -55301,6 +55629,22 @@
    "file": "en/t1269137c.mp3",
    "secs": 2.5,
    "text": "A little of everything, and bigger orders.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t1269823e",
+   "file": "en/t1269823e.mp3",
+   "secs": 1.7,
+   "text": "seventeen minutes to two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t127b4ba5",
+   "file": "en/t127b4ba5.mp3",
+   "secs": 1.6,
+   "text": "seven minutes past six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -55449,6 +55793,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t133c2729",
+   "file": "en/t133c2729.mp3",
+   "secs": 1.7,
+   "text": "twenty-nine minutes past eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t133fcf5a",
    "file": "en/t133fcf5a.mp3",
    "secs": 1.7,
@@ -55577,6 +55929,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t13c46c24",
+   "file": "en/t13c46c24.mp3",
+   "secs": 2.1,
+   "text": "twelve o'clock",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t13d3e6af",
    "file": "en/t13d3e6af.mp3",
    "secs": 4.9,
@@ -55601,10 +55961,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t13f9f54a",
+   "file": "en/t13f9f54a.mp3",
+   "secs": 1.5,
+   "text": "four minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t140ed990",
    "file": "en/t140ed990.mp3",
    "secs": 2.4,
    "text": "That piece was not attached to anything any more.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t1412b9a1",
+   "file": "en/t1412b9a1.mp3",
+   "secs": 1.6,
+   "text": "twenty-four minutes to five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -55641,6 +56017,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t1442d180",
+   "file": "en/t1442d180.mp3",
+   "secs": 1.3,
+   "text": "seven minutes to four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t144b566c",
    "file": "en/t144b566c.mp3",
    "secs": 1.5,
@@ -55673,10 +56057,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t14689b1a",
+   "file": "en/t14689b1a.mp3",
+   "secs": 1.5,
+   "text": "twenty to twelve",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t146f83e0",
    "file": "en/t146f83e0.mp3",
    "secs": 1.5,
    "text": "Bronzed Cutworm Moth",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t14709310",
+   "file": "en/t14709310.mp3",
+   "secs": 1.5,
+   "text": "quarter to one",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -55857,6 +56257,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t156a7c48",
+   "file": "en/t156a7c48.mp3",
+   "secs": 1.8,
+   "text": "twenty-three minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t1586833d",
    "file": "en/t1586833d.mp3",
    "secs": 5,
@@ -55989,6 +56397,22 @@
    "file": "en/t15fe4a41.mp3",
    "secs": 4.7,
    "text": "The same recklessness, bigger. Wonderful for the first ten seconds.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t15febcdc",
+   "file": "en/t15febcdc.mp3",
+   "secs": 1.9,
+   "text": "twenty-one minutes past one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t1607aee7",
+   "file": "en/t1607aee7.mp3",
+   "secs": 1.8,
+   "text": "twenty-six minutes to nine",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -56385,6 +56809,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t18374431",
+   "file": "en/t18374431.mp3",
+   "secs": 1.8,
+   "text": "eleven minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t18484f30",
    "file": "en/t18484f30.mp3",
    "secs": 2,
@@ -56505,6 +56937,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t18f646e3",
+   "file": "en/t18f646e3.mp3",
+   "secs": 2,
+   "text": "five to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t1912e383",
    "file": "en/t1912e383.mp3",
    "secs": 1.1,
@@ -56525,6 +56965,14 @@
    "file": "en/t19471a36.mp3",
    "secs": 1.8,
    "text": "Humpnose Bigeye Bream",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t19477e10",
+   "file": "en/t19477e10.mp3",
+   "secs": 1.8,
+   "text": "twenty-one minutes past three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -56677,6 +57125,14 @@
    "file": "en/t1a17898f.mp3",
    "secs": 1.8,
    "text": "vlagen tot",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t1a244ce3",
+   "file": "en/t1a244ce3.mp3",
+   "secs": 1.6,
+   "text": "four minutes past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -56841,10 +57297,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t1b17f71c",
+   "file": "en/t1b17f71c.mp3",
+   "secs": 1.4,
+   "text": "thirteen minutes to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t1b1c9db8",
    "file": "en/t1b1c9db8.mp3",
    "secs": 1.9,
    "text": "Clemens' Grass Tubeworm Moth",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t1b27ee1a",
+   "file": "en/t1b27ee1a.mp3",
+   "secs": 1.5,
+   "text": "twenty-eight minutes to two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -56937,6 +57409,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t1bb55359",
+   "file": "en/t1bb55359.mp3",
+   "secs": 1.3,
+   "text": "twelve minutes to eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t1bb7d0d4",
    "file": "en/t1bb7d0d4.mp3",
    "secs": 1.4,
@@ -56993,6 +57473,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t1be87c06",
+   "file": "en/t1be87c06.mp3",
+   "secs": 1.5,
+   "text": "ten to twelve",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t1be94619",
    "file": "en/t1be94619.mp3",
    "secs": 4.8,
@@ -57037,6 +57525,14 @@
    "file": "en/t1c0bf153.mp3",
    "secs": 1.6,
    "text": "Frilled Dogwinkle",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t1c0c1778",
+   "file": "en/t1c0c1778.mp3",
+   "secs": 1.5,
+   "text": "eight minutes past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -57321,6 +57817,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t1d13fd6c",
+   "file": "en/t1d13fd6c.mp3",
+   "secs": 1.8,
+   "text": "three minutes to eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t1d17955c",
    "file": "en/t1d17955c.mp3",
    "secs": 1.8,
@@ -57497,6 +58001,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t1ddffb64",
+   "file": "en/t1ddffb64.mp3",
+   "secs": 1.7,
+   "text": "seventeen minutes to six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t1de03a64",
    "file": "en/t1de03a64.mp3",
    "secs": 1.8,
@@ -57525,6 +58037,14 @@
    "file": "en/t1e1a26fb.mp3",
    "secs": 2,
    "text": "Blue-Green Smooth-throated Lizard",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t1e282d9b",
+   "file": "en/t1e282d9b.mp3",
+   "secs": 1.5,
+   "text": "twelve minutes past one",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -57689,6 +58209,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t1f0725fd",
+   "file": "en/t1f0725fd.mp3",
+   "secs": 1.8,
+   "text": "one minute past four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t1f08ed12",
    "file": "en/t1f08ed12.mp3",
    "secs": 1.8,
@@ -57793,6 +58321,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t1f919e52",
+   "file": "en/t1f919e52.mp3",
+   "secs": 1.8,
+   "text": "sixteen minutes past six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t1f93988b",
    "file": "en/t1f93988b.mp3",
    "secs": 1.8,
@@ -57869,6 +58405,14 @@
    "file": "en/t20125574.mp3",
    "secs": 3.8,
    "text": "Each game states what it practises, and where the evidence stops.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t20129257",
+   "file": "en/t20129257.mp3",
+   "secs": 1.8,
+   "text": "twenty-one minutes to nine",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -57957,6 +58501,14 @@
    "file": "en/t207d221d.mp3",
    "secs": 1.8,
    "text": "American Ermine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t209af2d4",
+   "file": "en/t209af2d4.mp3",
+   "secs": 1.6,
+   "text": "thirteen minutes to six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -58337,6 +58889,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t221137bf",
+   "file": "en/t221137bf.mp3",
+   "secs": 1.5,
+   "text": "twelve minutes past six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t22253e21",
    "file": "en/t22253e21.mp3",
    "secs": 3.2,
@@ -58373,6 +58933,14 @@
    "file": "en/t223dd46e.mp3",
    "secs": 1.3,
    "text": "Fir Tussock Moth",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t224192d2",
+   "file": "en/t224192d2.mp3",
+   "secs": 1.4,
+   "text": "twenty-five past eleven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -58617,6 +59185,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t23308660",
+   "file": "en/t23308660.mp3",
+   "secs": 1.5,
+   "text": "twenty-five past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t23406b95",
    "file": "en/t23406b95.mp3",
    "secs": 1.9,
@@ -58685,6 +59261,14 @@
    "file": "en/t2394f03a.mp3",
    "secs": 1.8,
    "text": "Browns' Leopard Frog",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t23a19771",
+   "file": "en/t23a19771.mp3",
+   "secs": 1.6,
+   "text": "sixteen minutes to nine",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -58865,6 +59449,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t24597940",
+   "file": "en/t24597940.mp3",
+   "secs": 1.8,
+   "text": "nineteen minutes past four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t24685077",
    "file": "en/t24685077.mp3",
    "secs": 1.9,
@@ -58965,6 +59557,14 @@
    "file": "en/t24eb844c.mp3",
    "secs": 3.1,
    "text": "No picture can be honest about size and distance at once.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t24ee3044",
+   "file": "en/t24ee3044.mp3",
+   "secs": 1.8,
+   "text": "six minutes to eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -59185,6 +59785,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t25e03351",
+   "file": "en/t25e03351.mp3",
+   "secs": 1.5,
+   "text": "twenty-four minutes to four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t25e70b9e",
    "file": "en/t25e70b9e.mp3",
    "secs": 1.4,
@@ -59305,6 +59913,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t2686bd39",
+   "file": "en/t2686bd39.mp3",
+   "secs": 1.3,
+   "text": "twenty-five to twelve",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t2686ca13",
    "file": "en/t2686ca13.mp3",
    "secs": 3.4,
@@ -59329,10 +59945,34 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t26b0788a",
+   "file": "en/t26b0788a.mp3",
+   "secs": 1.2,
+   "text": "four minutes to eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t26b70a3e",
    "file": "en/t26b70a3e.mp3",
    "secs": 1.7,
    "text": "Tap the card that rhymes",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t26bfb096",
+   "file": "en/t26bfb096.mp3",
+   "secs": 1.6,
+   "text": "twenty-five past ten",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t26c18174",
+   "file": "en/t26c18174.mp3",
+   "secs": 1.8,
+   "text": "fourteen minutes past five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -59357,6 +59997,14 @@
    "file": "en/t26d633d1.mp3",
    "secs": 1.8,
    "text": "Common Housefly Catcher",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t26d95ad2",
+   "file": "en/t26d95ad2.mp3",
+   "secs": 1.7,
+   "text": "twenty-six minutes past two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -59465,10 +60113,34 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t277671d1",
+   "file": "en/t277671d1.mp3",
+   "secs": 1.8,
+   "text": "six minutes to five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t278628c9",
+   "file": "en/t278628c9.mp3",
+   "secs": 1.6,
+   "text": "two minutes to three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t278dc2b9",
    "file": "en/t278dc2b9.mp3",
    "secs": 2.1,
    "text": "Lights this many seconds after lift-off",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t278fbe1d",
+   "file": "en/t278fbe1d.mp3",
+   "secs": 1.4,
+   "text": "nine minutes to six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -59697,6 +60369,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t2915f1de",
+   "file": "en/t2915f1de.mp3",
+   "secs": 1.9,
+   "text": "twenty-nine minutes past four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t29299e36",
    "file": "en/t29299e36.mp3",
    "secs": 1.1,
@@ -59717,6 +60397,22 @@
    "file": "en/t293139bc.mp3",
    "secs": 5.4,
    "text": "The Titanic lies here, at three thousand eight hundred meters, since 1912.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t293fda62",
+   "file": "en/t293fda62.mp3",
+   "secs": 1.9,
+   "text": "eight minutes to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t2955e4a0",
+   "file": "en/t2955e4a0.mp3",
+   "secs": 1.6,
+   "text": "sixteen minutes past two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -59761,6 +60457,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t29804163",
+   "file": "en/t29804163.mp3",
+   "secs": 1.6,
+   "text": "seven minutes past four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t298a2400",
    "file": "en/t298a2400.mp3",
    "secs": 6.4,
@@ -59781,6 +60485,14 @@
    "file": "en/t299284ba.mp3",
    "secs": 1.6,
    "text": "Northern Red-bellied Cooter",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t299398ff",
+   "file": "en/t299398ff.mp3",
+   "secs": 3.7,
+   "text": "Short hand between 11 and 12: the hour is 11.",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -59869,6 +60581,14 @@
    "file": "en/t29ebe41b.mp3",
    "secs": 1.5,
    "text": "Weaver's Fritillary",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t29f5a10b",
+   "file": "en/t29f5a10b.mp3",
+   "secs": 1.5,
+   "text": "fourteen minutes to two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -60057,6 +60777,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t2ae26a2a",
+   "file": "en/t2ae26a2a.mp3",
+   "secs": 1.7,
+   "text": "five past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t2ae97348",
    "file": "en/t2ae97348.mp3",
    "secs": 1.9,
@@ -60133,6 +60861,14 @@
    "file": "en/t2b4c9b00.mp3",
    "secs": 1.3,
    "text": "Endangered",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t2b59f95a",
+   "file": "en/t2b59f95a.mp3",
+   "secs": 1.5,
+   "text": "three minutes past four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -60241,6 +60977,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t2c0150d6",
+   "file": "en/t2c0150d6.mp3",
+   "secs": 1.8,
+   "text": "twelve minutes to five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t2c0e9bae",
    "file": "en/t2c0e9bae.mp3",
    "secs": 1.3,
@@ -60273,6 +61017,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t2c335b97",
+   "file": "en/t2c335b97.mp3",
+   "secs": 1.7,
+   "text": "twenty-six minutes to five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t2c3c1374",
    "file": "en/t2c3c1374.mp3",
    "secs": 2.7,
@@ -60301,6 +61053,14 @@
    "file": "en/t2c6444ec.mp3",
    "secs": 1.3,
    "text": "Atlantic Rock Crab",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t2c69faef",
+   "file": "en/t2c69faef.mp3",
+   "secs": 1.7,
+   "text": "twenty-six minutes to two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -60481,6 +61241,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t2d17f87d",
+   "file": "en/t2d17f87d.mp3",
+   "secs": 3.4,
+   "text": "Short hand between 12 and 1: the hour is 12.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t2d206a12",
    "file": "en/t2d206a12.mp3",
    "secs": 2.2,
@@ -60545,6 +61313,30 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t2d7a63e7",
+   "file": "en/t2d7a63e7.mp3",
+   "secs": 1.6,
+   "text": "twenty-seven minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t2d7abc1e",
+   "file": "en/t2d7abc1e.mp3",
+   "secs": 1.7,
+   "text": "twenty-nine minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t2d9b83bd",
+   "file": "en/t2d9b83bd.mp3",
+   "secs": 1.8,
+   "text": "twenty-six minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t2dbb4200",
    "file": "en/t2dbb4200.mp3",
    "secs": 1.5,
@@ -60597,6 +61389,14 @@
    "file": "en/t2ddcc811.mp3",
    "secs": 1.3,
    "text": "Green Anaconda",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t2ddcd1ea",
+   "file": "en/t2ddcd1ea.mp3",
+   "secs": 1.4,
+   "text": "eighteen minutes to four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -60773,6 +61573,14 @@
    "file": "en/t2e787df2.mp3",
    "secs": 1.4,
    "text": "Flies from",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t2e7b2df8",
+   "file": "en/t2e7b2df8.mp3",
+   "secs": 1.5,
+   "text": "seventeen minutes to four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -61113,6 +61921,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t305f83c4",
+   "file": "en/t305f83c4.mp3",
+   "secs": 1.8,
+   "text": "nine minutes past one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t305fff50",
    "file": "en/t305fff50.mp3",
    "secs": 1.5,
@@ -61157,6 +61973,14 @@
    "file": "en/t309b26df.mp3",
    "secs": 1.3,
    "text": "Southern Flannel Moth",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t309e8bfb",
+   "file": "en/t309e8bfb.mp3",
+   "secs": 3.3,
+   "text": "Short hand between 8 and 9: the hour is 8.",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -61409,6 +62233,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t31c88c14",
+   "file": "en/t31c88c14.mp3",
+   "secs": 1.8,
+   "text": "nineteen minutes past three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t31ccff8a",
    "file": "en/t31ccff8a.mp3",
    "secs": 6.7,
@@ -61477,6 +62309,14 @@
    "file": "en/t321d5bc1.mp3",
    "secs": 1.3,
    "text": "Common Carpet Moth",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t322e7eb7",
+   "file": "en/t322e7eb7.mp3",
+   "secs": 1.3,
+   "text": "eighteen minutes past one",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -61673,10 +62513,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t332617f6",
+   "file": "en/t332617f6.mp3",
+   "secs": 1.5,
+   "text": "eighteen minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t333a9a73",
    "file": "en/t333a9a73.mp3",
    "secs": 1.5,
    "text": "White-eyed Vireo",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t3348e115",
+   "file": "en/t3348e115.mp3",
+   "secs": 1.6,
+   "text": "twenty-three minutes to six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -61841,6 +62697,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t341997e1",
+   "file": "en/t341997e1.mp3",
+   "secs": 1.5,
+   "text": "twenty to one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t34308c32",
    "file": "en/t34308c32.mp3",
    "secs": 1.4,
@@ -61885,6 +62749,14 @@
    "file": "en/t346ffbd5.mp3",
    "secs": 1.6,
    "text": "Northern Elephant Seal",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t3474b051",
+   "file": "en/t3474b051.mp3",
+   "secs": 1.4,
+   "text": "in the evening",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -62033,6 +62905,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t352f1b72",
+   "file": "en/t352f1b72.mp3",
+   "secs": 1.9,
+   "text": "twenty-three minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t353f3264",
    "file": "en/t353f3264.mp3",
    "secs": 2.2,
@@ -62081,6 +62961,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t3572caee",
+   "file": "en/t3572caee.mp3",
+   "secs": 1.4,
+   "text": "thirteen minutes to two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t35824ff4",
    "file": "en/t35824ff4.mp3",
    "secs": 1.8,
@@ -62117,6 +63005,14 @@
    "file": "en/t35bfc838.mp3",
    "secs": 1.3,
    "text": "Opaleye",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t35e137dd",
+   "file": "en/t35e137dd.mp3",
+   "secs": 1.8,
+   "text": "eleven minutes past four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -62261,6 +63157,14 @@
    "file": "en/t36911de9.mp3",
    "secs": 1.5,
    "text": "Desert Spiny Lizard",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t36a0cc63",
+   "file": "en/t36a0cc63.mp3",
+   "secs": 1.6,
+   "text": "ten past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -62689,6 +63593,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t38cddc79",
+   "file": "en/t38cddc79.mp3",
+   "secs": 1.7,
+   "text": "nineteen minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t38cf4b3b",
    "file": "en/t38cf4b3b.mp3",
    "secs": 1.7,
@@ -62805,6 +63717,14 @@
    "file": "en/t394c959d.mp3",
    "secs": 1.8,
    "text": "Tan Jumping Spider",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t395b442d",
+   "file": "en/t395b442d.mp3",
+   "secs": 1.3,
+   "text": "one minute past nine",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -63297,6 +64217,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t3b54ecfd",
+   "file": "en/t3b54ecfd.mp3",
+   "secs": 1.3,
+   "text": "six minutes to two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t3b5989b7",
    "file": "en/t3b5989b7.mp3",
    "secs": 1.7,
@@ -63309,6 +64237,14 @@
    "file": "en/t3b62e11a.mp3",
    "secs": 1.8,
    "text": "Shuttles Hoppfish",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t3b6478fb",
+   "file": "en/t3b6478fb.mp3",
+   "secs": 1.8,
+   "text": "twenty-six minutes past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -63333,6 +64269,14 @@
    "file": "en/t3b7d6ba4.mp3",
    "secs": 1.2,
    "text": "Echo",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t3b7e3093",
+   "file": "en/t3b7e3093.mp3",
+   "secs": 1.4,
+   "text": "nine minutes past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -63457,6 +64401,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t3c251a92",
+   "file": "en/t3c251a92.mp3",
+   "secs": 1.6,
+   "text": "twenty-seven minutes to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t3c2bce60",
    "file": "en/t3c2bce60.mp3",
    "secs": 1.1,
@@ -63561,6 +64513,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t3c8166ae",
+   "file": "en/t3c8166ae.mp3",
+   "secs": 1.4,
+   "text": "twenty to eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t3c8e410a",
    "file": "en/t3c8e410a.mp3",
    "secs": 1.2,
@@ -63589,6 +64549,14 @@
    "file": "en/t3cb0b880.mp3",
    "secs": 1.5,
    "text": "Common Jay",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t3cb42b3f",
+   "file": "en/t3cb42b3f.mp3",
+   "secs": 1.5,
+   "text": "twelve minutes past three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -63665,6 +64633,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t3d234623",
+   "file": "en/t3d234623.mp3",
+   "secs": 1.4,
+   "text": "one minute past six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t3d2952ed",
    "file": "en/t3d2952ed.mp3",
    "secs": 8.2,
@@ -63701,6 +64677,14 @@
    "file": "en/t3d7d211a.mp3",
    "secs": 1.3,
    "text": "Two-spotted Bumble Bee",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t3d7e8a27",
+   "file": "en/t3d7e8a27.mp3",
+   "secs": 1.8,
+   "text": "twenty-one minutes to five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -63809,6 +64793,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t3dec9868",
+   "file": "en/t3dec9868.mp3",
+   "secs": 1.8,
+   "text": "twenty-seven minutes past eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t3df298c5",
    "file": "en/t3df298c5.mp3",
    "secs": 1.8,
@@ -63913,6 +64905,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t3e4ead87",
+   "file": "en/t3e4ead87.mp3",
+   "secs": 1.8,
+   "text": "twenty-four minutes to six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t3e52461b",
    "file": "en/t3e52461b.mp3",
    "secs": 1.1,
@@ -63969,6 +64969,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t3e9bad41",
+   "file": "en/t3e9bad41.mp3",
+   "secs": 1.3,
+   "text": "eight minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t3ea448fe",
    "file": "en/t3ea448fe.mp3",
    "secs": 3.3,
@@ -63989,6 +64997,14 @@
    "file": "en/t3eb22d09.mp3",
    "secs": 2,
    "text": "American Kestrel",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t3ec5813f",
+   "file": "en/t3ec5813f.mp3",
+   "secs": 1.8,
+   "text": "seven minutes to eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -64049,6 +65065,22 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t3eeb8e39",
+   "file": "en/t3eeb8e39.mp3",
+   "secs": 1.7,
+   "text": "fourteen minutes to six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t3ef46b87",
+   "file": "en/t3ef46b87.mp3",
+   "secs": 1.8,
+   "text": "eleven minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t3f0a4045",
    "file": "en/t3f0a4045.mp3",
    "secs": 1.3,
@@ -64101,6 +65133,14 @@
    "file": "en/t3f515151.mp3",
    "secs": 1.2,
    "text": "log",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t3f5208d7",
+   "file": "en/t3f5208d7.mp3",
+   "secs": 1.5,
+   "text": "two minutes past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -64537,6 +65577,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t41510f7c",
+   "file": "en/t41510f7c.mp3",
+   "secs": 1.6,
+   "text": "twenty-two minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t4151c620",
    "file": "en/t4151c620.mp3",
    "secs": 1.8,
@@ -64665,6 +65713,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t41e2f38c",
+   "file": "en/t41e2f38c.mp3",
+   "secs": 1.7,
+   "text": "nineteen minutes past six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t41e8ca51",
    "file": "en/t41e8ca51.mp3",
    "secs": 0.9,
@@ -64677,6 +65733,14 @@
    "file": "en/t41e975b0.mp3",
    "secs": 1.5,
    "text": "Northern Quahog",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t41ed7e11",
+   "file": "en/t41ed7e11.mp3",
+   "secs": 2,
+   "text": "twenty-seven minutes past two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -64837,6 +65901,14 @@
    "file": "en/t42a166fa.mp3",
    "secs": 1.2,
    "text": "Gram Blue",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t42aa4f5a",
+   "file": "en/t42aa4f5a.mp3",
+   "secs": 3.6,
+   "text": "Short hand between 10 and 11: the hour is 10.",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -65025,6 +66097,22 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t433c2181",
+   "file": "en/t433c2181.mp3",
+   "secs": 1.3,
+   "text": "two minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t433e2cf1",
+   "file": "en/t433e2cf1.mp3",
+   "secs": 1.8,
+   "text": "twenty-eight minutes past three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t43437e6c",
    "file": "en/t43437e6c.mp3",
    "secs": 1.1,
@@ -65089,6 +66177,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t43847abd",
+   "file": "en/t43847abd.mp3",
+   "secs": 1.3,
+   "text": "five to ten",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t439b784f",
    "file": "en/t439b784f.mp3",
    "secs": 0.7,
@@ -65117,6 +66213,14 @@
    "file": "en/t43a85166.mp3",
    "secs": 1.7,
    "text": "The Hare",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t43abfb79",
+   "file": "en/t43abfb79.mp3",
+   "secs": 1.3,
+   "text": "three minutes to five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -65245,6 +66349,14 @@
    "file": "en/t44610ba0.mp3",
    "secs": 1.4,
    "text": "Atlantic Ghost Crab",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t446b9883",
+   "file": "en/t446b9883.mp3",
+   "secs": 1.8,
+   "text": "eleven minutes past six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -65681,6 +66793,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t46babad7",
+   "file": "en/t46babad7.mp3",
+   "secs": 1.8,
+   "text": "seventeen minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t46c7b988",
    "file": "en/t46c7b988.mp3",
    "secs": 1.5,
@@ -66009,6 +67129,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t4805b453",
+   "file": "en/t4805b453.mp3",
+   "secs": 1.4,
+   "text": "eight minutes past six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t4815fad8",
    "file": "en/t4815fad8.mp3",
    "secs": 1.4,
@@ -66121,6 +67249,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t486b3eef",
+   "file": "en/t486b3eef.mp3",
+   "secs": 1.7,
+   "text": "twenty-four minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t486c4a75",
    "file": "en/t486c4a75.mp3",
    "secs": 1.2,
@@ -66157,6 +67293,14 @@
    "file": "en/t48aca59b.mp3",
    "secs": 1.5,
    "text": "Ten questions done.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t48ceec35",
+   "file": "en/t48ceec35.mp3",
+   "secs": 1.6,
+   "text": "twenty-nine minutes to five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -66329,6 +67473,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t49813792",
+   "file": "en/t49813792.mp3",
+   "secs": 1.4,
+   "text": "three minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t498ea8ad",
    "file": "en/t498ea8ad.mp3",
    "secs": 1.6,
@@ -66357,6 +67509,22 @@
    "file": "en/t499acfa1.mp3",
    "secs": 1.8,
    "text": "Domestic Bactrian Camel",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t499ce778",
+   "file": "en/t499ce778.mp3",
+   "secs": 3.7,
+   "text": "Short hand between 5 and 6: the hour is 5.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t49b5ca15",
+   "file": "en/t49b5ca15.mp3",
+   "secs": 1.6,
+   "text": "in the morning",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -66409,10 +67577,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t49ecf966",
+   "file": "en/t49ecf966.mp3",
+   "secs": 2,
+   "text": "twenty-nine minutes past three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t49f2e5f4",
    "file": "en/t49f2e5f4.mp3",
    "secs": 1.8,
    "text": "Helmeted Iguana",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t49f68d2f",
+   "file": "en/t49f68d2f.mp3",
+   "secs": 2.1,
+   "text": "half past ten",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -66529,6 +67713,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t4a5ca7b7",
+   "file": "en/t4a5ca7b7.mp3",
+   "secs": 1.8,
+   "text": "four minutes to two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t4a5f45ee",
    "file": "en/t4a5f45ee.mp3",
    "secs": 3.9,
@@ -66557,6 +67749,14 @@
    "file": "en/t4a8d15bb.mp3",
    "secs": 1.4,
    "text": "Checkered Puffer",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t4a8ec5cc",
+   "file": "en/t4a8ec5cc.mp3",
+   "secs": 1.5,
+   "text": "thirteen minutes to five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -66961,6 +68161,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t4c3de901",
+   "file": "en/t4c3de901.mp3",
+   "secs": 1.6,
+   "text": "quarter to twelve",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t4c40a549",
    "file": "en/t4c40a549.mp3",
    "secs": 1.7,
@@ -66973,6 +68181,14 @@
    "file": "en/t4c4f7cd3.mp3",
    "secs": 1.5,
    "text": "North American Wheel Bug",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t4c679eda",
+   "file": "en/t4c679eda.mp3",
+   "secs": 1.3,
+   "text": "six minutes past one",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -67117,6 +68333,14 @@
    "file": "en/t4d100845.mp3",
    "secs": 2,
    "text": "Feather-legged Scoliid Wasp",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t4d1c7518",
+   "file": "en/t4d1c7518.mp3",
+   "secs": 1.5,
+   "text": "two minutes past one",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -67385,6 +68609,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t4dea1da5",
+   "file": "en/t4dea1da5.mp3",
+   "secs": 1.9,
+   "text": "nine minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t4df563f4",
    "file": "en/t4df563f4.mp3",
    "secs": 1.2,
@@ -67517,6 +68749,14 @@
    "file": "en/t4e99e013.mp3",
    "secs": 1.8,
    "text": "Another engine lights.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t4e9b0e06",
+   "file": "en/t4e9b0e06.mp3",
+   "secs": 1.9,
+   "text": "ten to ten",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -67825,6 +69065,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t5037d8ca",
+   "file": "en/t5037d8ca.mp3",
+   "secs": 1.8,
+   "text": "Short hand right on the 11.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t50399883",
    "file": "en/t50399883.mp3",
    "secs": 1.5,
@@ -67993,6 +69241,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t5180243e",
+   "file": "en/t5180243e.mp3",
+   "secs": 1.7,
+   "text": "Short hand right on the 6.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t5189bb32",
    "file": "en/t5189bb32.mp3",
    "secs": 2,
@@ -68013,6 +69269,14 @@
    "file": "en/t51928520.mp3",
    "secs": 1.8,
    "text": "Which day comes after Wednesday?",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t5194b14b",
+   "file": "en/t5194b14b.mp3",
+   "secs": 2,
+   "text": "twenty-eight minutes past five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -68045,6 +69309,22 @@
    "file": "en/t51b6ea9c.mp3",
    "secs": 1.7,
    "text": "Eastern Black-legged Tick",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t51bc5c2a",
+   "file": "en/t51bc5c2a.mp3",
+   "secs": 1.6,
+   "text": "three minutes past six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t51c8c80e",
+   "file": "en/t51c8c80e.mp3",
+   "secs": 1.8,
+   "text": "twenty-two minutes past three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -68237,6 +69517,14 @@
    "file": "en/t52bf531c.mp3",
    "secs": 1.8,
    "text": "Eastern Meadowlark",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t52c87d0b",
+   "file": "en/t52c87d0b.mp3",
+   "secs": 1.8,
+   "text": "nineteen minutes to five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -68505,6 +69793,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t53bc65b5",
+   "file": "en/t53bc65b5.mp3",
+   "secs": 2,
+   "text": "sixteen minutes past eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t53bdd84c",
    "file": "en/t53bdd84c.mp3",
    "secs": 1.5,
@@ -68601,6 +69897,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t547c4a55",
+   "file": "en/t547c4a55.mp3",
+   "secs": 1.6,
+   "text": "four minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t5486083b",
    "file": "en/t5486083b.mp3",
    "secs": 1.9,
@@ -68661,6 +69965,14 @@
    "file": "en/t5500dc80.mp3",
    "secs": 1.6,
    "text": "Wavy Turban",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t5511c532",
+   "file": "en/t5511c532.mp3",
+   "secs": 1.3,
+   "text": "eight minutes to five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -68873,6 +70185,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t562391ad",
+   "file": "en/t562391ad.mp3",
+   "secs": 2.1,
+   "text": "three minutes past eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t562eadc4",
    "file": "en/t562eadc4.mp3",
    "secs": 1.7,
@@ -68993,6 +70313,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t5693bc36",
+   "file": "en/t5693bc36.mp3",
+   "secs": 1.7,
+   "text": "nineteen minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t56a5d08b",
    "file": "en/t56a5d08b.mp3",
    "secs": 1.9,
@@ -69109,6 +70437,14 @@
    "file": "en/t576707bd.mp3",
    "secs": 3,
    "text": "A flap that stands out into the airflow on purpose.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t57671f3c",
+   "file": "en/t57671f3c.mp3",
+   "secs": 1.4,
+   "text": "four minutes past four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -69353,6 +70689,22 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t58cf49f6",
+   "file": "en/t58cf49f6.mp3",
+   "secs": 2.1,
+   "text": "five to one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t58d35844",
+   "file": "en/t58d35844.mp3",
+   "secs": 1.4,
+   "text": "sixteen minutes to eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t58d360c0",
    "file": "en/t58d360c0.mp3",
    "secs": 2,
@@ -69505,6 +70857,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t5945b0e1",
+   "file": "en/t5945b0e1.mp3",
+   "secs": 1.5,
+   "text": "six minutes to four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t596f63f3",
    "file": "en/t596f63f3.mp3",
    "secs": 1.1,
@@ -69605,6 +70965,14 @@
    "file": "en/t59e334cc.mp3",
    "secs": 6,
    "text": "Listen, then play the same chimes back. Take your time: only the notes count here.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t59ee298a",
+   "file": "en/t59ee298a.mp3",
+   "secs": 1.2,
+   "text": "one minute to six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -69777,6 +71145,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t5ac57fbc",
+   "file": "en/t5ac57fbc.mp3",
+   "secs": 1.6,
+   "text": "two minutes past three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t5ae70710",
    "file": "en/t5ae70710.mp3",
    "secs": 1.6,
@@ -69945,6 +71321,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t5c0531ac",
+   "file": "en/t5c0531ac.mp3",
+   "secs": 1.4,
+   "text": "two minutes past nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t5c08d24b",
    "file": "en/t5c08d24b.mp3",
    "secs": 1.1,
@@ -70093,6 +71477,14 @@
    "file": "en/t5cbcf249.mp3",
    "secs": 1.2,
    "text": "All circles",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t5cdfb876",
+   "file": "en/t5cdfb876.mp3",
+   "secs": 1.8,
+   "text": "twenty-two minutes past four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -70265,6 +71657,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t5da9f7ad",
+   "file": "en/t5da9f7ad.mp3",
+   "secs": 1.1,
+   "text": "10 minutes",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t5dac6b0d",
    "file": "en/t5dac6b0d.mp3",
    "secs": 1.3,
@@ -70377,6 +71777,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t5e0ab266",
+   "file": "en/t5e0ab266.mp3",
+   "secs": 1.2,
+   "text": "one minute past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t5e3422f7",
    "file": "en/t5e3422f7.mp3",
    "secs": 1.1,
@@ -70397,6 +71805,14 @@
    "file": "en/t5e4b07fd.mp3",
    "secs": 7.7,
    "text": "Those tiny differences add up, over a very long time. Here is a cell with a core inside it, like your own cells have.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t5e5699fb",
+   "file": "en/t5e5699fb.mp3",
+   "secs": 1.3,
+   "text": "twelve minutes to seven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -70429,6 +71845,14 @@
    "file": "en/t5e793113.mp3",
    "secs": 1.9,
    "text": "Obscure Bird Grasshopper",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t5eb6d49c",
+   "file": "en/t5eb6d49c.mp3",
+   "secs": 2.9,
+   "text": "twenty to seven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -70961,6 +72385,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t618c2d01",
+   "file": "en/t618c2d01.mp3",
+   "secs": 1.3,
+   "text": "twenty past twelve",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t618cfb84",
    "file": "en/t618cfb84.mp3",
    "secs": 1.7,
@@ -71109,6 +72541,14 @@
    "file": "en/t62762220.mp3",
    "secs": 2.1,
    "text": "Norris's Topsnail",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t62892155",
+   "file": "en/t62892155.mp3",
+   "secs": 1.8,
+   "text": "three minutes to two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -71329,6 +72769,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t63c6122d",
+   "file": "en/t63c6122d.mp3",
+   "secs": 1.3,
+   "text": "four minutes to three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t63d1822b",
    "file": "en/t63d1822b.mp3",
    "secs": 1.8,
@@ -71453,6 +72901,14 @@
    "file": "en/t649bac40.mp3",
    "secs": 2.1,
    "text": "Blue-tailed Damselfly",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t64a903d0",
+   "file": "en/t64a903d0.mp3",
+   "secs": 1.3,
+   "text": "eight o'clock",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -71673,6 +73129,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t658a655e",
+   "file": "en/t658a655e.mp3",
+   "secs": 1.8,
+   "text": "two minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t65c3d3ec",
    "file": "en/t65c3d3ec.mp3",
    "secs": 1.4,
@@ -71709,6 +73173,14 @@
    "file": "en/t65cfbefa.mp3",
    "secs": 1.8,
    "text": "Double-striped Pug",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t65d963b9",
+   "file": "en/t65d963b9.mp3",
+   "secs": 1.5,
+   "text": "twenty-five to eleven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -71865,6 +73337,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t668b656a",
+   "file": "en/t668b656a.mp3",
+   "secs": 1.7,
+   "text": "eleven minutes to six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t668cb223",
    "file": "en/t668cb223.mp3",
    "secs": 1.3,
@@ -71909,6 +73389,14 @@
    "file": "en/t66c7cd89.mp3",
    "secs": 1.4,
    "text": "Southern Smooth Snake",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t66d21397",
+   "file": "en/t66d21397.mp3",
+   "secs": 1.7,
+   "text": "twenty-four minutes to three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -71965,6 +73453,14 @@
    "file": "en/t6724aaff.mp3",
    "secs": 1.4,
    "text": "Neotropic Cormorant",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t6749c218",
+   "file": "en/t6749c218.mp3",
+   "secs": 2.2,
+   "text": "eighteen minutes past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -72065,6 +73561,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t67c722b1",
+   "file": "en/t67c722b1.mp3",
+   "secs": 1.6,
+   "text": "nineteen minutes to three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t67cbef06",
    "file": "en/t67cbef06.mp3",
    "secs": 1.8,
@@ -72105,6 +73609,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t67f67c16",
+   "file": "en/t67f67c16.mp3",
+   "secs": 1.7,
+   "text": "twenty-two minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t6803cec6",
    "file": "en/t6803cec6.mp3",
    "secs": 0.7,
@@ -72125,6 +73637,14 @@
    "file": "en/t683cee66.mp3",
    "secs": 1.7,
    "text": "Daubenton's bat",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t683e892f",
+   "file": "en/t683e892f.mp3",
+   "secs": 1.5,
+   "text": "quarter to eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -72209,6 +73729,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t68eabc28",
+   "file": "en/t68eabc28.mp3",
+   "secs": 1.3,
+   "text": "quarter past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t68fef3a7",
    "file": "en/t68fef3a7.mp3",
    "secs": 1,
@@ -72229,6 +73757,14 @@
    "file": "en/t68fefe65.mp3",
    "secs": 4.1,
    "text": "Heats the fuel with a reactor. Twice the exhaust speed of anything chemical.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t691aaa2e",
+   "file": "en/t691aaa2e.mp3",
+   "secs": 1.4,
+   "text": "quarter past twelve",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -72277,6 +73813,14 @@
    "file": "en/t694fe3d6.mp3",
    "secs": 1.8,
    "text": "Tropical Tent-web Spider",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t6952ae00",
+   "file": "en/t6952ae00.mp3",
+   "secs": 1.4,
+   "text": "four minutes past five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -72553,6 +74097,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t6ab07848",
+   "file": "en/t6ab07848.mp3",
+   "secs": 1.2,
+   "text": "five past twelve",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t6ab0d073",
    "file": "en/t6ab0d073.mp3",
    "secs": 1.7,
@@ -72629,6 +74181,14 @@
    "file": "en/t6b5e9c2d.mp3",
    "secs": 1.3,
    "text": "Spotted Flycatcher",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t6b6f1eda",
+   "file": "en/t6b6f1eda.mp3",
+   "secs": 1.7,
+   "text": "nine minutes past two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -72913,6 +74473,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t6d1120a7",
+   "file": "en/t6d1120a7.mp3",
+   "secs": 3.5,
+   "text": "Short hand between 4 and 5: the hour is 4.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t6d128fae",
    "file": "en/t6d128fae.mp3",
    "secs": 2.5,
@@ -73153,6 +74721,22 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t6e21d263",
+   "file": "en/t6e21d263.mp3",
+   "secs": 2,
+   "text": "twenty-seven minutes past six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t6e25e0fe",
+   "file": "en/t6e25e0fe.mp3",
+   "secs": 2.2,
+   "text": "twenty-eight minutes past eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t6e29d6ae",
    "file": "en/t6e29d6ae.mp3",
    "secs": 1.7,
@@ -73241,10 +74825,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t6e768c6b",
+   "file": "en/t6e768c6b.mp3",
+   "secs": 1.9,
+   "text": "twenty-seven minutes past three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t6e8692e0",
    "file": "en/t6e8692e0.mp3",
    "secs": 4.5,
    "text": "Spatial reasoning, thinking ahead, cause and effect, saving up",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t6e8b3f62",
+   "file": "en/t6e8b3f62.mp3",
+   "secs": 1.8,
+   "text": "eleven minutes to five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -73305,6 +74905,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t6efd8e27",
+   "file": "en/t6efd8e27.mp3",
+   "secs": 1.4,
+   "text": "one minute past one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t6efddde5",
    "file": "en/t6efddde5.mp3",
    "secs": 1.3,
@@ -73329,6 +74937,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t6f1edbc7",
+   "file": "en/t6f1edbc7.mp3",
+   "secs": 1.6,
+   "text": "seven minutes past five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t6f21a737",
    "file": "en/t6f21a737.mp3",
    "secs": 1.5,
@@ -73345,6 +74961,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t6f2e88c1",
+   "file": "en/t6f2e88c1.mp3",
+   "secs": 1.4,
+   "text": "fourteen minutes to three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t6f38b7dc",
    "file": "en/t6f38b7dc.mp3",
    "secs": 1.1,
@@ -73357,6 +74981,14 @@
    "file": "en/t6f4b93f0.mp3",
    "secs": 1.3,
    "text": "pen",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t6f4e2566",
+   "file": "en/t6f4e2566.mp3",
+   "secs": 2.2,
+   "text": "twenty to eleven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -73409,6 +75041,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t6faf2f5d",
+   "file": "en/t6faf2f5d.mp3",
+   "secs": 2,
+   "text": "twenty-three minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t6fb0edbe",
    "file": "en/t6fb0edbe.mp3",
    "secs": 1.8,
@@ -73453,6 +75093,14 @@
    "file": "en/t6fc40638.mp3",
    "secs": 2.2,
    "text": "One year there lasts eighty-four of ours.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t6fc5caca",
+   "file": "en/t6fc5caca.mp3",
+   "secs": 1.8,
+   "text": "sixteen minutes past five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -73641,6 +75289,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t70b3f205",
+   "file": "en/t70b3f205.mp3",
+   "secs": 1.3,
+   "text": "ten past twelve",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t70b9ad21",
    "file": "en/t70b9ad21.mp3",
    "secs": 1.7,
@@ -73673,10 +75329,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t70d38eeb",
+   "file": "en/t70d38eeb.mp3",
+   "secs": 1.8,
+   "text": "five to twelve",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t70df026d",
    "file": "en/t70df026d.mp3",
    "secs": 1.2,
    "text": "Blue Runner",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t70f8c9d5",
+   "file": "en/t70f8c9d5.mp3",
+   "secs": 1.3,
+   "text": "ten past seven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -73689,10 +75361,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t7100de84",
+   "file": "en/t7100de84.mp3",
+   "secs": 1.6,
+   "text": "two minutes past six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t7117a34f",
    "file": "en/t7117a34f.mp3",
    "secs": 1.4,
    "text": "Changeable Mantleslug",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t7117b927",
+   "file": "en/t7117b927.mp3",
+   "secs": 1.4,
+   "text": "twenty-five to eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -73773,6 +75461,14 @@
    "file": "en/t716c0fd7.mp3",
    "secs": 2.5,
    "text": "It rolls around the sun lying on its side.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t71794dc9",
+   "file": "en/t71794dc9.mp3",
+   "secs": 1.7,
+   "text": "fourteen minutes past seven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -73929,6 +75625,22 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t723a4ce7",
+   "file": "en/t723a4ce7.mp3",
+   "secs": 1.6,
+   "text": "Short hand right on the 10.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t72476891",
+   "file": "en/t72476891.mp3",
+   "secs": 1.7,
+   "text": "twenty-eight minutes past one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t724f1ce0",
    "file": "en/t724f1ce0.mp3",
    "secs": 1.9,
@@ -73961,6 +75673,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t7293fe88",
+   "file": "en/t7293fe88.mp3",
+   "secs": 1.9,
+   "text": "twenty-eight minutes to three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t729b7730",
    "file": "en/t729b7730.mp3",
    "secs": 1.7,
@@ -73989,6 +75709,14 @@
    "file": "en/t72c35bef.mp3",
    "secs": 1.9,
    "text": "Yucatán Black Howler Monkey",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t72cd6e05",
+   "file": "en/t72cd6e05.mp3",
+   "secs": 1.2,
+   "text": "half past eleven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -74137,10 +75865,34 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t7374befd",
+   "file": "en/t7374befd.mp3",
+   "secs": 1.5,
+   "text": "twenty-two minutes to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t73780e49",
    "file": "en/t73780e49.mp3",
    "secs": 1.9,
    "text": "Western Red-backed Salamander",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t737e1b2d",
+   "file": "en/t737e1b2d.mp3",
+   "secs": 1.7,
+   "text": "Short hand right on the 1.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t7382985b",
+   "file": "en/t7382985b.mp3",
+   "secs": 1.7,
+   "text": "Short hand right on the 7.",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -74165,6 +75917,14 @@
    "file": "en/t738bf2e4.mp3",
    "secs": 2.9,
    "text": "Put singing animals in a row and hear your own tune.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t739583de",
+   "file": "en/t739583de.mp3",
+   "secs": 1.3,
+   "text": "at night",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -74245,6 +76005,14 @@
    "file": "en/t73bdbc2a.mp3",
    "secs": 2.1,
    "text": "Trix the T. rex",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t73be22d6",
+   "file": "en/t73be22d6.mp3",
+   "secs": 1.8,
+   "text": "twenty-two minutes past six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -74369,6 +76137,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t74468587",
+   "file": "en/t74468587.mp3",
+   "secs": 1.6,
+   "text": "thirteen minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t745558bf",
    "file": "en/t745558bf.mp3",
    "secs": 1.5,
@@ -74473,6 +76249,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t74d729b5",
+   "file": "en/t74d729b5.mp3",
+   "secs": 1.3,
+   "text": "twelve minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t75049f03",
    "file": "en/t75049f03.mp3",
    "secs": 1.7,
@@ -74525,6 +76309,14 @@
    "file": "en/t754a1745.mp3",
    "secs": 1.5,
    "text": "Giant Atlantic Cockle",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t7553c590",
+   "file": "en/t7553c590.mp3",
+   "secs": 2.1,
+   "text": "seventeen minutes past seven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -74617,6 +76409,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t75aeec18",
+   "file": "en/t75aeec18.mp3",
+   "secs": 1.5,
+   "text": "seven minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t75ba80e4",
    "file": "en/t75ba80e4.mp3",
    "secs": 1.7,
@@ -74637,6 +76437,14 @@
    "file": "en/t75c76836.mp3",
    "secs": 1.8,
    "text": "Harris' Antelope Squirrel",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t75c95969",
+   "file": "en/t75c95969.mp3",
+   "secs": 1.6,
+   "text": "three minutes to four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -74705,6 +76513,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t76161130",
+   "file": "en/t76161130.mp3",
+   "secs": 1.7,
+   "text": "fourteen minutes past four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t761d001b",
    "file": "en/t761d001b.mp3",
    "secs": 1.4,
@@ -74749,6 +76565,14 @@
    "file": "en/t76434e9c.mp3",
    "secs": 1.3,
    "text": "Surface",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t7645e087",
+   "file": "en/t7645e087.mp3",
+   "secs": 1.8,
+   "text": "eleven minutes past one",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -75017,6 +76841,22 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t77553ac6",
+   "file": "en/t77553ac6.mp3",
+   "secs": 1.8,
+   "text": "eleven minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t7758431b",
+   "file": "en/t7758431b.mp3",
+   "secs": 1.3,
+   "text": "eight minutes past three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t775cb798",
    "file": "en/t775cb798.mp3",
    "secs": 2.7,
@@ -75081,6 +76921,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t77c3c5c0",
+   "file": "en/t77c3c5c0.mp3",
+   "secs": 2,
+   "text": "twenty-six minutes past three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t77c47abc",
    "file": "en/t77c47abc.mp3",
    "secs": 2,
@@ -75093,6 +76941,14 @@
    "file": "en/t77c6177f.mp3",
    "secs": 1.3,
    "text": "Next valley",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t77c713aa",
+   "file": "en/t77c713aa.mp3",
+   "secs": 1.6,
+   "text": "seventeen minutes past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -75197,6 +77053,14 @@
    "file": "en/t781ecc66.mp3",
    "secs": 1.8,
    "text": "Northern White-breasted Hedgehog",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t78287ba6",
+   "file": "en/t78287ba6.mp3",
+   "secs": 1.6,
+   "text": "twenty-two minutes past one",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -75313,6 +77177,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t78d595e1",
+   "file": "en/t78d595e1.mp3",
+   "secs": 1.5,
+   "text": "eighteen minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t78da10af",
    "file": "en/t78da10af.mp3",
    "secs": 1.6,
@@ -75325,6 +77197,14 @@
    "file": "en/t78dc3483.mp3",
    "secs": 1.6,
    "text": "Conchuela Bug",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t78dca82c",
+   "file": "en/t78dca82c.mp3",
+   "secs": 1.7,
+   "text": "nine minutes past four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -75409,6 +77289,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t79425f71",
+   "file": "en/t79425f71.mp3",
+   "secs": 1.4,
+   "text": "six minutes to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t7958fe19",
    "file": "en/t7958fe19.mp3",
    "secs": 1.6,
@@ -75433,10 +77321,34 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t79660dc4",
+   "file": "en/t79660dc4.mp3",
+   "secs": 1.3,
+   "text": "ten o'clock",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t796b29ca",
    "file": "en/t796b29ca.mp3",
    "secs": 1.2,
    "text": "Western Honey Bee",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t7970850d",
+   "file": "en/t7970850d.mp3",
+   "secs": 1.5,
+   "text": "twenty-two minutes to four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t7971297c",
+   "file": "en/t7971297c.mp3",
+   "secs": 1.5,
+   "text": "two minutes past five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -75609,6 +77521,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t7a7ebe7a",
+   "file": "en/t7a7ebe7a.mp3",
+   "secs": 1.4,
+   "text": "quarter past eleven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t7a7efdf0",
    "file": "en/t7a7efdf0.mp3",
    "secs": 1.3,
@@ -75645,6 +77565,14 @@
    "file": "en/t7a8d08d6.mp3",
    "secs": 5.8,
    "text": "Now we go all the way back to the very beginning. Drag the time line, or tap the arrow.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t7a9cdb71",
+   "file": "en/t7a9cdb71.mp3",
+   "secs": 1.2,
+   "text": "25 minutes",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -75729,6 +77657,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t7ad8d610",
+   "file": "en/t7ad8d610.mp3",
+   "secs": 1.4,
+   "text": "half past nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t7ae0577a",
    "file": "en/t7ae0577a.mp3",
    "secs": 1.8,
@@ -75741,6 +77677,22 @@
    "file": "en/t7ae84d00.mp3",
    "secs": 1.5,
    "text": "Solar panel",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t7aeec8e4",
+   "file": "en/t7aeec8e4.mp3",
+   "secs": 1.3,
+   "text": "two minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t7afdbb9b",
+   "file": "en/t7afdbb9b.mp3",
+   "secs": 1.8,
+   "text": "twenty-three minutes past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -75921,6 +77873,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t7bf7b5be",
+   "file": "en/t7bf7b5be.mp3",
+   "secs": 1.7,
+   "text": "five to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t7bfcb90b",
    "file": "en/t7bfcb90b.mp3",
    "secs": 1.5,
@@ -75973,6 +77933,14 @@
    "file": "en/t7c324d67.mp3",
    "secs": 1.8,
    "text": "Straw-barred Pearl",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t7c32d6f0",
+   "file": "en/t7c32d6f0.mp3",
+   "secs": 1.8,
+   "text": "ten to seven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -76053,6 +78021,14 @@
    "file": "en/t7c91b873.mp3",
    "secs": 1.6,
    "text": "Gray Wall Jumping Spider",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t7c93fec3",
+   "file": "en/t7c93fec3.mp3",
+   "secs": 1.3,
+   "text": "twenty-five to ten",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -76305,6 +78281,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t7dd29b68",
+   "file": "en/t7dd29b68.mp3",
+   "secs": 1.6,
+   "text": "three minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t7ddcfd01",
    "file": "en/t7ddcfd01.mp3",
    "secs": 1.5,
@@ -76473,6 +78457,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t7ea1df72",
+   "file": "en/t7ea1df72.mp3",
+   "secs": 1.4,
+   "text": "three minutes past nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t7eaf2efd",
    "file": "en/t7eaf2efd.mp3",
    "secs": 1.4,
@@ -76605,6 +78597,22 @@
    "file": "en/t7f0821d9.mp3",
    "secs": 1.2,
    "text": "walks",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t7f09062d",
+   "file": "en/t7f09062d.mp3",
+   "secs": 2.1,
+   "text": "twenty-seven minutes past five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t7f14ae52",
+   "file": "en/t7f14ae52.mp3",
+   "secs": 3.5,
+   "text": "Short hand between 3 and 4: the hour is 3.",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -76833,6 +78841,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t801cb683",
+   "file": "en/t801cb683.mp3",
+   "secs": 1.9,
+   "text": "five to eleven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t801e1b00",
    "file": "en/t801e1b00.mp3",
    "secs": 2.3,
@@ -76913,6 +78929,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t804cc6da",
+   "file": "en/t804cc6da.mp3",
+   "secs": 1.6,
+   "text": "sixteen minutes past one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t805ad049",
    "file": "en/t805ad049.mp3",
    "secs": 3,
@@ -76925,6 +78949,14 @@
    "file": "en/t806b9015.mp3",
    "secs": 1.5,
    "text": "Aoudad",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t807ea5e3",
+   "file": "en/t807ea5e3.mp3",
+   "secs": 1.6,
+   "text": "twenty-nine minutes to three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -77009,6 +79041,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t80e4b47f",
+   "file": "en/t80e4b47f.mp3",
+   "secs": 1.3,
+   "text": "30 minutes",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t80e824f9",
    "file": "en/t80e824f9.mp3",
    "secs": 1.6,
@@ -77029,6 +79069,22 @@
    "file": "en/t80fcc0ea.mp3",
    "secs": 1.9,
    "text": "Huge tank 4",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t811414e4",
+   "file": "en/t811414e4.mp3",
+   "secs": 1.2,
+   "text": "twelve minutes to two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t811c18ef",
+   "file": "en/t811c18ef.mp3",
+   "secs": 1.2,
+   "text": "two minutes to four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -77069,6 +79125,14 @@
    "file": "en/t812aa525.mp3",
    "secs": 1.5,
    "text": "Salt-and-pepper Doris",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t812b656d",
+   "file": "en/t812b656d.mp3",
+   "secs": 1.6,
+   "text": "eighteen minutes past four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -77305,6 +79369,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t822f7bc7",
+   "file": "en/t822f7bc7.mp3",
+   "secs": 1.5,
+   "text": "six minutes to three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t8247a052",
    "file": "en/t8247a052.mp3",
    "secs": 1.8,
@@ -77537,6 +79609,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t8389ffc8",
+   "file": "en/t8389ffc8.mp3",
+   "secs": 1.3,
+   "text": "one minute to two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t8394876e",
    "file": "en/t8394876e.mp3",
    "secs": 2.9,
@@ -77721,6 +79801,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t848a72bd",
+   "file": "en/t848a72bd.mp3",
+   "secs": 1.8,
+   "text": "thirteen minutes past three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t849506c6",
    "file": "en/t849506c6.mp3",
    "secs": 1.2,
@@ -77793,10 +79881,34 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t84ba05f3",
+   "file": "en/t84ba05f3.mp3",
+   "secs": 1.8,
+   "text": "eighteen minutes past six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t84d28d54",
+   "file": "en/t84d28d54.mp3",
+   "secs": 1.8,
+   "text": "seven minutes to three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t84de6340",
    "file": "en/t84de6340.mp3",
    "secs": 1.3,
    "text": "Atlantic Croaker",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t84e97786",
+   "file": "en/t84e97786.mp3",
+   "secs": 1.9,
+   "text": "twenty-nine minutes past five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -77821,6 +79933,14 @@
    "file": "en/t851d4d52.mp3",
    "secs": 1.4,
    "text": "Green Sea Urchin",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t85496d38",
+   "file": "en/t85496d38.mp3",
+   "secs": 1.4,
+   "text": "twenty-two minutes to eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -77889,6 +80009,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t8575e06e",
+   "file": "en/t8575e06e.mp3",
+   "secs": 1.3,
+   "text": "fourteen minutes to eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t85766a59",
    "file": "en/t85766a59.mp3",
    "secs": 1.6,
@@ -77909,6 +80037,14 @@
    "file": "en/t8591a94c.mp3",
    "secs": 2.9,
    "text": "Good. The ones it showed you are the ones to watch.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t85aefdb5",
+   "file": "en/t85aefdb5.mp3",
+   "secs": 1.9,
+   "text": "six minutes past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -78065,6 +80201,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t868764a4",
+   "file": "en/t868764a4.mp3",
+   "secs": 1.4,
+   "text": "quarter to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t868e3426",
    "file": "en/t868e3426.mp3",
    "secs": 1.9,
@@ -78077,6 +80221,22 @@
    "file": "en/t86936a39.mp3",
    "secs": 2.5,
    "text": "The water ran out before everything was done.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t869c62cc",
+   "file": "en/t869c62cc.mp3",
+   "secs": 1.5,
+   "text": "seven minutes to six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t86bbbff2",
+   "file": "en/t86bbbff2.mp3",
+   "secs": 1.6,
+   "text": "twenty-six minutes to eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -78173,6 +80333,14 @@
    "file": "en/t8768ad71.mp3",
    "secs": 3.9,
    "text": "The water here is only about forty degrees, as cold as the fridge.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t876c395b",
+   "file": "en/t876c395b.mp3",
+   "secs": 1.5,
+   "text": "fourteen minutes to five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -78385,6 +80553,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t8851e38b",
+   "file": "en/t8851e38b.mp3",
+   "secs": 1.7,
+   "text": "four minutes to four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t88547886",
    "file": "en/t88547886.mp3",
    "secs": 2,
@@ -78429,6 +80605,14 @@
    "file": "en/t888a1116.mp3",
    "secs": 3.3,
    "text": "Count its fingers. On each front foot it had eight.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t88b1b52f",
+   "file": "en/t88b1b52f.mp3",
+   "secs": 1.8,
+   "text": "twenty past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -78533,6 +80717,14 @@
    "file": "en/t8941552e.mp3",
    "secs": 1.7,
    "text": "Western Grey Kangaroo",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t894b78c0",
+   "file": "en/t894b78c0.mp3",
+   "secs": 1.3,
+   "text": "40 minutes",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -78661,6 +80853,14 @@
    "file": "en/t8990e056.mp3",
    "secs": 1.8,
    "text": "White-banded Fishing Spider",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t89a2a1aa",
+   "file": "en/t89a2a1aa.mp3",
+   "secs": 1.7,
+   "text": "three minutes past three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -78937,6 +81137,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t8ae01995",
+   "file": "en/t8ae01995.mp3",
+   "secs": 1.7,
+   "text": "half past twelve",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t8aea8859",
    "file": "en/t8aea8859.mp3",
    "secs": 0.9,
@@ -78981,6 +81189,14 @@
    "file": "en/t8b04f8ef.mp3",
    "secs": 1.6,
    "text": "Broad-headed Sharpshooter",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t8b07d820",
+   "file": "en/t8b07d820.mp3",
+   "secs": 1.8,
+   "text": "twenty-one minutes past six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -79149,6 +81365,14 @@
    "file": "en/t8b646406.mp3",
    "secs": 1.6,
    "text": "Giant Plumose Anemone",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t8b64e4f1",
+   "file": "en/t8b64e4f1.mp3",
+   "secs": 1.3,
+   "text": "twenty-five to seven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -79329,10 +81553,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t8c524e02",
+   "file": "en/t8c524e02.mp3",
+   "secs": 1.7,
+   "text": "one minute to five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t8c65c688",
    "file": "en/t8c65c688.mp3",
    "secs": 1.5,
    "text": "Bobak Marmot",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t8c963c01",
+   "file": "en/t8c963c01.mp3",
+   "secs": 1.4,
+   "text": "twenty-two minutes to two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -79497,6 +81737,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t8d75d4bd",
+   "file": "en/t8d75d4bd.mp3",
+   "secs": 1.4,
+   "text": "nine minutes to three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t8d7b3a90",
    "file": "en/t8d7b3a90.mp3",
    "secs": 1,
@@ -79649,6 +81897,22 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t8e0deacc",
+   "file": "en/t8e0deacc.mp3",
+   "secs": 1.8,
+   "text": "twenty-eight minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t8e128369",
+   "file": "en/t8e128369.mp3",
+   "secs": 1.8,
+   "text": "twenty-eight minutes past six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t8e14d220",
    "file": "en/t8e14d220.mp3",
    "secs": 1.1,
@@ -79701,6 +81965,14 @@
    "file": "en/t8e4139ed.mp3",
    "secs": 1.3,
    "text": "coins",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t8e4d1e7b",
+   "file": "en/t8e4d1e7b.mp3",
+   "secs": 1.3,
+   "text": "nine minutes to four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -79913,6 +82185,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t8f29021f",
+   "file": "en/t8f29021f.mp3",
+   "secs": 1.4,
+   "text": "seven minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t8f2cb63b",
    "file": "en/t8f2cb63b.mp3",
    "secs": 5.5,
@@ -80085,6 +82365,22 @@
    "file": "en/t90097a13.mp3",
    "secs": 1.8,
    "text": "Pacific Lion's Mane Jelly",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t900b6073",
+   "file": "en/t900b6073.mp3",
+   "secs": 1.3,
+   "text": "two minutes to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t900bc3f5",
+   "file": "en/t900bc3f5.mp3",
+   "secs": 1.8,
+   "text": "twenty-six minutes to six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -80313,6 +82609,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t90ed900d",
+   "file": "en/t90ed900d.mp3",
+   "secs": 1.4,
+   "text": "twenty-four minutes to two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t90f270db",
    "file": "en/t90f270db.mp3",
    "secs": 1,
@@ -80389,6 +82693,14 @@
    "file": "en/t9146c4a0.mp3",
    "secs": 2,
    "text": "The LED is the wrong way round.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t914db84d",
+   "file": "en/t914db84d.mp3",
+   "secs": 1.6,
+   "text": "eight minutes past four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -80537,6 +82849,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t923484a1",
+   "file": "en/t923484a1.mp3",
+   "secs": 1.8,
+   "text": "twenty-two minutes past eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t9234b00f",
    "file": "en/t9234b00f.mp3",
    "secs": 1.5,
@@ -80641,6 +82961,22 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t92a1a4a8",
+   "file": "en/t92a1a4a8.mp3",
+   "secs": 1.3,
+   "text": "eleven minutes to two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t92a2b1df",
+   "file": "en/t92a2b1df.mp3",
+   "secs": 1.3,
+   "text": "three minutes to three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t92a48d73",
    "file": "en/t92a48d73.mp3",
    "secs": 1.8,
@@ -80729,6 +83065,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t930b495e",
+   "file": "en/t930b495e.mp3",
+   "secs": 1.3,
+   "text": "quarter past ten",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t9310b6a0",
    "file": "en/t9310b6a0.mp3",
    "secs": 1.1,
@@ -80777,6 +83121,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t9339cd85",
+   "file": "en/t9339cd85.mp3",
+   "secs": 1.7,
+   "text": "twenty-one minutes to six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t93451989",
    "file": "en/t93451989.mp3",
    "secs": 3.6,
@@ -80805,6 +83157,14 @@
    "file": "en/t935c369b.mp3",
    "secs": 1.2,
    "text": "twenty to five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t9365a7ca",
+   "file": "en/t9365a7ca.mp3",
+   "secs": 1.8,
+   "text": "twenty-seven minutes to six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -80877,6 +83237,22 @@
    "file": "en/t93e184ff.mp3",
    "secs": 1.8,
    "text": "North American Medicinal Leech",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t93f308a4",
+   "file": "en/t93f308a4.mp3",
+   "secs": 1.3,
+   "text": "twenty past nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t93f80a9a",
+   "file": "en/t93f80a9a.mp3",
+   "secs": 1.6,
+   "text": "eleven minutes to four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -81029,6 +83405,14 @@
    "file": "en/t94b9ae46.mp3",
    "secs": 1.3,
    "text": "twenty past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t94c242a2",
+   "file": "en/t94c242a2.mp3",
+   "secs": 1.9,
+   "text": "twenty-one minutes to eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -81225,6 +83609,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t95e63d18",
+   "file": "en/t95e63d18.mp3",
+   "secs": 1.3,
+   "text": "five past ten",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t95efa4cd",
    "file": "en/t95efa4cd.mp3",
    "secs": 1.6,
@@ -81253,6 +83645,14 @@
    "file": "en/t960e60ca.mp3",
    "secs": 1.2,
    "text": "Ring-billed Gull",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t96160b3f",
+   "file": "en/t96160b3f.mp3",
+   "secs": 1.9,
+   "text": "nine minutes to five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -81389,6 +83789,14 @@
    "file": "en/t968104ae.mp3",
    "secs": 1.4,
    "text": "Palm Warbler",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t96867c74",
+   "file": "en/t96867c74.mp3",
+   "secs": 2,
+   "text": "twenty-four minutes to eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -81561,6 +83969,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t9755e8e8",
+   "file": "en/t9755e8e8.mp3",
+   "secs": 1.6,
+   "text": "twenty-eight minutes to six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t97567c37",
    "file": "en/t97567c37.mp3",
    "secs": 1.5,
@@ -81609,6 +84025,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t978d7a75",
+   "file": "en/t978d7a75.mp3",
+   "secs": 1.7,
+   "text": "seven minutes past one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t979b7874",
    "file": "en/t979b7874.mp3",
    "secs": 1.5,
@@ -81621,6 +84045,14 @@
    "file": "en/t97a8e0b8.mp3",
    "secs": 2.4,
    "text": "Poplar Hawkmoth",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t97acff02",
+   "file": "en/t97acff02.mp3",
+   "secs": 1.5,
+   "text": "sixteen minutes past four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -81645,6 +84077,14 @@
    "file": "en/t97b69327.mp3",
    "secs": 1.8,
    "text": "Black Oil Beetle",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t97bf9993",
+   "file": "en/t97bf9993.mp3",
+   "secs": 1.8,
+   "text": "twenty-two minutes past seven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -81725,6 +84165,14 @@
    "file": "en/t9853265c.mp3",
    "secs": 1.8,
    "text": "Western Collared Spiny Lizard",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t987aac13",
+   "file": "en/t987aac13.mp3",
+   "secs": 1.7,
+   "text": "twenty-two minutes to six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -81849,6 +84297,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t99126db7",
+   "file": "en/t99126db7.mp3",
+   "secs": 1.7,
+   "text": "sixteen minutes to six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t9917d8d3",
    "file": "en/t9917d8d3.mp3",
    "secs": 1.1,
@@ -81885,6 +84341,14 @@
    "file": "en/t992b0b22.mp3",
    "secs": 2.5,
    "text": "Fins keep it straight, but they cost speed.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t992f81b7",
+   "file": "en/t992f81b7.mp3",
+   "secs": 1.4,
+   "text": "seventeen minutes to eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -81949,6 +84413,14 @@
    "file": "en/t996804b3.mp3",
    "secs": 1.6,
    "text": "Swamp Sparrow",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t996c7a7b",
+   "file": "en/t996c7a7b.mp3",
+   "secs": 1.7,
+   "text": "twenty-eight minutes past two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -82289,6 +84761,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t9ae4d2cc",
+   "file": "en/t9ae4d2cc.mp3",
+   "secs": 2.3,
+   "text": "twelve minutes past eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t9ae9d7c8",
    "file": "en/t9ae9d7c8.mp3",
    "secs": 1.5,
@@ -82361,6 +84841,22 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t9b4b212a",
+   "file": "en/t9b4b212a.mp3",
+   "secs": 1.8,
+   "text": "twenty-four minutes past one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t9b4ebe76",
+   "file": "en/t9b4ebe76.mp3",
+   "secs": 1.4,
+   "text": "seven minutes to two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t9b5621c4",
    "file": "en/t9b5621c4.mp3",
    "secs": 2.1,
@@ -82397,6 +84893,14 @@
    "file": "en/t9b7226e3.mp3",
    "secs": 1.8,
    "text": "Horntail snail",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t9b7a6abf",
+   "file": "en/t9b7a6abf.mp3",
+   "secs": 2.3,
+   "text": "ten past ten",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -82553,6 +85057,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t9c31334d",
+   "file": "en/t9c31334d.mp3",
+   "secs": 1.9,
+   "text": "twenty-seven minutes to eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t9c3a620c",
    "file": "en/t9c3a620c.mp3",
    "secs": 1.3,
@@ -82573,6 +85085,14 @@
    "file": "en/t9c48a3d6.mp3",
    "secs": 1.5,
    "text": "Red-bellied Newt",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t9c4a7cf6",
+   "file": "en/t9c4a7cf6.mp3",
+   "secs": 1.5,
+   "text": "twelve minutes to three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -82769,6 +85289,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t9cf92bca",
+   "file": "en/t9cf92bca.mp3",
+   "secs": 1.4,
+   "text": "eight minutes to four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t9d06028a",
    "file": "en/t9d06028a.mp3",
    "secs": 1.7,
@@ -82813,6 +85341,14 @@
    "file": "en/t9d2cfb7d.mp3",
    "secs": 1.2,
    "text": "January",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t9d2efc1a",
+   "file": "en/t9d2efc1a.mp3",
+   "secs": 1.4,
+   "text": "eighteen minutes to three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -83033,6 +85569,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t9e5306ed",
+   "file": "en/t9e5306ed.mp3",
+   "secs": 1.5,
+   "text": "one minute past five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t9e6d615c",
    "file": "en/t9e6d615c.mp3",
    "secs": 1.4,
@@ -83045,6 +85589,14 @@
    "file": "en/t9e779ef7.mp3",
    "secs": 1.8,
    "text": "Polyphemus Moth",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t9e7cbb36",
+   "file": "en/t9e7cbb36.mp3",
+   "secs": 1.7,
+   "text": "twenty-five past twelve",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -83321,6 +85873,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t9f940361",
+   "file": "en/t9f940361.mp3",
+   "secs": 1.8,
+   "text": "seventeen minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t9f96d616",
    "file": "en/t9f96d616.mp3",
    "secs": 1.1,
@@ -83341,6 +85901,14 @@
    "file": "en/t9fa1efce.mp3",
    "secs": 1.5,
    "text": "Ruddy Shelduck",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "t9fa4264d",
+   "file": "en/t9fa4264d.mp3",
+   "secs": 1.8,
+   "text": "thirteen minutes past one",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -83369,10 +85937,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "t9ffc1a67",
+   "file": "en/t9ffc1a67.mp3",
+   "secs": 1.7,
+   "text": "twenty-seven minutes past one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "t9fffddbd",
    "file": "en/t9fffddbd.mp3",
    "secs": 4.2,
    "text": "The stomach kneads the food into porridge. Tap to help it knead.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "ta0150295",
+   "file": "en/ta0150295.mp3",
+   "secs": 2.1,
+   "text": "seven minutes past three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -83489,6 +86073,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "ta0d6cb82",
+   "file": "en/ta0d6cb82.mp3",
+   "secs": 1.4,
+   "text": "eighteen minutes to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "ta0d82df0",
    "file": "en/ta0d82df0.mp3",
    "secs": 1.3,
@@ -83517,6 +86109,14 @@
    "file": "en/ta0eadd54.mp3",
    "secs": 1.6,
    "text": "Ring-legged Fiddler Crab",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "ta0edf3cb",
+   "file": "en/ta0edf3cb.mp3",
+   "secs": 1.7,
+   "text": "nineteen minutes to nine",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -83593,6 +86193,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "ta141af25",
+   "file": "en/ta141af25.mp3",
+   "secs": 1.7,
+   "text": "twenty-four minutes past eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "ta14411b7",
    "file": "en/ta14411b7.mp3",
    "secs": 1.3,
@@ -83661,6 +86269,14 @@
    "file": "en/ta1b1e1ad.mp3",
    "secs": 1.5,
    "text": "You found them all",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "ta1ba740c",
+   "file": "en/ta1ba740c.mp3",
+   "secs": 1.5,
+   "text": "seventeen minutes to nine",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -83941,6 +86557,22 @@
    "file": "en/ta370ade1.mp3",
    "secs": 1.9,
    "text": "Western Sandpiper",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "ta371324a",
+   "file": "en/ta371324a.mp3",
+   "secs": 1.8,
+   "text": "twenty-seven minutes to three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "ta3895038",
+   "file": "en/ta3895038.mp3",
+   "secs": 1.5,
+   "text": "four minutes past three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -84329,6 +86961,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "ta4ee0f64",
+   "file": "en/ta4ee0f64.mp3",
+   "secs": 1.3,
+   "text": "seven minutes to five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "ta4f71427",
    "file": "en/ta4f71427.mp3",
    "secs": 1.8,
@@ -84545,6 +87185,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "ta6106147",
+   "file": "en/ta6106147.mp3",
+   "secs": 1.8,
+   "text": "thirteen minutes to eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "ta621136a",
    "file": "en/ta621136a.mp3",
    "secs": 1.4,
@@ -84721,6 +87369,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "ta6d0dc7a",
+   "file": "en/ta6d0dc7a.mp3",
+   "secs": 1.4,
+   "text": "eight minutes to three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "ta6d15a37",
    "file": "en/ta6d15a37.mp3",
    "secs": 2.1,
@@ -84833,6 +87489,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "ta785ad01",
+   "file": "en/ta785ad01.mp3",
+   "secs": 3.7,
+   "text": "Short hand between 2 and 3: the hour is 2.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "ta7884ef6",
    "file": "en/ta7884ef6.mp3",
    "secs": 1.4,
@@ -84853,6 +87517,14 @@
    "file": "en/ta7968a36.mp3",
    "secs": 6.6,
    "text": "When they want to share, it is three baskets now. One, one, one, then round again.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "ta79d68b9",
+   "file": "en/ta79d68b9.mp3",
+   "secs": 1.3,
+   "text": "seven minutes to seven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -85361,6 +88033,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "taac9fc50",
+   "file": "en/taac9fc50.mp3",
+   "secs": 1.6,
+   "text": "nine minutes past five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "taae11a8d",
    "file": "en/taae11a8d.mp3",
    "secs": 2.1,
@@ -85497,6 +88177,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tab6cdbda",
+   "file": "en/tab6cdbda.mp3",
+   "secs": 1.6,
+   "text": "six minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tab75a59b",
    "file": "en/tab75a59b.mp3",
    "secs": 1.3,
@@ -85517,6 +88205,14 @@
    "file": "en/tab8440c2.mp3",
    "secs": 1.3,
    "text": "Scarlet Tiger",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tab8f1da7",
+   "file": "en/tab8f1da7.mp3",
+   "secs": 1.2,
+   "text": "one minute to seven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -85833,6 +88529,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tacec3801",
+   "file": "en/tacec3801.mp3",
+   "secs": 1.3,
+   "text": "5 minutes",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tacf3d6fe",
    "file": "en/tacf3d6fe.mp3",
    "secs": 3.7,
@@ -85877,6 +88581,22 @@
    "file": "en/tad312cba.mp3",
    "secs": 1.6,
    "text": "Turkey Vulture",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tad447f48",
+   "file": "en/tad447f48.mp3",
+   "secs": 2.1,
+   "text": "nine minutes past three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tad5e0c0a",
+   "file": "en/tad5e0c0a.mp3",
+   "secs": 1.5,
+   "text": "ten to eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -85937,6 +88657,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tadaccded",
+   "file": "en/tadaccded.mp3",
+   "secs": 1.4,
+   "text": "eleven minutes to eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tadb82905",
    "file": "en/tadb82905.mp3",
    "secs": 1.8,
@@ -85973,6 +88701,14 @@
    "file": "en/tadf37b19.mp3",
    "secs": 1.5,
    "text": "White-lined Sphinx",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tadfbd858",
+   "file": "en/tadfbd858.mp3",
+   "secs": 1.4,
+   "text": "four minutes past six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -86061,6 +88797,14 @@
    "file": "en/tae9ddd70.mp3",
    "secs": 1.4,
    "text": "Brown-shaded Gray",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "taeac4a22",
+   "file": "en/taeac4a22.mp3",
+   "secs": 1.6,
+   "text": "ten to eleven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -86233,6 +88977,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "taf84ff06",
+   "file": "en/taf84ff06.mp3",
+   "secs": 1.8,
+   "text": "fourteen minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "taf88aa17",
    "file": "en/taf88aa17.mp3",
    "secs": 2.2,
@@ -86353,10 +89105,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tb01c95af",
+   "file": "en/tb01c95af.mp3",
+   "secs": 1.3,
+   "text": "four minutes to five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tb02f31ad",
    "file": "en/tb02f31ad.mp3",
    "secs": 3,
    "text": "Any animal, in Dutch, English or Latin.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tb04117f5",
+   "file": "en/tb04117f5.mp3",
+   "secs": 1.8,
+   "text": "twenty-nine minutes to nine",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -86873,6 +89641,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tb2972625",
+   "file": "en/tb2972625.mp3",
+   "secs": 1.5,
+   "text": "twenty-six minutes to three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tb2990ae0",
    "file": "en/tb2990ae0.mp3",
    "secs": 1.3,
@@ -86885,6 +89661,14 @@
    "file": "en/tb2a74290.mp3",
    "secs": 1.5,
    "text": "Spotted Longhorn Beetle",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tb2a801ce",
+   "file": "en/tb2a801ce.mp3",
+   "secs": 1.8,
+   "text": "twelve minutes to four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -87113,6 +89897,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tb3d1b4ef",
+   "file": "en/tb3d1b4ef.mp3",
+   "secs": 1.4,
+   "text": "nine minutes to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tb3e11b23",
    "file": "en/tb3e11b23.mp3",
    "secs": 2.1,
@@ -87217,6 +90009,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tb439823a",
+   "file": "en/tb439823a.mp3",
+   "secs": 1.6,
+   "text": "one minute to four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tb444aefe",
    "file": "en/tb444aefe.mp3",
    "secs": 4.1,
@@ -87281,6 +90081,22 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tb4aa0792",
+   "file": "en/tb4aa0792.mp3",
+   "secs": 1.3,
+   "text": "three minutes past one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tb4b0da3a",
+   "file": "en/tb4b0da3a.mp3",
+   "secs": 1.3,
+   "text": "eight minutes to six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tb4b28696",
    "file": "en/tb4b28696.mp3",
    "secs": 1.9,
@@ -87329,6 +90145,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tb504b724",
+   "file": "en/tb504b724.mp3",
+   "secs": 1.7,
+   "text": "nineteen minutes past five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tb511f78a",
    "file": "en/tb511f78a.mp3",
    "secs": 1.3,
@@ -87337,10 +90161,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tb512dc8c",
+   "file": "en/tb512dc8c.mp3",
+   "secs": 1.3,
+   "text": "nineteen minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tb526ec40",
    "file": "en/tb526ec40.mp3",
    "secs": 0.7,
    "text": "see",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tb52b85cd",
+   "file": "en/tb52b85cd.mp3",
+   "secs": 1.8,
+   "text": "eleven minutes past five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -87369,6 +90209,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tb56f1382",
+   "file": "en/tb56f1382.mp3",
+   "secs": 1.6,
+   "text": "sixteen minutes past three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tb572b269",
    "file": "en/tb572b269.mp3",
    "secs": 1,
@@ -87389,6 +90237,14 @@
    "file": "en/tb589e18f.mp3",
    "secs": 1.6,
    "text": "Slim-fingered Rain Frog",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tb58cc29b",
+   "file": "en/tb58cc29b.mp3",
+   "secs": 1.3,
+   "text": "twenty past ten",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -87477,6 +90333,22 @@
    "file": "en/tb5f3fcc3.mp3",
    "secs": 2.1,
    "text": "Roman Snail",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tb6107574",
+   "file": "en/tb6107574.mp3",
+   "secs": 1.5,
+   "text": "four minutes past one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tb614a3c7",
+   "file": "en/tb614a3c7.mp3",
+   "secs": 1.8,
+   "text": "sixteen minutes to three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -87593,6 +90465,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tb6ea6261",
+   "file": "en/tb6ea6261.mp3",
+   "secs": 1.8,
+   "text": "in the afternoon",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tb6ed1ffa",
    "file": "en/tb6ed1ffa.mp3",
    "secs": 1.3,
@@ -87633,6 +90513,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tb6fdf859",
+   "file": "en/tb6fdf859.mp3",
+   "secs": 1.6,
+   "text": "twelve minutes past five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tb7070b27",
    "file": "en/tb7070b27.mp3",
    "secs": 2.3,
@@ -87649,10 +90537,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tb7145484",
+   "file": "en/tb7145484.mp3",
+   "secs": 1.5,
+   "text": "twenty-one minutes past four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tb717e143",
    "file": "en/tb717e143.mp3",
    "secs": 2.9,
    "text": "My child is nine. Is this not too babyish?",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tb71d619c",
+   "file": "en/tb71d619c.mp3",
+   "secs": 1.6,
+   "text": "seventeen minutes to three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -87677,6 +90581,22 @@
    "file": "en/tb7543bcf.mp3",
    "secs": 1.9,
    "text": "Clown Doris",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tb75d0860",
+   "file": "en/tb75d0860.mp3",
+   "secs": 1.8,
+   "text": "twenty-three minutes past three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tb765a2ea",
+   "file": "en/tb765a2ea.mp3",
+   "secs": 1.5,
+   "text": "eleven minutes to three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -87765,6 +90685,14 @@
    "file": "en/tb7aec746.mp3",
    "secs": 1.5,
    "text": "Goatweed Leafwing",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tb7b30c5c",
+   "file": "en/tb7b30c5c.mp3",
+   "secs": 3.4,
+   "text": "Short hand between 1 and 2: the hour is 1.",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -88049,6 +90977,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tb92d6056",
+   "file": "en/tb92d6056.mp3",
+   "secs": 1.8,
+   "text": "eight minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tb9416e07",
    "file": "en/tb9416e07.mp3",
    "secs": 0.9,
@@ -88297,6 +91233,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tba84b6dc",
+   "file": "en/tba84b6dc.mp3",
+   "secs": 1.7,
+   "text": "fourteen minutes past six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tba87a591",
    "file": "en/tba87a591.mp3",
    "secs": 1.9,
@@ -88481,10 +91425,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tbbaf20ea",
+   "file": "en/tbbaf20ea.mp3",
+   "secs": 2.1,
+   "text": "twenty-four minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tbbb22e0e",
    "file": "en/tbbb22e0e.mp3",
    "secs": 6.2,
    "text": "A long block lasts two beats, a short one lasts one. Tap where each block starts.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tbbb734d0",
+   "file": "en/tbbb734d0.mp3",
+   "secs": 1.8,
+   "text": "twenty-eight minutes to nine",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -88697,6 +91657,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tbcac02dc",
+   "file": "en/tbcac02dc.mp3",
+   "secs": 1.5,
+   "text": "seventeen minutes to five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tbcc71ec0",
    "file": "en/tbcc71ec0.mp3",
    "secs": 1.2,
@@ -88777,6 +91745,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tbd18135c",
+   "file": "en/tbd18135c.mp3",
+   "secs": 1.5,
+   "text": "fourteen minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tbd1e1f94",
    "file": "en/tbd1e1f94.mp3",
    "secs": 1.7,
@@ -88849,6 +91825,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tbd7e3a12",
+   "file": "en/tbd7e3a12.mp3",
+   "secs": 1.4,
+   "text": "twenty-three minutes to eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tbd82958a",
    "file": "en/tbd82958a.mp3",
    "secs": 1.3,
@@ -88897,6 +91881,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tbdba2662",
+   "file": "en/tbdba2662.mp3",
+   "secs": 2.1,
+   "text": "twenty-four minutes past six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tbdd8d354",
    "file": "en/tbdd8d354.mp3",
    "secs": 1.3,
@@ -88933,6 +91925,14 @@
    "file": "en/tbe06f031.mp3",
    "secs": 1.9,
    "text": "Cape Four-striped Grass Mouse",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tbe07d2ca",
+   "file": "en/tbe07d2ca.mp3",
+   "secs": 2.2,
+   "text": "six minutes past five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -89217,10 +92217,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tbf7be708",
+   "file": "en/tbf7be708.mp3",
+   "secs": 1.5,
+   "text": "twenty-seven minutes to two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tbf7c41d4",
    "file": "en/tbf7c41d4.mp3",
    "secs": 1.3,
    "text": "Pacific Banana Slug",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tbf7e01ff",
+   "file": "en/tbf7e01ff.mp3",
+   "secs": 2.3,
+   "text": "nineteen minutes past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -89305,6 +92321,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tbff73dd6",
+   "file": "en/tbff73dd6.mp3",
+   "secs": 1.2,
+   "text": "20 minutes",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tbffd48f3",
    "file": "en/tbffd48f3.mp3",
    "secs": 1.6,
@@ -89381,6 +92405,14 @@
    "file": "en/tc051df24.mp3",
    "secs": 1.6,
    "text": "Shanghai Elegant Skink",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tc05bfa11",
+   "file": "en/tc05bfa11.mp3",
+   "secs": 1.6,
+   "text": "thirteen minutes to seven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -89465,10 +92497,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tc0edfad4",
+   "file": "en/tc0edfad4.mp3",
+   "secs": 1.8,
+   "text": "twenty-nine minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tc0f05198",
    "file": "en/tc0f05198.mp3",
    "secs": 1.2,
    "text": "Steppe Grasshopper",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tc0f46d42",
+   "file": "en/tc0f46d42.mp3",
+   "secs": 1.7,
+   "text": "twenty-seven minutes to five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -89501,6 +92549,14 @@
    "file": "en/tc10bf213.mp3",
    "secs": 0.7,
    "text": "D",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tc11698f8",
+   "file": "en/tc11698f8.mp3",
+   "secs": 1.8,
+   "text": "eight minutes to two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -89573,6 +92629,14 @@
    "file": "en/tc166c044.mp3",
    "secs": 1.3,
    "text": "Eight-spotted Skimmer",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tc16850be",
+   "file": "en/tc16850be.mp3",
+   "secs": 1.4,
+   "text": "nineteen minutes to eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -89697,6 +92761,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tc1cf2466",
+   "file": "en/tc1cf2466.mp3",
+   "secs": 1.8,
+   "text": "two minutes to eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tc1eb12c2",
    "file": "en/tc1eb12c2.mp3",
    "secs": 1.8,
@@ -89785,6 +92857,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tc22882da",
+   "file": "en/tc22882da.mp3",
+   "secs": 1.4,
+   "text": "eighteen minutes to six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tc24190e1",
    "file": "en/tc24190e1.mp3",
    "secs": 1.1,
@@ -89861,6 +92941,14 @@
    "file": "en/tc2954bc2.mp3",
    "secs": 1,
    "text": "Back",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tc295edbb",
+   "file": "en/tc295edbb.mp3",
+   "secs": 1.8,
+   "text": "eighteen minutes past three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -90065,6 +93153,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tc37e4950",
+   "file": "en/tc37e4950.mp3",
+   "secs": 2,
+   "text": "twenty-six minutes past six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tc38608ff",
    "file": "en/tc38608ff.mp3",
    "secs": 1.3,
@@ -90205,6 +93301,14 @@
    "file": "en/tc4127744.mp3",
    "secs": 1.4,
    "text": "Sooty Copper",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tc4169787",
+   "file": "en/tc4169787.mp3",
+   "secs": 1.4,
+   "text": "nine minutes to two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -91393,6 +94497,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tc9849e45",
+   "file": "en/tc9849e45.mp3",
+   "secs": 1.5,
+   "text": "twenty-nine minutes to four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tc98bc33f",
    "file": "en/tc98bc33f.mp3",
    "secs": 1.8,
@@ -91573,6 +94685,14 @@
    "file": "en/tca81bda3.mp3",
    "secs": 2.4,
    "text": "Black-headed Slug",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tca83c5ad",
+   "file": "en/tca83c5ad.mp3",
+   "secs": 1.9,
+   "text": "seventeen minutes past six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -91849,10 +94969,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tcbea640c",
+   "file": "en/tcbea640c.mp3",
+   "secs": 1.8,
+   "text": "twenty-six minutes past one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tcbea7b61",
    "file": "en/tcbea7b61.mp3",
    "secs": 1.3,
    "text": "Wood Duck",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tcbebd091",
+   "file": "en/tcbebd091.mp3",
+   "secs": 1.8,
+   "text": "quarter to eleven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -91893,6 +95029,14 @@
    "file": "en/tcc2592eb.mp3",
    "secs": 1.9,
    "text": "No tracking, no account",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tcc30b82b",
+   "file": "en/tcc30b82b.mp3",
+   "secs": 1.7,
+   "text": "seventeen minutes past four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -92281,6 +95425,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tcddbd4fd",
+   "file": "en/tcddbd4fd.mp3",
+   "secs": 1.8,
+   "text": "sixteen minutes to two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tcdeadf98",
    "file": "en/tcdeadf98.mp3",
    "secs": 1.7,
@@ -92345,6 +95497,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tce25b28d",
+   "file": "en/tce25b28d.mp3",
+   "secs": 1.3,
+   "text": "four minutes to six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tce2d8524",
    "file": "en/tce2d8524.mp3",
    "secs": 2,
@@ -92405,6 +95565,14 @@
    "file": "en/tce840ec6.mp3",
    "secs": 1.8,
    "text": "Marine Iguana",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tce8cae98",
+   "file": "en/tce8cae98.mp3",
+   "secs": 1.4,
+   "text": "eighteen minutes to two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -92497,6 +95665,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tcefccf13",
+   "file": "en/tcefccf13.mp3",
+   "secs": 1.5,
+   "text": "half past eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tcefd315e",
    "file": "en/tcefd315e.mp3",
    "secs": 1.9,
@@ -92585,6 +95761,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tcf87801f",
+   "file": "en/tcf87801f.mp3",
+   "secs": 1.8,
+   "text": "sixteen minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tcf88dff1",
    "file": "en/tcf88dff1.mp3",
    "secs": 1.6,
@@ -92605,6 +95789,14 @@
    "file": "en/tcf9815d1.mp3",
    "secs": 2.2,
    "text": "Brown Basilisk",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tcfa7180f",
+   "file": "en/tcfa7180f.mp3",
+   "secs": 1.4,
+   "text": "twenty-three minutes to two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -92661,6 +95853,14 @@
    "file": "en/tcfd57755.mp3",
    "secs": 3.8,
    "text": "A country by its shape. Look at the coast first.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tcfe2f028",
+   "file": "en/tcfe2f028.mp3",
+   "secs": 1.8,
+   "text": "one minute past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -92913,6 +96113,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "td1077ce1",
+   "file": "en/td1077ce1.mp3",
+   "secs": 1.2,
+   "text": "five past nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "td121ce56",
    "file": "en/td121ce56.mp3",
    "secs": 1.9,
@@ -92953,10 +96161,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "td1546c8d",
+   "file": "en/td1546c8d.mp3",
+   "secs": 1.9,
+   "text": "twenty-one minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "td1571f8e",
    "file": "en/td1571f8e.mp3",
    "secs": 1.1,
    "text": "Empty",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "td16755d8",
+   "file": "en/td16755d8.mp3",
+   "secs": 1.5,
+   "text": "Short hand right on the 8.",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -92989,6 +96213,14 @@
    "file": "en/td182c849.mp3",
    "secs": 1.8,
    "text": "Painted Bronzeback",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "td1856aec",
+   "file": "en/td1856aec.mp3",
+   "secs": 1.7,
+   "text": "Short hand right on the 4.",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -93045,6 +96277,22 @@
    "file": "en/td1cec57f.mp3",
    "secs": 1.6,
    "text": "Rivulated Rabbitfish",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "td1d409f0",
+   "file": "en/td1d409f0.mp3",
+   "secs": 1.8,
+   "text": "twenty-three minutes past six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "td1d5a9d1",
+   "file": "en/td1d5a9d1.mp3",
+   "secs": 1.5,
+   "text": "sixteen minutes to five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -93321,6 +96569,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "td378a21f",
+   "file": "en/td378a21f.mp3",
+   "secs": 2.1,
+   "text": "Short hand right on the 3.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "td38576cc",
    "file": "en/td38576cc.mp3",
    "secs": 6.4,
@@ -93389,6 +96645,14 @@
    "file": "en/td3d5c96e.mp3",
    "secs": 4.9,
    "text": "In 2015 a probe called New Horizons flew past it for the first time.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "td3f81bee",
+   "file": "en/td3f81bee.mp3",
+   "secs": 1.3,
+   "text": "twelve minutes to six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -93485,6 +96749,14 @@
    "file": "en/td4530005.mp3",
    "secs": 1.2,
    "text": "The meadow",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "td454d45d",
+   "file": "en/td454d45d.mp3",
+   "secs": 1.8,
+   "text": "seventeen minutes past one",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -93777,6 +97049,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "td5abb95a",
+   "file": "en/td5abb95a.mp3",
+   "secs": 1.5,
+   "text": "twenty to ten",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "td5bc5afd",
    "file": "en/td5bc5afd.mp3",
    "secs": 1.3,
@@ -93917,6 +97197,14 @@
    "file": "en/td61fdf91.mp3",
    "secs": 1.3,
    "text": "Striped Killifish",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "td6268446",
+   "file": "en/td6268446.mp3",
+   "secs": 1.6,
+   "text": "twelve minutes to nine",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -94097,6 +97385,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "td6f9c2d0",
+   "file": "en/td6f9c2d0.mp3",
+   "secs": 1.8,
+   "text": "fourteen minutes past one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "td6faf8e4",
    "file": "en/td6faf8e4.mp3",
    "secs": 1.3,
@@ -94197,6 +97493,14 @@
    "file": "en/td7b8a5ca.mp3",
    "secs": 1.4,
    "text": "Woody Chiton",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "td7bfac1d",
+   "file": "en/td7bfac1d.mp3",
+   "secs": 2.1,
+   "text": "thirteen minutes past six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -94361,6 +97665,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "td883290c",
+   "file": "en/td883290c.mp3",
+   "secs": 1.4,
+   "text": "thirteen minutes to three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "td887b25c",
    "file": "en/td887b25c.mp3",
    "secs": 2.4,
@@ -94405,6 +97717,22 @@
    "file": "en/td8ada30e.mp3",
    "secs": 1.3,
    "text": "Small engine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "td8b3707e",
+   "file": "en/td8b3707e.mp3",
+   "secs": 1.6,
+   "text": "twenty-two minutes past five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "td8baa09d",
+   "file": "en/td8baa09d.mp3",
+   "secs": 1.6,
+   "text": "twenty-two minutes to five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -94601,6 +97929,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "td9e3ba48",
+   "file": "en/td9e3ba48.mp3",
+   "secs": 1.5,
+   "text": "thirteen minutes to four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "td9f3d991",
    "file": "en/td9f3d991.mp3",
    "secs": 1.1,
@@ -94665,6 +98001,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tda4024ac",
+   "file": "en/tda4024ac.mp3",
+   "secs": 1.8,
+   "text": "twenty-three minutes past one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tda4385f8",
    "file": "en/tda4385f8.mp3",
    "secs": 1.2,
@@ -94677,6 +98021,14 @@
    "file": "en/tda5457b1.mp3",
    "secs": 3.6,
    "text": "We walk the bike to the road. Hold the button and walk along.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tda5976f4",
+   "file": "en/tda5976f4.mp3",
+   "secs": 1.8,
+   "text": "twenty-three minutes past four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -94793,6 +98145,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tdae38c27",
+   "file": "en/tdae38c27.mp3",
+   "secs": 1.8,
+   "text": "twenty-eight minutes past four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tdafed5f6",
    "file": "en/tdafed5f6.mp3",
    "secs": 2.6,
@@ -94817,6 +98177,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tdb2dd1c0",
+   "file": "en/tdb2dd1c0.mp3",
+   "secs": 1.5,
+   "text": "nineteen minutes past one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tdb3a9832",
    "file": "en/tdb3a9832.mp3",
    "secs": 1.6,
@@ -94837,6 +98205,14 @@
    "file": "en/tdb3de61f.mp3",
    "secs": 1.3,
    "text": "Loggerhead Shrike",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tdb461c6c",
+   "file": "en/tdb461c6c.mp3",
+   "secs": 2,
+   "text": "twenty-eight minutes to four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -95313,6 +98689,22 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tdd4eff33",
+   "file": "en/tdd4eff33.mp3",
+   "secs": 1.8,
+   "text": "twenty-three minutes to four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tdd6248bd",
+   "file": "en/tdd6248bd.mp3",
+   "secs": 1.6,
+   "text": "ten to one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tdd6bbc11",
    "file": "en/tdd6bbc11.mp3",
    "secs": 2,
@@ -95417,6 +98809,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tddd64be7",
+   "file": "en/tddd64be7.mp3",
+   "secs": 1.8,
+   "text": "quarter past nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tdddb4ed1",
    "file": "en/tdddb4ed1.mp3",
    "secs": 1.5,
@@ -95477,6 +98877,14 @@
    "file": "en/tde1905ea.mp3",
    "secs": 1.2,
    "text": "Asian Tramp Snail",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tde199cdb",
+   "file": "en/tde199cdb.mp3",
+   "secs": 1.6,
+   "text": "twenty-two minutes to three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -95577,10 +98985,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tde9353e7",
+   "file": "en/tde9353e7.mp3",
+   "secs": 1.4,
+   "text": "nineteen minutes to four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tde981ddf",
    "file": "en/tde981ddf.mp3",
    "secs": 4.7,
    "text": "Splitting to ten, adding and taking away, over the ten, the tables",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tdea99528",
+   "file": "en/tdea99528.mp3",
+   "secs": 2.1,
+   "text": "twenty-six minutes to seven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -95681,10 +99105,34 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tdf45457f",
+   "file": "en/tdf45457f.mp3",
+   "secs": 1.3,
+   "text": "four minutes to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tdf48f988",
    "file": "en/tdf48f988.mp3",
    "secs": 1.5,
    "text": "Common True Katydid",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tdf5203da",
+   "file": "en/tdf5203da.mp3",
+   "secs": 1.8,
+   "text": "sixteen minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tdf55633b",
+   "file": "en/tdf55633b.mp3",
+   "secs": 1.5,
+   "text": "twenty to nine",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -95953,6 +99401,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "te07580fd",
+   "file": "en/te07580fd.mp3",
+   "secs": 1.8,
+   "text": "eighteen minutes past five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "te0771095",
    "file": "en/te0771095.mp3",
    "secs": 1.4,
@@ -96113,6 +99569,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "te11a2b4d",
+   "file": "en/te11a2b4d.mp3",
+   "secs": 2,
+   "text": "seventeen minutes past three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "te1259156",
    "file": "en/te1259156.mp3",
    "secs": 1.5,
@@ -96141,6 +99605,14 @@
    "file": "en/te1354598.mp3",
    "secs": 1.5,
    "text": "The journey",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "te13a1491",
+   "file": "en/te13a1491.mp3",
+   "secs": 1.3,
+   "text": "twenty past eleven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -96193,6 +99665,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "te168bc25",
+   "file": "en/te168bc25.mp3",
+   "secs": 1.3,
+   "text": "half past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "te16d5277",
    "file": "en/te16d5277.mp3",
    "secs": 1.8,
@@ -96205,6 +99685,14 @@
    "file": "en/te17193c2.mp3",
    "secs": 1.7,
    "text": "Wide tank 4",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "te18b6cba",
+   "file": "en/te18b6cba.mp3",
+   "secs": 2.2,
+   "text": "thirteen minutes past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -96357,6 +99845,14 @@
    "file": "en/te23aeef8.mp3",
    "secs": 2.6,
    "text": "Chickweed Geometer Moth",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "te23b51b3",
+   "file": "en/te23b51b3.mp3",
+   "secs": 1.2,
+   "text": "two minutes to two",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -96937,6 +100433,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "te50691d3",
+   "file": "en/te50691d3.mp3",
+   "secs": 1.6,
+   "text": "twenty-eight minutes to eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "te51d641f",
    "file": "en/te51d641f.mp3",
    "secs": 1.8,
@@ -97033,6 +100537,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "te56ff4ae",
+   "file": "en/te56ff4ae.mp3",
+   "secs": 3.4,
+   "text": "Short hand between 7 and 8: the hour is 7.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "te57cfd8d",
    "file": "en/te57cfd8d.mp3",
    "secs": 3.7,
@@ -97105,6 +100617,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "te5b6cd09",
+   "file": "en/te5b6cd09.mp3",
+   "secs": 1.3,
+   "text": "quarter to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "te5cf4043",
    "file": "en/te5cf4043.mp3",
    "secs": 1.5,
@@ -97121,6 +100641,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "te5ef0702",
+   "file": "en/te5ef0702.mp3",
+   "secs": 1.8,
+   "text": "six minutes past four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "te5ef39aa",
    "file": "en/te5ef39aa.mp3",
    "secs": 1.4,
@@ -97133,6 +100661,14 @@
    "file": "en/te5effcb1.mp3",
    "secs": 1.8,
    "text": "Longear Sunfish",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "te5f56b52",
+   "file": "en/te5f56b52.mp3",
+   "secs": 2.2,
+   "text": "eighteen minutes to five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -97313,6 +100849,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "te6a92477",
+   "file": "en/te6a92477.mp3",
+   "secs": 3.3,
+   "text": "Short hand between 9 and 10: the hour is 9.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "te6b2dd44",
    "file": "en/te6b2dd44.mp3",
    "secs": 1.8,
@@ -97425,6 +100969,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "te737c8f7",
+   "file": "en/te737c8f7.mp3",
+   "secs": 1.4,
+   "text": "eighteen minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "te747206a",
    "file": "en/te747206a.mp3",
    "secs": 1.3,
@@ -97457,6 +101009,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "te761ab82",
+   "file": "en/te761ab82.mp3",
+   "secs": 1.5,
+   "text": "six minutes past three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "te7636e19",
    "file": "en/te7636e19.mp3",
    "secs": 1.8,
@@ -97473,6 +101033,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "te78b93ff",
+   "file": "en/te78b93ff.mp3",
+   "secs": 1.5,
+   "text": "ten to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "te795316f",
    "file": "en/te795316f.mp3",
    "secs": 1.3,
@@ -97485,6 +101053,14 @@
    "file": "en/te79b6a27.mp3",
    "secs": 3.3,
    "text": "16.5 tonnes of fuel, 6 rows tall.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "te79b86a8",
+   "file": "en/te79b86a8.mp3",
+   "secs": 1.6,
+   "text": "nine minutes past six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -97673,10 +101249,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "te8c5eb98",
+   "file": "en/te8c5eb98.mp3",
+   "secs": 1.3,
+   "text": "two minutes past four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "te8c5f903",
    "file": "en/te8c5f903.mp3",
    "secs": 1.3,
    "text": "European Pond Turtle",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "te8dba17a",
+   "file": "en/te8dba17a.mp3",
+   "secs": 1.7,
+   "text": "twenty-seven minutes to four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -97729,6 +101321,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "te90015a8",
+   "file": "en/te90015a8.mp3",
+   "secs": 2,
+   "text": "twenty-one minutes past five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "te9001e59",
    "file": "en/te9001e59.mp3",
    "secs": 3.2,
@@ -97749,6 +101349,14 @@
    "file": "en/te911921b.mp3",
    "secs": 2,
    "text": "Large Mossy Glyph",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "te91b5649",
+   "file": "en/te91b5649.mp3",
+   "secs": 1.6,
+   "text": "twelve minutes past four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -97793,6 +101401,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "te95b9fd4",
+   "file": "en/te95b9fd4.mp3",
+   "secs": 2,
+   "text": "twenty-six minutes past four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "te95f9cc6",
    "file": "en/te95f9cc6.mp3",
    "secs": 4.1,
@@ -97821,6 +101437,14 @@
    "file": "en/te9825f2d.mp3",
    "secs": 1.3,
    "text": "Northern Cottonmouth",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "te98b276a",
+   "file": "en/te98b276a.mp3",
+   "secs": 1.3,
+   "text": "15 minutes",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -97857,10 +101481,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "te9a7c330",
+   "file": "en/te9a7c330.mp3",
+   "secs": 1.9,
+   "text": "twenty-four minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "te9acf15d",
    "file": "en/te9acf15d.mp3",
    "secs": 1.7,
    "text": "Yellow-legged Mud-dauber Wasp",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "te9c0c87b",
+   "file": "en/te9c0c87b.mp3",
+   "secs": 1.8,
+   "text": "thirteen minutes past four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -98013,6 +101653,14 @@
    "file": "en/tea73a5ad.mp3",
    "secs": 1.3,
    "text": "ten to three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tea76ceba",
+   "file": "en/tea76ceba.mp3",
+   "secs": 1.8,
+   "text": "nine minutes to eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -98241,10 +101889,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "teb7bfb91",
+   "file": "en/teb7bfb91.mp3",
+   "secs": 2.1,
+   "text": "five to eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "teb82a281",
    "file": "en/teb82a281.mp3",
    "secs": 1.5,
    "text": "Common Crane",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tebac7652",
+   "file": "en/tebac7652.mp3",
+   "secs": 1.5,
+   "text": "six minutes past six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -98349,6 +102013,14 @@
    "file": "en/tec421096.mp3",
    "secs": 1.8,
    "text": "Common Four-clawed Gecko",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tec4698b8",
+   "file": "en/tec4698b8.mp3",
+   "secs": 1.8,
+   "text": "twenty-three minutes past five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -98801,6 +102473,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tee086f0d",
+   "file": "en/tee086f0d.mp3",
+   "secs": 1.7,
+   "text": "one minute to eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tee15f4d8",
    "file": "en/tee15f4d8.mp3",
    "secs": 2,
@@ -98873,6 +102553,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tee5f4057",
+   "file": "en/tee5f4057.mp3",
+   "secs": 1.3,
+   "text": "eight minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tee5fea5b",
    "file": "en/tee5fea5b.mp3",
    "secs": 1.4,
@@ -98941,6 +102629,14 @@
    "file": "en/teefd65c9.mp3",
    "secs": 1.4,
    "text": "Atlantic Blue Tang",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "teeff0ba0",
+   "file": "en/teeff0ba0.mp3",
+   "secs": 1.4,
+   "text": "ten past nine",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -99025,10 +102721,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tef2e16fb",
+   "file": "en/tef2e16fb.mp3",
+   "secs": 1.4,
+   "text": "fourteen minutes to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tef31cd0d",
    "file": "en/tef31cd0d.mp3",
    "secs": 1.4,
    "text": "Banjo Ray",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tef3c2387",
+   "file": "en/tef3c2387.mp3",
+   "secs": 1.8,
+   "text": "twenty-three minutes to nine",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -99193,6 +102905,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "teff4f12b",
+   "file": "en/teff4f12b.mp3",
+   "secs": 1.4,
+   "text": "one minute past three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "teffb4c4d",
    "file": "en/teffb4c4d.mp3",
    "secs": 1.1,
@@ -99289,6 +103009,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tf09966dd",
+   "file": "en/tf09966dd.mp3",
+   "secs": 1.6,
+   "text": "eight minutes past five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tf099c10d",
    "file": "en/tf099c10d.mp3",
    "secs": 1.5,
@@ -99317,6 +103045,14 @@
    "file": "en/tf0acc143.mp3",
    "secs": 1.5,
    "text": "Eastern Banded Tulip",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tf0bc74d7",
+   "file": "en/tf0bc74d7.mp3",
+   "secs": 1.5,
+   "text": "fourteen minutes to four",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -99441,6 +103177,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tf17692c2",
+   "file": "en/tf17692c2.mp3",
+   "secs": 1.8,
+   "text": "Short hand right on the 2.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tf17a78d3",
    "file": "en/tf17a78d3.mp3",
    "secs": 4.7,
@@ -99449,10 +103193,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tf181014f",
+   "file": "en/tf181014f.mp3",
+   "secs": 1.8,
+   "text": "seventeen minutes past five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tf184ae40",
    "file": "en/tf184ae40.mp3",
    "secs": 0.9,
    "text": "moon",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tf189b53f",
+   "file": "en/tf189b53f.mp3",
+   "secs": 1.8,
+   "text": "thirteen minutes past five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -99597,6 +103357,14 @@
    "file": "en/tf221a11b.mp3",
    "secs": 1.3,
    "text": "Striped Marsh Frog",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tf23f9395",
+   "file": "en/tf23f9395.mp3",
+   "secs": 1.7,
+   "text": "Short hand right on the 12.",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -99849,6 +103617,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tf369c9f5",
+   "file": "en/tf369c9f5.mp3",
+   "secs": 1.7,
+   "text": "Short hand right on the 9.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tf36cc80a",
    "file": "en/tf36cc80a.mp3",
    "secs": 1.8,
@@ -99877,6 +103653,30 @@
    "file": "en/tf3730881.mp3",
    "secs": 1.7,
    "text": "Reticulate Taildropper",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tf3821d9e",
+   "file": "en/tf3821d9e.mp3",
+   "secs": 2.1,
+   "text": "twenty-nine minutes past six",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tf387df09",
+   "file": "en/tf387df09.mp3",
+   "secs": 1.7,
+   "text": "Short hand right on the 5.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tf38f7429",
+   "file": "en/tf38f7429.mp3",
+   "secs": 1.7,
+   "text": "nineteen minutes to six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -99957,6 +103757,14 @@
    "file": "en/tf3fa14d4.mp3",
    "secs": 3.9,
    "text": "44.55 tonnes of fuel, 5 rows tall.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tf40109ef",
+   "file": "en/tf40109ef.mp3",
+   "secs": 1.8,
+   "text": "fourteen minutes past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -100209,6 +104017,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tf51a8fce",
+   "file": "en/tf51a8fce.mp3",
+   "secs": 1.7,
+   "text": "twenty-nine minutes past one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tf52288c8",
    "file": "en/tf52288c8.mp3",
    "secs": 1.5,
@@ -100245,6 +104061,14 @@
    "file": "en/tf5463112.mp3",
    "secs": 1.4,
    "text": "Light-blue Soldier Crab",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tf5514213",
+   "file": "en/tf5514213.mp3",
+   "secs": 1.2,
+   "text": "two minutes to five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -100289,10 +104113,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tf570bca0",
+   "file": "en/tf570bca0.mp3",
+   "secs": 1.3,
+   "text": "six minutes past two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tf57d253f",
    "file": "en/tf57d253f.mp3",
    "secs": 1.5,
    "text": "Wrestler Frog",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tf57f62ab",
+   "file": "en/tf57f62ab.mp3",
+   "secs": 2.1,
+   "text": "twenty-nine minutes past seven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -100309,6 +104149,14 @@
    "file": "en/tf5845c1e.mp3",
    "secs": 1.3,
    "text": "Tufted Duck",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tf5854370",
+   "file": "en/tf5854370.mp3",
+   "secs": 1.3,
+   "text": "four minutes to seven",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -100473,6 +104321,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tf6822005",
+   "file": "en/tf6822005.mp3",
+   "secs": 3.6,
+   "text": "Short hand between 6 and 7: the hour is 6.",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tf68c1640",
    "file": "en/tf68c1640.mp3",
    "secs": 1.4,
@@ -100509,6 +104365,14 @@
    "file": "en/tf6b9e1c2.mp3",
    "secs": 1.7,
    "text": "Twice-stabbed Stink Bug",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tf6ba7d91",
+   "file": "en/tf6ba7d91.mp3",
+   "secs": 1.3,
+   "text": "two minutes to six",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -100557,6 +104421,14 @@
    "file": "en/tf6e65fdb.mp3",
    "secs": 1.8,
    "text": "ei or ij",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tf6f04075",
+   "file": "en/tf6f04075.mp3",
+   "secs": 1.7,
+   "text": "twenty-one minutes to three",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -100761,6 +104633,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tf7c1440a",
+   "file": "en/tf7c1440a.mp3",
+   "secs": 1.1,
+   "text": "one minute to three",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tf7cbcc20",
    "file": "en/tf7cbcc20.mp3",
    "secs": 5.4,
@@ -100769,10 +104649,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tf7dfefc3",
+   "file": "en/tf7dfefc3.mp3",
+   "secs": 1.5,
+   "text": "twenty-one minutes to four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tf7ee9777",
    "file": "en/tf7ee9777.mp3",
    "secs": 1.3,
    "text": "Earth",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tf7f49617",
+   "file": "en/tf7f49617.mp3",
+   "secs": 1.7,
+   "text": "eight minutes past one",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -100845,6 +104741,22 @@
    "file": "en/tf84e538d.mp3",
    "secs": 1.7,
    "text": "Eastern Parson Spider",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tf851d8a6",
+   "file": "en/tf851d8a6.mp3",
+   "secs": 1.8,
+   "text": "twenty-seven minutes past seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tf85cd1c2",
+   "file": "en/tf85cd1c2.mp3",
+   "secs": 2.2,
+   "text": "seven minutes past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -100937,6 +104849,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tf8c93af8",
+   "file": "en/tf8c93af8.mp3",
+   "secs": 1.6,
+   "text": "twenty-one minutes to seven",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tf8cf8fad",
    "file": "en/tf8cf8fad.mp3",
    "secs": 1.2,
@@ -101001,6 +104921,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tf930a490",
+   "file": "en/tf930a490.mp3",
+   "secs": 2.1,
+   "text": "twenty-nine minutes to eight",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tf9339400",
    "file": "en/tf9339400.mp3",
    "secs": 1.5,
@@ -101029,6 +104957,14 @@
    "file": "en/tf960bb22.mp3",
    "secs": 2.1,
    "text": "Mediterranean Beadlet Anemone",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tf967afda",
+   "file": "en/tf967afda.mp3",
+   "secs": 1.9,
+   "text": "twenty-four minutes past five",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -101417,6 +105353,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tfb472e98",
+   "file": "en/tfb472e98.mp3",
+   "secs": 1.9,
+   "text": "twenty-six minutes past five",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tfb4a7c3f",
    "file": "en/tfb4a7c3f.mp3",
    "secs": 3.4,
@@ -101785,6 +105729,22 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tfd444f3d",
+   "file": "en/tfd444f3d.mp3",
+   "secs": 2.1,
+   "text": "twenty-seven minutes past four",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tfd44d7f4",
+   "file": "en/tfd44d7f4.mp3",
+   "secs": 1.4,
+   "text": "seven minutes to nine",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tfd5bde40",
    "file": "en/tfd5bde40.mp3",
    "secs": 4.9,
@@ -101953,6 +105913,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tfe000d08",
+   "file": "en/tfe000d08.mp3",
+   "secs": 1.7,
+   "text": "twenty-five to one",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tfe0d7a61",
    "file": "en/tfe0d7a61.mp3",
    "secs": 2,
@@ -101981,6 +105949,14 @@
    "file": "en/tfe1a639e.mp3",
    "secs": 1.9,
    "text": "Finish the previous mission first",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tfe205fcf",
+   "file": "en/tfe205fcf.mp3",
+   "secs": 1.7,
+   "text": "twenty-five past nine",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
@@ -102145,6 +106121,14 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tfee7d83b",
+   "file": "en/tfee7d83b.mp3",
+   "secs": 1.9,
+   "text": "nineteen minutes to two",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tfef049ec",
    "file": "en/tfef049ec.mp3",
    "secs": 5.6,
@@ -102273,10 +106257,26 @@
    "model": "eleven_v3"
   },
   {
+   "id": "tff5e0f4e",
+   "file": "en/tff5e0f4e.mp3",
+   "secs": 1.3,
+   "text": "seven o'clock",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
    "id": "tff6a62e0",
    "file": "en/tff6a62e0.mp3",
    "secs": 1.5,
    "text": "Aquatic Garter Snake",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "model": "eleven_v3"
+  },
+  {
+   "id": "tff79752b",
+   "file": "en/tff79752b.mp3",
+   "secs": 1.6,
+   "text": "twenty-one minutes past eight",
    "voice": "XrExE9yKIg1WjnnlVkGX",
    "model": "eleven_v3"
   },
