@@ -10,6 +10,7 @@
  */
 
 import type { Journey, Stop } from '../journey/types';
+import { KM_TO_MI } from '../util/units';
 
 const at = (i: number, n: number): number => i / (n - 1);
 
@@ -156,6 +157,6 @@ export const SOLAR: Journey = {
   closing: 'That is the whole of it. Everything you know is on one of those.',
   closingNl: 'Dat was het. Alles wat je kent staat op een van die bollen.',
   craft: 'rocket', axis: 'up',
-  unit: 'million km', unitNl: 'miljoen km',
+  unit: 'million km', unitNl: 'miljoen km', unitUs: { unit: 'million miles', per: KM_TO_MI },
   stops: S.map((s, i) => ({ ...s, at: at(i, S.length) })),
 };

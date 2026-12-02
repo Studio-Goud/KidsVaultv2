@@ -16,6 +16,7 @@
  */
 
 import type { Journey, Stop } from '../journey/types';
+import { M_TO_FT, U } from '../util/units';
 import { angler, trench, wreck } from './deepart';
 
 const at = (i: number, n: number): number => i / (n - 1);
@@ -48,7 +49,7 @@ const S: Array<Omit<Stop, 'at'>> = [
   {
     id: 'shark', title: 'The shark', titleNl: 'De haai', tone: '#2a87ad', mark: 60,
     picture: { kind: 'remote', path: '5/56/White_shark.jpg', credit: 'Terry Goss, CC BY 2.5' },
-    say: 'A great white can grow to about six meters. That is longer than a car.',
+    say: U('A great white can grow to about six meters. That is longer than a car.', 'A great white can grow to about twenty feet. That is longer than a car.'),
     sayNl: 'Een witte haai kan zo’n zes meter lang worden. Dat is langer dan een auto.',
     more: [
       { say: 'It smells its way about: a shark can pick up a scent from a long way off.',
@@ -60,7 +61,7 @@ const S: Array<Omit<Stop, 'at'>> = [
   {
     id: 'light', title: 'Where the light stops', titleNl: 'Waar het licht ophoudt', tone: '#1c5f84', mark: 200,
     picture: { kind: 'remote', path: '9/98/Mola_mola.jpg', credit: 'NOAA, publiek domein' },
-    say: 'Two hundred meters down is where plants give up. Below this nothing grows.',
+    say: U('Two hundred meters down is where plants give up. Below this nothing grows.', 'Six hundred and fifty feet down is where plants give up. Below this nothing grows.'),
     sayNl: 'Op tweehonderd meter geven planten het op. Hieronder is te weinig licht voor ze.',
     more: [
       { say: 'This is a sunfish, the heaviest bony fish in the sea.',
@@ -84,7 +85,7 @@ const S: Array<Omit<Stop, 'at'>> = [
   {
     id: 'whale', title: 'The sperm whale', titleNl: 'De potvis', tone: '#0d3149', mark: 1000,
     picture: { kind: 'remote', path: 'b/b1/Mother_and_baby_sperm_whale.jpg', credit: 'Gabriel Barathieu, CC BY-SA 2.0' },
-    say: 'A sperm whale dives deeper than a kilometer and can stay under for more than an hour.',
+    say: U('A sperm whale dives deeper than a kilometer and can stay under for more than an hour.', 'A sperm whale dives deeper than half a mile and can stay under for more than an hour.'),
     sayNl: 'Een potvis duikt dieper dan een kilometer en kan meer dan een uur onder water blijven.',
     more: [
       { say: 'It cannot see a thing down here. It hunts by sound, and listens for the echo.',
@@ -108,12 +109,12 @@ const S: Array<Omit<Stop, 'at'>> = [
   {
     id: 'wreck', title: 'The Titanic', titleNl: 'De Titanic', tone: '#0a2036', mark: 3800,
     picture: { kind: 'drawn', art: wreck },
-    say: 'The Titanic lies here, at three thousand eight hundred meters, since 1912.',
+    say: U('The Titanic lies here, at three thousand eight hundred meters, since 1912.', 'The Titanic lies here, at twelve thousand five hundred feet, since 1912.'),
     sayNl: 'Hier ligt de Titanic, op drieduizend achthonderd meter, sinds 1912.',
     more: [
       { say: 'It was not found until 1985, because nobody could get this deep before.',
         sayNl: 'Hij werd pas in 1985 gevonden, omdat niemand er eerder zo diep bij kon.' },
-      { say: 'It is dark here and always about four degrees, all year round.',
+      { say: U('It is dark here and always about four degrees, all year round.', 'It is dark here and always about forty degrees, all year round.'),
         sayNl: 'Het is hier donker en ijskoud, net boven nul, het hele jaar door.' },
     ],
   },
@@ -132,7 +133,7 @@ const S: Array<Omit<Stop, 'at'>> = [
   {
     id: 'challenger', title: 'The Challenger Deep', titleNl: 'De Challengerdiepte', tone: '#020c18', mark: 10935,
     picture: { kind: 'drawn', art: trench },
-    say: 'This is the deepest place in the sea: nearly eleven kilometers straight down.',
+    say: U('This is the deepest place in the sea: nearly eleven kilometers straight down.', 'This is the deepest place in the sea: nearly seven miles straight down.'),
     sayNl: 'Dit is de diepste plek van de zee: bijna elf kilometer recht naar beneden.',
     more: [
       { say: 'Mount Everest would fit in here with water still above it.',
@@ -151,6 +152,6 @@ export const DEEP: Journey = {
   closing: 'There is nowhere deeper than this. Everything above us is sea.',
   closingNl: 'Dieper dan dit bestaat niet. Alles boven ons is zee.',
   craft: 'sub', axis: 'down',
-  unit: 'meters down', unitNl: 'meter diep',
+  unit: 'meters down', unitNl: 'meter diep', unitUs: { unit: 'feet down', per: M_TO_FT },
   stops: S.map((s, i) => ({ ...s, at: at(i, S.length) })),
 };

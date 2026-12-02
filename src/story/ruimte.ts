@@ -14,6 +14,7 @@
  */
 
 import { NL, T } from '../util/lang';
+import { KM_TO_MI, U, US } from '../util/units';
 import { isSpeaking } from '../platform/voice';
 import { drawGuide } from '../platform/guide';
 import { drawPhoto, loadMoon, loadPlanet, moonPhoto, planetPhoto } from '../platform/planetphoto';
@@ -192,11 +193,13 @@ export class Ruimte extends Stage {
   }
 
   protected gauge(): string {
-    if (this.scene === 'launch') return `${Math.round(this.alt)} km · ${NL() ? SKY_NAMES[skyAt(this.alt)].nl : SKY_NAMES[skyAt(this.alt)].en}`;
-    if (this.scene === 'orbit') return T('400 km above the Earth', '400 km boven de aarde');
-    if (this.scene === 'moon') return T('384,000 km from the Earth', '384.000 km van de aarde');
-    if (this.scene === 'mars') return T('228 million km from the Sun', '228 miljoen km van de zon');
-    if (this.scene === 'rings') return T('1.4 billion km from the Sun', '1,4 miljard km van de zon');
+    // miles on US measurements (src/util/units.ts); Dutch is always metric
+    const us = !NL() && US();
+    if (this.scene === 'launch') return `${us ? `${Math.round(this.alt * KM_TO_MI)} mi` : `${Math.round(this.alt)} km`} · ${NL() ? SKY_NAMES[skyAt(this.alt)].nl : SKY_NAMES[skyAt(this.alt)].en}`;
+    if (this.scene === 'orbit') return T(U('400 km above the Earth', '250 miles above the Earth'), '400 km boven de aarde');
+    if (this.scene === 'moon') return T(U('384,000 km from the Earth', '239,000 miles from the Earth'), '384.000 km van de aarde');
+    if (this.scene === 'mars') return T(U('228 million km from the Sun', '142 million miles from the Sun'), '228 miljoen km van de zon');
+    if (this.scene === 'rings') return T(U('1.4 billion km from the Sun', '890 million miles from the Sun'), '1,4 miljard km van de zon');
     return '';
   }
 

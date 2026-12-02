@@ -38,6 +38,7 @@ import {
   drawSatellite, drawSea, drawShape, scaleToFit, INK, SEA,
 } from './paint';
 import { atlassfx } from './atlassfx';
+import { U } from '../../util/units';
 import { NL, T } from '../../util/lang';
 import { forgetLine, sayRecorded, speakLine } from '../../platform/voice';
 
@@ -580,7 +581,7 @@ export class Atlas {
         'Geen dijken, gewone zee. Een kwart van het land staat al onder water.'), 5); } else if (this.sea === SEA_OFF) {
         this.sea = SEA_STORM;
         atlassfx.flood();
-        this.say(T('And now a storm surge, five meters, as in 1953.',
+        this.say(T(U('And now a storm surge, five meters, as in 1953.', 'And now a storm surge, sixteen feet, as in 1953.'),
           'En nu stormvloed, vijf meter, zoals in 1953.'), 5);
       } else { this.sea = null; atlassfx.drain(); this.say(T('Dykes back on.', 'Dijken weer aan.'), 2.4); }
       return;

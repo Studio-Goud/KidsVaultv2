@@ -31,6 +31,7 @@ import {
 } from '../../render/look';
 import { paintBadlands, paintExposedDial, paintSunDial, paintTool, paintTrench, RockPainter } from './paint';
 import { NL, T } from '../../util/lang';
+import { M_TO_FT, US } from '../../util/units';
 import { speakLine } from '../../platform/voice';
 import { simpleNow } from '../../platform/who';
 
@@ -747,7 +748,8 @@ export class DinoDig {
     }
     ctx.textAlign = 'left';
     ctx.fillStyle = '#4a3823'; ctx.font = this.font('800', 11);
-    ctx.fillText(d.lengthM + ' m', bx + 6 * u, scaleY - 7 * u);
+    // in feet for an English child on US measurements (src/util/units.ts)
+    ctx.fillText(!NL() && US() ? `${Math.round(d.lengthM * M_TO_FT)} ft` : `${d.lengthM} m`, bx + 6 * u, scaleY - 7 * u);
 
     ctx.textAlign = 'center';
     for (let i = 0; i < 3; i++) {

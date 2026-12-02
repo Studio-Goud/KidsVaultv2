@@ -22,6 +22,7 @@
  */
 
 import { nextPlaceIn, type Chapter as TaleChapter, type Place } from './tale';
+import { U } from '../util/units';
 
 export interface Chapter extends TaleChapter {
   id: 'pad' | 'orbit' | 'moon' | 'mars' | 'rings' | 'home';
@@ -86,7 +87,7 @@ export const CHAPTERS: Chapter[] = [
       { say: 'Someone else is flying here too. Look around. Who is it?',
         sayNl: 'Hier vliegt nog iemand. Kijk eens om je heen. Wie is dat?' },
       { wait: 'found' },
-      { say: 'The space station. Astronauts live there, four hundred kilometers up.',
+      { say: U('The space station. Astronauts live there, four hundred kilometers up.', 'The space station. Astronauts live there, two hundred and fifty miles up.'),
         sayNl: 'Het ruimtestation. Daar wonen astronauten, vierhonderd kilometer hoog.' },
       { say: 'It goes round the Earth in an hour and a half. So they see the sun come up sixteen times a day.',
         sayNl: 'Het vliegt in anderhalf uur rond de aarde. Zo zien ze wel zestien keer per dag de zon opkomen.' },

@@ -10,6 +10,7 @@ import {
 import { cleanGate, needsSetup, setPin, tryPin, waitingFor, type GateState } from '../platform/gate';
 import { QUESTIONS, domainsWithCounts } from './faq';
 import { NL, T } from '../util/lang';
+import { phoneLocales, unitsFor } from '../util/units';
 import { persist, save } from '../util/storage';
 import { uiSound } from '../platform/uisfx';
 import { forgetLine, speakLine } from '../platform/voice';
@@ -250,6 +251,7 @@ function overview(): void {
     pickerPanel(),
     feelPanel(),
     langPanel(),
+    ...unitsPanel(),
     panel(T('The code', 'De code'),
       el('p', 'note quiet', T(
         'A code stops the everyday thing: a child wandering in here and turning off their own time limit. It is not a safe. A determined ten-year-old on a desktop computer can get past it.',
@@ -326,6 +328,35 @@ function langPanel(): HTMLElement {
   row.append(label, sel);
   return panel(T('Language', 'Taal'), row,
     el('p', 'note quiet', T('Everything Suri says and shows, in one language. Ruth speaks both.', 'Alles wat Suri zegt en laat zien, in één taal. Ruth spreekt ze allebei.')));
+}
+
+/**
+ * Metric or US measurements: "six meters" or "about twenty feet". Only there when the app speaks
+ * English, because Dutch is always metric and a switch that changes nothing is not shown
+ * (rule 7 of CLAUDE.md). 'auto' follows the phone: US on an American one. No reload: nothing on
+ * this page is a measurement, and every game reads the choice when it opens.
+ */
+function unitsPanel(): HTMLElement[] {
+  // English only, so the words are English only: a Dutch half would be text nobody ever sees
+  if (NL()) return [];
+  const row = el('div', 'line');
+  const label = el('label');
+  label.textContent = 'Measurements';
+  label.htmlFor = 'units';
+  const sel = el('select') as HTMLSelectElement;
+  sel.id = 'units';
+  // the phone's own answer is named, so a parent can see what "the same as the phone" means here
+  const phone = unitsFor('en', 'auto', phoneLocales()) === 'us' ? 'US' : 'metric';
+  for (const [v, text] of [['auto', `Same as the phone (${phone})`], ['metric', 'Metric (meters, kilograms, °C)'], ['us', 'US (feet, pounds, °F)']]) {
+    const o = el('option') as HTMLOptionElement;
+    o.value = v; o.textContent = text; o.selected = save.units === v;
+    sel.appendChild(o);
+  }
+  sel.addEventListener('change', () => { save.units = sel.value as 'auto' | 'metric' | 'us'; persist(); });
+  row.append(label, sel);
+  return [panel('Measurements', row,
+    el('p', 'note quiet',
+      'How Suri says how big, how far and how warm: "six meters" or "about twenty feet". The rocket game keeps meters per second and kilometers, the way NASA counts.'))];
 }
 
 /**

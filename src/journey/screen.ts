@@ -26,6 +26,7 @@ import { safeArea, uiScale } from '../util/ui';
 import { unlockAudio } from '../util/audio';
 import { persist, save } from '../util/storage';
 import { NL, T } from '../util/lang';
+import { US } from '../util/units';
 import { speakLine } from '../platform/voice';
 import { journeySfx } from './journeysfx';
 import { countFinished } from '../platform/clock';
@@ -367,7 +368,9 @@ export class JourneyScreen {
     drawCraft(ctx, this.j.craft, x, cy, 30 * u, this.j.axis === 'up' ? 0 : Math.PI, this.burn);
 
     // the gauge: what the journey counts, beside the craft
-    const n = reading(this.j, this.trip.at);
+    // on US measurements the same reading in feet, inches or miles; Dutch is always metric
+    const us = !NL() && US() ? this.j.unitUs : undefined;
+    const n = reading(this.j, this.trip.at) * (us ? us.per : 1);
     const shown = n >= 100 ? String(Math.round(n)) : String(Math.round(n * 10) / 10);
     ctx.textAlign = 'left';
     ctx.font = this.font('900', 11);
@@ -375,7 +378,7 @@ export class JourneyScreen {
     ctx.fillText(shown, x + 12 * u, cy - 1 * u);
     ctx.font = this.font('700', 8.5);
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
-    const unit = NL() ? this.j.unitNl : this.j.unit;
+    const unit = NL() ? this.j.unitNl : us ? us.unit : this.j.unit;
     ctx.fillText(unit, x + 12 * u, cy + 10 * u);
     ctx.textAlign = 'center';
     const gw = 12 * u + Math.max(ctx.measureText(unit).width, (() => { ctx.font = this.font('900', 11); return ctx.measureText(shown).width; })());

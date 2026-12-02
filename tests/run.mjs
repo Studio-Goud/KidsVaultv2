@@ -4259,6 +4259,95 @@ const group = name => console.log(`\n${name}`);
   is('test_orbit_no_sentence_says_leert_or_shouts', all.some(s => /\bleer|!/i.test(s)), false);
 }
 
+// ---------------------------------------------------------------- Maten: metrisch of Amerikaans
+
+{
+  const U = await bundle('src/util/units.ts', 'units.mjs');
+  const { rowSentence } = await bundle('src/games/orbit/words.ts', 'orbitwords-us.mjs');
+  const { byId } = await bundle('src/games/orbit/bodies.ts', 'orbitbodies-us.mjs');
+  const { pageLine, sizeLabel } = await bundle('src/games/animals/rules.ts', 'animalrules-us.mjs');
+  group('Maten — metrisch of Amerikaans, afgerond zoals je het een kind zegt');
+  // Arrange: the rounding steps from the opening comment of src/util/units.ts, at their edges
+  is('test_units_kidround_under_one_goes_to_quarters', U.kidRound(0.3), 0.25);
+  is('test_units_kidround_under_ten_goes_to_halves', U.kidRound(4.7), 4.5);
+  is('test_units_kidround_teens_are_whole', U.kidRound(13.1), 13);
+  is('test_units_kidround_under_a_hundred_goes_to_fives', U.kidRound(19.7), 20);
+  is('test_units_kidround_hundreds_keep_two_figures', U.kidRound(367.45), 370);
+  is('test_units_kidround_thousands_keep_two_figures', U.kidRound(12467), 12000);
+  is('test_units_kidround_keeps_the_sign', U.kidRound(-85.3), -85);
+  // the conversions, said: the example the owner gave, and one of each kind
+  is('test_units_six_meters_is_about_twenty_feet', U.lengthSaid(6, 'us'), 'about twenty feet');
+  is('test_units_six_meters_metric_is_not_hedged', U.lengthSaid(6, 'metric'), 'six meters');
+  is('test_units_short_length_is_said_in_inches', U.lengthSaid(0.15, 'us'), 'about six inches');
+  is('test_units_a_ladybird_is_a_quarter_of_an_inch', U.lengthSaid(0.007, 'us'), 'about a quarter of an inch');
+  is('test_units_distance_is_said_in_miles', U.distanceSaid(1230, 'us'), 'about seven hundred and sixty miles');
+  is('test_units_depth_is_said_in_feet_not_inches', U.depthSaid(200, 'us'), 'about six hundred and sixty feet');
+  is('test_units_mass_is_said_in_pounds', U.massSaid(12, 'us'), 'about twenty-five pounds');
+  is('test_units_big_mass_is_said_in_us_tons', U.massSaid(5500, 'us'), 'about six tons');
+  is('test_units_big_mass_metric_says_metric_tons', U.massSaid(5500, 'metric'), 'five and a half metric tons');
+  is('test_units_four_celsius_is_about_forty_degrees', U.tempSaid(4, 'us'), 'about forty degrees');
+  is('test_units_minus_forty_is_the_same_on_both_scales', [U.tempSaid(-40, 'us'), U.tempSaid(-40, 'metric')], ['forty degrees below zero', 'forty degrees below zero']);
+  // the same figures on a label, in digits
+  is('test_units_label_length_under_two_feet_is_inches', U.lengthLabel(0.45, 'us'), '18 in');
+  is('test_units_label_length_keeps_one_decimal_under_ten', U.lengthLabel(2.5, 'us'), '8.2 ft');
+  is('test_units_label_metric_length_is_unchanged', [U.lengthLabel(0.007, 'metric'), U.lengthLabel(0.25, 'metric'), U.lengthLabel(2.5, 'metric')], ['7 mm', '25 cm', '2.5 m']);
+  is('test_units_label_distance_in_miles', [U.distanceLabel(1230, 'us'), U.distanceLabel(1230, 'metric')], ['764 mi', '1,230 km']);
+  is('test_units_label_depth_whole_feet_with_a_comma', U.depthLabel(3800, 'us'), '12,467 ft');
+  is('test_units_label_mass_in_ounces_pounds_and_tons', [U.massLabel(0.2, 'us'), U.massLabel(12, 'us'), U.massLabel(5500, 'us'), U.massLabel(5500, 'metric')], ['7.1 oz', '26 lb', '6.1 tons', '5.5 t']);
+  is('test_units_label_temperature_in_fahrenheit', [U.tempLabel(15, 'us'), U.tempLabel(-65, 'us'), U.tempLabel(15, 'metric')], ['59 °F', '-85 °F', '15 °C']);
+  // the default: US only for English on an American phone
+  is('test_units_default_en_us_is_us', U.defaultUnits('en', ['en-US']), 'us');
+  is('test_units_default_en_gb_is_metric', U.defaultUnits('en', ['en-GB']), 'metric');
+  is('test_units_default_a_us_locale_further_down_the_list_counts', U.defaultUnits('en', ['en-GB', 'en-us']), 'us');
+  is('test_units_default_nl_nl_is_metric', U.defaultUnits('nl', ['nl-NL']), 'metric');
+  is('test_units_dutch_is_metric_even_on_a_us_phone', U.defaultUnits('nl', ['nl-NL', 'en-US']), 'metric');
+  is('test_units_dutch_is_metric_whatever_was_chosen', U.unitsFor('nl', 'us', ['en-US']), 'metric');
+  is('test_units_english_follows_the_parents_choice', [U.unitsFor('en', 'metric', ['en-US']), U.unitsFor('en', 'us', ['en-GB'])], ['metric', 'us']);
+  is('test_units_a_strange_choice_falls_back_to_the_phone', U.unitsFor('en', 'feet', ['en-US']), 'us');
+  // Planetarium: the rows that carry a measurement, in US measurements; Dutch ignores the flag
+  is('test_orbit_us_earth_is_miles_across', rowSentence(byId('earth'), 'across', false, true), 'Earth is just over seven thousand nine hundred miles across.');
+  is('test_orbit_us_earth_temperature_is_fahrenheit', rowSentence(byId('earth'), 'temp', false, true), 'On Earth it is fifty-nine degrees on average.');
+  is('test_orbit_us_mars_is_below_zero_in_fahrenheit', rowSentence(byId('mars'), 'temp', false, true), 'On Mars it is eighty-five degrees below zero on average.');
+  is('test_orbit_us_flag_leaves_dutch_metric', rowSentence(byId('mars'), 'temp', true, true), rowSentence(byId('mars'), 'temp', true));
+  is('test_orbit_us_metric_english_is_unchanged', rowSentence(byId('earth'), 'across', false, false), 'Earth is nearly thirteen thousand kilometers across.');
+  // Dierenboek: the label in digits, the spoken line in words
+  const cattle = { i: 6, n: 'Gedomesticeerd Rund', e: 'Domestic Cattle', s: 'Bos taurus', g: 'mam', f: '', fe: '', fs: '', p: '', c: '', l: 0, w: ['eu', 'as'], h: '', t: '', z: 250, x: 1, r: '', o: 500 };
+  is('test_animals_us_size_label_is_feet', sizeLabel(250, false, true), '8.2 ft');
+  is('test_animals_us_size_label_small_is_inches', sizeLabel(0.7, false, true), '0.3 in');
+  is('test_animals_us_size_label_dutch_stays_metric', sizeLabel(250, true, true), '2,5 m');
+  is('test_animals_us_pageline_says_feet_in_words', pageLine(cattle, false, true), 'Domestic Cattle. About eight feet long. Lives in Europe and Asia.');
+  is('test_animals_us_pageline_dutch_stays_metric', pageLine(cattle, true, true), "Gedomesticeerd Rund. Zo'n 2,5 m lang. Leeft in Europa en Azië.");
+
+  // the whole chain on a page: a save, a phone and the language, read by units() as the app does.
+  // Each case bundles the module afresh, because the save is read once when a page opens.
+  const store = new Map();
+  globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) };
+  const phone = (language) => Object.defineProperty(globalThis, 'navigator', { value: { language, languages: [language] }, configurable: true });
+  const page = async (saved, language, name) => {
+    store.set('cloudhopper.save.v1', JSON.stringify(saved));
+    phone(language);
+    return bundle('src/util/units.ts', name);
+  };
+  is('test_units_page_english_on_a_us_phone_is_us', (await page({ lang: 'auto' }, 'en-US', 'units-a.mjs')).units(), 'us');
+  is('test_units_page_english_on_a_british_phone_is_metric', (await page({ lang: 'auto' }, 'en-GB', 'units-b.mjs')).units(), 'metric');
+  is('test_units_page_dutch_phone_is_metric', (await page({ lang: 'auto' }, 'nl-NL', 'units-c.mjs')).units(), 'metric');
+  is('test_units_page_dutch_with_us_chosen_is_still_metric', (await page({ lang: 'nl', units: 'us' }, 'en-US', 'units-d.mjs')).units(), 'metric');
+  is('test_units_page_metric_chosen_on_a_us_phone_is_metric', (await page({ lang: 'en', units: 'metric' }, 'en-US', 'units-e.mjs')).units(), 'metric');
+  is('test_units_page_us_chosen_turns_the_twin_on', (await page({ lang: 'en', units: 'us' }, 'en-GB', 'units-f.mjs')).U('six meters', 'twenty feet'), 'twenty feet');
+  // the cleaner: a value nobody wrote goes back to 'auto' instead of reaching units()
+  store.set('cloudhopper.save.v1', JSON.stringify({ units: 'feet' }));
+  const { loadSave } = await bundle('src/util/storage.ts', 'storage-units.mjs');
+  is('test_storage_unknown_units_falls_back_to_auto', loadSave().units, 'auto');
+  store.set('cloudhopper.save.v1', JSON.stringify({ units: 7 }));
+  is('test_storage_units_of_the_wrong_type_fall_back_to_auto', loadSave().units, 'auto');
+  store.set('cloudhopper.save.v1', JSON.stringify({ units: 'us' }));
+  is('test_storage_units_us_is_kept', loadSave().units, 'us');
+  store.set('cloudhopper.save.v1', JSON.stringify({ lang: 'en' }));
+  is('test_storage_a_save_from_before_units_reads_as_auto', loadSave().units, 'auto');
+  delete globalThis.localStorage;
+  phone('nl');
+}
+
 rmSync(out, { recursive: true, force: true });
 console.log(`\n${ran - failed}/${ran} checks passed`);
 process.exit(failed ? 1 : 0);

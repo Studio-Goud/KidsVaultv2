@@ -79,6 +79,12 @@ export interface Journey {
   /** what the gauge counts, for the label beside the number */
   unit: string;
   unitNl: string;
+  /**
+   * The gauge in US measurements, for an English child on them (`src/util/units.ts`): its label,
+   * and what one of the journey's own units is in it. Left out where the gauge counts something
+   * that is not a measurement, such as years.
+   */
+  unitUs?: { unit: string; per: number };
   /** stops in order, the first at 0 and the last at 1 */
   stops: Stop[];
   /** where a `remote` picture path hangs off */

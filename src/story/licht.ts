@@ -11,6 +11,7 @@
  */
 
 import { NL, T } from '../util/lang';
+import { depthLabel, M_TO_FT, units, US } from '../util/units';
 import { ASIDES, CHAPTERS, DEPTH, ZONE_NAMES, zoneAt, type Chapter } from './lichtscript';
 import { TAU } from './look';
 import { EYE, scatter, screenX, spot, type Palette, type View } from './world';
@@ -152,6 +153,8 @@ export class Licht extends Stage {
   protected gauge(): string {
     if (this.world === 'surface') return '';
     const z = ZONE_NAMES[zoneAt(this.depth)];
+    // in feet on US measurements (src/util/units.ts); Dutch is always metric
+    if (!NL() && US()) return `${Math.round(this.depth * M_TO_FT)} feet deep · ${z.en}`;
     return `${Math.round(this.depth)} ${T('meters deep', 'meter diep')} · ${NL() ? z.nl : z.en}`;
   }
 
@@ -629,7 +632,7 @@ export class Licht extends Stage {
     ctx.font = this.font('800', 11);
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(160, 230, 255, 0.85)';
-    ctx.fillText(`CAM · 1500 m`, s.x + 8 * u, s.y + 16 * u);
+    ctx.fillText(`CAM · ${depthLabel(1500, units())}`, s.x + 8 * u, s.y + 16 * u);
     ctx.fillStyle = `rgba(255, 80, 80, ${0.5 + 0.5 * Math.sin(this.t * 4)})`;
     ctx.beginPath(); ctx.arc(s.x + s.w - 12 * u, s.y + 12 * u, 4 * u, 0, TAU); ctx.fill();
     if (this.spottedT > 0) {

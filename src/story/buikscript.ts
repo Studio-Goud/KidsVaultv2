@@ -18,6 +18,7 @@
  */
 
 import { nextPlaceIn, type Chapter as TaleChapter, type Place } from './tale';
+import { U } from '../util/units';
 
 export interface Chapter extends TaleChapter {
   id: 'bed' | 'mouth' | 'gullet' | 'stomach' | 'gut' | 'blood' | 'better';
@@ -103,7 +104,7 @@ export const CHAPTERS: Chapter[] = [
   {
     id: 'gut', title: 'The gut', titleNl: 'De darm',
     steps: [
-      { say: 'This is the gut. In a grown-up it is six meters long, all folded up in the belly.',
+      { say: U('This is the gut. In a grown-up it is six meters long, all folded up in the belly.', 'This is the gut. In a grown-up it is twenty feet long, all folded up in the belly.'),
         sayNl: 'Dit is de darm. Bij een volwassene is hij wel zes meter lang, helemaal opgevouwen in je buik.' },
       { say: 'All those little fingers take the food out of the porridge, and pass it into the blood.',
         sayNl: 'Al die kleine vingertjes halen het eten uit de pap, en geven het door aan het bloed.' },

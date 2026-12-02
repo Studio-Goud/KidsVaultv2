@@ -11,6 +11,8 @@
  * Nothing here touches the canvas, the network or the saved game.
  */
 
+import { lengthLabel, lengthSaid } from '../../util/units';
+
 export type GroupId = 'mam' | 'bir' | 'fis' | 'rep' | 'amp' | 'but' | 'ins' | 'spi' | 'sea';
 
 /** One animal, as it comes out of `public/animals/animals.json`. Short keys: there are thousands. */
@@ -166,9 +168,14 @@ export function scaleBar(animalCm: number, childCm: number, boxPx: number, child
   };
 }
 
-/** A length the way you would say it: millimetres, centimetres or metres, never all three. */
-export function sizeLabel(cm: number, nl: boolean): string {
+/**
+ * A length the way you would say it: millimetres, centimetres or metres, never all three. In
+ * English on US measurements it is inches under two feet and feet above (`src/util/units.ts`);
+ * Dutch is always metric, whatever `us` says.
+ */
+export function sizeLabel(cm: number, nl: boolean, us = false): string {
   if (!cm) return nl ? 'onbekend' : 'not known';
+  if (us && !nl) return lengthLabel(cm / 100, 'us');
   if (cm < 1) return `${Math.round(cm * 10)} mm`;
   if (cm < 100) {
     const v = cm < 10 ? Math.round(cm * 10) / 10 : Math.round(cm);
@@ -294,9 +301,11 @@ export const STATUS_TONE: Record<string, string> = {
  * where it lives. The page shows a great deal more, but a child who cannot read gets the one
  * line that matters, in the order the page is laid out.
  */
-export function pageLine(a: Animal, nl: boolean): string {
+export function pageLine(a: Animal, nl: boolean, us = false): string {
   const parts = [nl ? a.n : a.e];
-  if (a.z) parts.push(nl ? `Zo'n ${sizeLabel(a.z, true)} lang` : `About ${sizeLabel(a.z, false)} long`);
+  // in US measurements the length is said in words, "About two and a half feet long": "2.5 ft"
+  // is read out by a voice as letters
+  if (a.z) parts.push(nl ? `Zo'n ${sizeLabel(a.z, true)} lang` : us ? `About ${lengthSaid(a.z / 100, 'us', false)} long` : `About ${sizeLabel(a.z, false)} long`);
   const conts = a.w.map(c => (nl ? CONTINENT_NL : CONTINENT_EN)[c]).filter(Boolean);
   if (conts.length) parts.push(nl ? `Leeft in ${joinNames(conts, true)}` : `Lives in ${joinNames(conts, false)}`);
   return parts.join('. ') + '.';

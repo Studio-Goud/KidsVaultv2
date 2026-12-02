@@ -13,10 +13,16 @@
  * under a hundred, fives under a thousand, hundreds and then thousands above that) are a product
  * decision about what a child can hold in one breath, not a measurement.
  *
+ * In English with US measurements (`src/util/units.ts`) the temperature is said in Fahrenheit and
+ * the earth's width in miles, converted first and then rounded the same way as everything else
+ * here, so a row sounds the same in either system. The widths of the other worlds are said as
+ * times the earth, which needs no unit at all.
+ *
  * Kept apart from the drawing so the tests can read it without a browser.
  */
 
 import { numberWord } from '../numbers/numberwords';
+import { KM_TO_MI, toF } from '../../util/units';
 import type { Body } from './bodies';
 
 /** The rows a world's table has, top to bottom, in the order `explore.ts` draws them. */
@@ -78,8 +84,12 @@ function on(b: Body, nl: boolean): string {
   return nl ? b.nameNl : b.name;
 }
 
-/** The sentence for one row of a world's table, in the language asked for. */
-export function rowSentence(b: Body, row: Row, nl: boolean): string {
+/**
+ * The sentence for one row of a world's table, in the language asked for. `us` is US
+ * measurements, and only means anything in English: Dutch is always metric.
+ */
+export function rowSentence(b: Body, row: Row, nl: boolean, us = false): string {
+  const usNow = us && !nl;
   const star = b.kind === 'star';
   switch (row) {
     case 'day': {
@@ -100,15 +110,16 @@ export function rowSentence(b: Body, row: Row, nl: boolean): string {
       return nl ? `Een jaar op ${on(b, nl)} duurt ${q} ${unit}.` : `A year on ${on(b, nl)} lasts ${q} ${unit}.`;
     }
     case 'temp': {
-      const q = saidAs(b.tempC, nl);
+      const t = usNow ? toF(b.tempC) : b.tempC;
+      const q = saidAs(t, nl);
       if (star) return nl ? `Aan het oppervlak van de zon is het ${q} graden.` : `At the surface of the Sun it is ${q} degrees.`;
-      const below = b.tempC < 0 ? (nl ? ' onder nul' : ' below zero') : '';
+      const below = t < 0 ? (nl ? ' onder nul' : ' below zero') : '';
       return nl ? `Op ${on(b, nl)} is het gemiddeld ${q} graden${below}.` : `On ${on(b, nl)} it is ${q} degrees${below} on average.`;
     }
     case 'across': {
       if (b.id === 'earth') {
-        const q = saidAs(b.diameter, nl);
-        return nl ? `De aarde is ${q} kilometer breed.` : `Earth is ${q} kilometers across.`;
+        const q = saidAs(usNow ? b.diameter * KM_TO_MI : b.diameter, nl);
+        return nl ? `De aarde is ${q} kilometer breed.` : `Earth is ${q} ${usNow ? 'miles' : 'kilometers'} across.`;
       }
       const ratio = b.diameter / EARTH_KM;
       const s = subject(b, nl);

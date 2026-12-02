@@ -28,6 +28,7 @@ import {
   type Animal, type GroupId,
 } from './rules';
 import { speakLine } from '../../platform/voice';
+import { US } from '../../util/units';
 import { unlockAudio } from '../../util/audio';
 import { simpleNow } from '../../platform/who';
 import { ui } from '../../platform/uisfx';
@@ -859,7 +860,7 @@ export class AnimalBook {
     const u = this.u();
     const pad = 16 * u;
     const inner = this.w - pad * 2;
-    const top = this.header(nameOf(a), otherName(a), pageLine(a, NL()));
+    const top = this.header(nameOf(a), otherName(a), pageLine(a, NL(), US()));
 
     // Turned sideways there is twice the width and half the height, so the photograph and the
     // names take one column and the cards take the other. One page down the middle of a laptop
@@ -1004,7 +1005,7 @@ export class AnimalBook {
     ctx.textAlign = 'left';
     ctx.fillStyle = INK;
     ctx.font = this.font('900', 22);
-    ctx.fillText(a.z ? sizeLabel(a.z, nl) : T('not known', 'onbekend'), x + 14 * u, y + 52 * u);
+    ctx.fillText(a.z ? sizeLabel(a.z, nl, US()) : T('not known', 'onbekend'), x + 14 * u, y + 52 * u);
     if (a.z && !a.x) {
       ctx.fillStyle = SOFT;
       ctx.font = this.font('700', 11);

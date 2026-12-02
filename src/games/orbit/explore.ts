@@ -12,6 +12,7 @@ import { moonsOf, type Body, type Moon } from './bodies';
 import { drawBody } from './draw';
 import { drawPhoto, moonPhoto } from '../../platform/planetphoto';
 import { NL, T } from '../../util/lang';
+import { KM_TO_MI, toF, US } from '../../util/units';
 import { rowsFor, type Row } from './words';
 
 type Ctx = CanvasRenderingContext2D;
@@ -30,8 +31,17 @@ export function yearLabel(days: number): string {
   return `${(days / 365.25).toFixed(days < 4000 ? 1 : 0)} ${T('Earth years', 'aardse jaren')}`;
 }
 
+/** In Fahrenheit for an English child on US measurements (`src/util/units.ts`), Celsius otherwise. */
 export function tempLabel(c: number): string {
-  return `${c > 0 ? '+' : ''}${c} °C`;
+  const us = US();
+  const v = Math.round(us ? toF(c) : c);
+  return `${v > 0 ? '+' : ''}${v} °${us ? 'F' : 'C'}`;
+}
+
+/** A width in kilometres, or in miles on US measurements, with the language's own thousands mark. */
+export function widthLabel(km: number): string {
+  if (US()) return `${Math.round(km * KM_TO_MI).toLocaleString('en-US')} mi`;
+  return `${Math.round(km).toLocaleString(NL() ? 'nl-NL' : 'en-GB')} km`;
 }
 
 export interface ExploreView {
@@ -78,7 +88,7 @@ export function drawExplore(
   // the numbers
   // A star has no year and no moons, so it is asked different questions: what goes round it, and
   // how hot the surface you are looking at actually is.
-  const km = `${body.diameter.toLocaleString(NL() ? 'nl-NL' : 'en-GB')} km`;
+  const km = widthLabel(body.diameter);
   const cell: Record<Row, [string, string]> = {
     day: body.kind === 'star' ? [T('One turn', 'Een omwenteling'), dayLabel(body.dayHours)] : [T('One day', 'Een dag'), dayLabel(body.dayHours)],
     year: [T('One year', 'Een jaar'), yearLabel(body.yearDays)],
@@ -136,7 +146,7 @@ export function drawExplore(
 
   // whichever card is open: the planet's own line, or the moon you tapped
   const card = openMoon
-    ? `${NL() ? openMoon.nameNl : openMoon.name} · ${Math.round(openMoon.diameter).toLocaleString(NL() ? 'nl-NL' : 'en-GB')} km · ${NL() ? openMoon.factNl : openMoon.fact}`
+    ? `${NL() ? openMoon.nameNl : openMoon.name} · ${widthLabel(openMoon.diameter)} · ${NL() ? openMoon.factNl : openMoon.fact}`
     : (NL() ? body.factNl : body.fact);
   ctx.textAlign = 'center';
   const cardY = h - 34 * u;

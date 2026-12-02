@@ -119,11 +119,14 @@ async function letterbos() {
   // Planetarium says a row of its table as a sentence it builds from the number; the sentences
   // are not literals in the source, so they are built here the same way (src/games/orbit/words.ts)
   const planets = L.EXPLORE_WORLDS.flatMap(b => L.rowsFor(b).map(r => L.rowSentence(b, r, LANG === 'nl')));
+  // and in English once more in US measurements, for the rows that carry one (src/util/units.ts)
+  const planetsUs = LANG === 'en' ? L.EXPLORE_WORLDS.flatMap(b => L.rowsFor(b).map(r => L.rowSentence(b, r, false, true))) : [];
   if (LANG === 'en') {
     // the Dutch words and sounds stay Dutch in the English app; only the talk around them changes
     return [
       ...Array.from({ length: 12 }, (_, i) => `Find ${i + 1} fossils first.`),
       ...planets,
+      ...planetsUs,
       // last, so that if the credit runs out it is the animal names that wait
       ...animals.map(x => x.e),
     ];
@@ -167,6 +170,10 @@ function harvest(extra = []) {
         const name = n.name.getText(sf);
         if (n.parent.properties.some(pr => pr.name && pr.name.getText(sf) === `${name}Nl`)) lines.add(n.initializer.text);
       }
+      // English with an American twin, `U('six meters', 'about twenty feet')` (src/util/units.ts):
+      // both halves are said, depending on what the parent chose, so both are recorded
+      if (LANG === 'en' && ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'U'
+        && n.arguments.length === 2) for (const a of n.arguments) if (lit(a)) lines.add(a.text);
       // `NL() ? 'Dutch' : 'English'`, and the same with a plain `nl` flag
       if (ts.isConditionalExpression(n)
         && ((ts.isCallExpression(n.condition) && n.condition.expression.getText(sf) === 'NL')

@@ -18,6 +18,7 @@
  */
 
 import type { Journey, Stop } from '../journey/types';
+import { CM_PER_IN, U } from '../util/units';
 import { brain, gut, heart, lungs, stomach, teeth, voice } from './bodyart';
 
 const at = (i: number, n: number): number => i / (n - 1);
@@ -125,7 +126,7 @@ const S: Array<Omit<Stop, 'at'>> = [
     say: 'Your gut is a very long tube, folded up. This is where your body takes the good out of your food.',
     sayNl: 'Je darmen zijn een heel lange, opgevouwen buis. Hier haalt je lijf het goede uit je eten.',
     more: [
-      { say: 'In a grown-up the small intestine is about six meters long.',
+      { say: U('In a grown-up the small intestine is about six meters long.', 'In a grown-up the small intestine is about twenty feet long.'),
         sayNl: 'Bij een volwassene is de dunne darm zo’n zes meter lang.' },
       { say: 'What you eat today takes a day or two to go all the way through.',
         sayNl: 'Wat je vandaag eet, is pas na een dag of twee helemaal door je darmen.' },
@@ -165,6 +166,6 @@ export const BODY: Journey = {
   closing: 'From the top of your head to your toes. And all of it is working at once, all day long, right now too.',
   closingNl: 'Van je kruin tot je tenen. En dat werkt allemaal tegelijk, de hele dag, ook nu.',
   craft: 'pod', axis: 'down',
-  unit: 'cm from the top', unitNl: 'cm vanaf je kruin',
+  unit: 'cm from the top', unitNl: 'cm vanaf je kruin', unitUs: { unit: 'inches from the top', per: 1 / CM_PER_IN },
   stops: S.map((s, i) => ({ ...s, at: at(i, S.length) })),
 };

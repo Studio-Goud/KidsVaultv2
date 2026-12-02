@@ -13,7 +13,8 @@
  * see it from inside: a tunnel going down, a cave with a pool in it.
  */
 
-import { T } from '../util/lang';
+import { NL, T } from '../util/lang';
+import { CM_PER_IN, US } from '../util/units';
 import { drawGuide } from '../platform/guide';
 import { isSpeaking } from '../platform/voice';
 import { ASIDES, CHAPTERS, CHEW_GAP, CHEWS, GERMS, KNEAD_GAP, SQUEEZE, SWIPE_MIN, type Chapter } from './buikscript';
@@ -118,7 +119,8 @@ export class Buik extends Stage {
   }
 
   protected gauge(): string {
-    if (this.scene === 'gullet') return `${Math.round(this.down_ * 25)} cm`;
+    // inches on US measurements (src/util/units.ts); Dutch is always metric
+    if (this.scene === 'gullet') return !NL() && US() ? `${Math.round((this.down_ * 25) / CM_PER_IN)} in` : `${Math.round(this.down_ * 25)} cm`;
     return '';
   }
 

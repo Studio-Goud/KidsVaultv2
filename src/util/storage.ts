@@ -6,6 +6,11 @@ export interface SaveData {
   music: boolean;
   haptics: boolean;
   lang: 'nl' | 'en' | 'auto';
+  /**
+   * Metric or US measurements, for the English half only (`src/util/units.ts`). 'auto' is the
+   * default: US on an American phone speaking English, metric everywhere else.
+   */
+  units: 'metric' | 'us' | 'auto';
   tutorialSeen: boolean;
   coins: number;
   upgrades: Record<string, number>;
@@ -85,7 +90,7 @@ const KEY = 'cloudhopper.save.v1';
 const LEGACY_KEY = 'wolkenhaven.save.v2';
 
 const defaults = (): SaveData => ({
-  levels: {}, sound: true, radio: true, music: true, haptics: true, lang: 'auto', tutorialSeen: false,
+  levels: {}, sound: true, radio: true, music: true, haptics: true, lang: 'auto', units: 'auto', tutorialSeen: false,
   coins: 0, upgrades: {}, levelsPlayed: 0, lastAdAt: 0, totalLanded: 0, wxOpen: false, buildHintSeen: false,
   taught: [], skills: {}, topics: {},
   family: { children: [], playing: '', used: {}, log: {}, picker: true, gate: { code: '', wrong: 0, until: 0 } },
@@ -158,6 +163,7 @@ export function loadSave(): SaveData {
       topics: rec(got.topics) ? got.topics : d.topics,
       taught: arr(got.taught, d.taught).filter((x): x is string => typeof x === 'string'),
       lang: got.lang === 'nl' || got.lang === 'en' ? got.lang : 'auto',
+      units: got.units === 'metric' || got.units === 'us' ? got.units : 'auto',
       family: {
         children: arr(fam.children, d.family.children),
         used: (rec(fam.used) ? fam.used : d.family.used) as SaveData['family']['used'],

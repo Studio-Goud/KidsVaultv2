@@ -23,6 +23,7 @@ import { chunkyButton } from '../../render/look';
 import { paintSpace } from './paint';
 import { orbit as osfx } from './orbitsfx';
 import { NL, T } from '../../util/lang';
+import { US } from '../../util/units';
 import { forgetLine, speakLine } from '../../platform/voice';
 
 type Ctx = CanvasRenderingContext2D;
@@ -533,7 +534,7 @@ export class Orbit {
     if (this.mode === 'missions') return this.missions.spoken();
     if (this.mode === 'explore') {
       const b = EXPLORE_WORLDS[this.exploreIndex];
-      if (this.openRow) return rowSentence(b, this.openRow, NL());
+      if (this.openRow) return rowSentence(b, this.openRow, NL(), US());
       if (this.openMoon) return `${NL() ? this.openMoon.nameNl : this.openMoon.name}. ${NL() ? this.openMoon.factNl : this.openMoon.fact}`;
       return `${nameOf(b)}. ${factOf(b)}`;
     }

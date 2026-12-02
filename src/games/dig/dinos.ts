@@ -9,6 +9,8 @@
  * All coordinates sit in a 0..1 box with y downwards. Every animal faces left.
  */
 
+import { U } from '../../util/units';
+
 export type HeadKind = 'jaws' | 'small' | 'frill' | 'bill' | 'beak';
 export type Crest = 'plates' | 'spikes' | 'tube' | 'horns' | 'club' | 'wings';
 export type Era = 'triassic' | 'jurassic' | 'cretaceous';
@@ -67,7 +69,7 @@ export const DINOS: Dino[] = [
       { hip: [0.42, 0.50], foot: [0.36, 0.62], thick: 0.022 },
     ],
     skin: '#6f8250', belly: '#c6c08a',
-    fact: 'Twelve meters long, with teeth the size of bananas.',
+    fact: U('Twelve meters long, with teeth the size of bananas.', 'About forty feet long, with teeth the size of bananas.'),
     factNl: 'Twaalf meter lang, met tanden zo groot als bananen.',
     era: 'cretaceous', maFrom: 68, maTo: 66, lengthM: 12, hardness: 0.55,
   },
@@ -114,7 +116,7 @@ export const DINOS: Dino[] = [
       { hip: [0.42, 0.58], foot: [0.41, 0.86], thick: 0.048 },
     ],
     skin: '#7f8560', belly: '#c8c8a4',
-    fact: 'Twenty-six meters long, and most of that was neck and tail.',
+    fact: U('Twenty-six meters long, and most of that was neck and tail.', 'About eighty-five feet long, and most of that was neck and tail.'),
     factNl: 'Zesentwintig meter lang, en dat was vooral nek en staart.',
     era: 'jurassic', maFrom: 154, maTo: 152, lengthM: 26, hardness: 0.45,
   },

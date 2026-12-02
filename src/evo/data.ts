@@ -24,6 +24,7 @@
  */
 
 import type { Body } from './body';
+import { U } from '../util/units';
 
 export type Early = 'cell' | 'nucleus' | 'many';
 export type Scene = 'vent' | 'sea' | 'silurian' | 'reef' | 'shallows' | 'swamp' | 'dunes' | 'night' | 'trees' | 'forest' | 'savanna' | 'camp' | 'cave' | 'now';
@@ -299,7 +300,7 @@ export const STOPS: Stop[] = [
     lines: [
       { say: 'This is Lucy. She walked upright, on two legs, just like you.',
         sayNl: 'Dit is Lucy. Zij liep rechtop, op twee benen, net als jij.' },
-      { say: 'She was only a bit taller than a meter. Tap her, and she walks. Look at her footprints.',
+      { say: U('She was only a bit taller than a meter. Tap her, and she walks. Look at her footprints.', 'She was only about three and a half feet tall. Tap her, and she walks. Look at her footprints.'),
         sayNl: 'Ze was maar iets groter dan een meter. Tik op haar, dan loopt ze. Kijk naar haar voetstappen.' },
     ],
   },

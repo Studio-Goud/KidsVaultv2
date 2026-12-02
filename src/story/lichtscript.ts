@@ -17,6 +17,7 @@
  */
 
 import { nextPlaceIn, type Chapter as TaleChapter, type Place } from './tale';
+import { U } from '../util/units';
 
 export interface Chapter extends TaleChapter {
   id: 'boat' | 'reef' | 'twilight' | 'dark' | 'angler' | 'up';
@@ -84,7 +85,7 @@ export const CHAPTERS: Chapter[] = [
   {
     id: 'twilight', title: 'The twilight zone', titleNl: 'De schemerzone',
     steps: [
-      { say: 'Five hundred meters down. It is dim here, like just after sunset.',
+      { say: U('Five hundred meters down. It is dim here, like just after sunset.', 'Sixteen hundred feet down. It is dim here, like just after sunset.'),
         sayNl: 'Vijfhonderd meter diep. Het is hier heel schemerig, bijna donker.' },
       { say: 'Do you see the fish with little lights? They are lanternfish. They make their own light.',
         sayNl: 'Zie je die visjes met lichtjes? Dat zijn lantaarnvissen. Ze maken zelf licht.' },
@@ -105,9 +106,9 @@ export const CHAPTERS: Chapter[] = [
   {
     id: 'dark', title: 'The midnight zone', titleNl: 'De middernachtzone',
     steps: [
-      { say: 'Fifteen hundred meters. Here it is always night. The whale has gone on, into the deep.',
+      { say: U('Fifteen hundred meters. Here it is always night. The whale has gone on, into the deep.', 'Five thousand feet. Here it is always night. The whale has gone on, into the deep.'),
         sayNl: 'Vijftienhonderd meter. Hier is het altijd nacht. De potvis is verder gezwommen, de diepte in.' },
-      { say: 'The water here is only four degrees, as cold as the fridge.',
+      { say: U('The water here is only four degrees, as cold as the fridge.', 'The water here is only about forty degrees, as cold as the fridge.'),
         sayNl: 'Het water is hier maar vier graden, zo koud als in de koelkast.' },
       { say: 'Switch the lamps on. Tap the lamp.',
         sayNl: 'Doe de lampen aan. Tik op de lamp.' },
