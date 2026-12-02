@@ -17,7 +17,7 @@
  */
 
 import {
-  easeInOut, easeOutCubic, glassPanel, handCursor, hexA, roundRectPath, type Ctx,
+  easeInOut, easeOutCubic, glassPanel, handCursor, hexA, type Ctx,
 } from '../render/look';
 import { drawGuide } from './guide';
 import { say } from './voice';
@@ -271,7 +271,10 @@ const centre = (s: Spot): { x: number; y: number } =>
 
 function holePath(ctx: Ctx, s: Spot, u: number, grow = 0): void {
   if ('w' in s) {
-    roundRectPath(ctx, s.x - grow, s.y - grow, s.w + grow * 2, s.h + grow * 2, 14 * u);
+    // added to the path, not begun anew: roundRectPath() in look.ts starts a fresh path, which threw the
+    // scrim's outer rectangle away, so a rectangular spot dimmed only itself and lit everything else
+    const g = grow;
+    ctx.roundRect(s.x - g, s.y - g, s.w + g * 2, s.h + g * 2, Math.min(14 * u, (s.w + g * 2) / 2, (s.h + g * 2) / 2));
   } else {
     ctx.moveTo(s.x + (s.r ?? 40 * u) + grow, s.y);
     ctx.arc(s.x, s.y, (s.r ?? 40 * u) + grow, 0, Math.PI * 2);

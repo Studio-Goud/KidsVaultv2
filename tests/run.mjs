@@ -3340,7 +3340,8 @@ const group = name => console.log(`\n${name}`);
     nightwatch: 'nightwatch/nightsfx', numbers: 'numbers/numbersfx', orbit: 'orbit/orbitsfx', puffball: 'puffball/puffsfx',
     rhythm: 'rhythm/chimesfx', seasons: 'seasons/seasonsfx', tidepool: 'tidepool/tidesfx',
     kiekeboe: 'kiekeboe/kiekeboesfx', vingerverf: 'vingerverf/vingerverfsfx', rijmbos: 'rijmbos/rijmsfx', trommel: 'trommel/trommelsfx',
-    liedje: 'liedje/liedjesfx', knikkerbaan: 'knikkerbaan/knikkersfx', schaduw: 'schaduw/schaduwsfx', postbode: 'postbode/postbodesfx' };
+    liedje: 'liedje/liedjesfx', knikkerbaan: 'knikkerbaan/knikkersfx', schaduw: 'schaduw/schaduwsfx', postbode: 'postbode/postbodesfx',
+    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx' };
   const text = g => g === 'cloudhopper' ? readFileSync('src/util/audio.ts', 'utf8')
     : g === 'ui' ? readFileSync('src/platform/uisfx.ts', 'utf8')
     : g === 'reis' || g === 'diepzee' || g === 'dino' || g === 'lichaam' ? readFileSync('src/journey/journeysfx.ts', 'utf8')
@@ -4655,6 +4656,384 @@ const group = name => console.log(`\n${name}`);
   is('test_storage_a_save_from_before_units_reads_as_auto', loadSave().units, 'auto');
   delete globalThis.localStorage;
   phone('nl');
+}
+
+// ---------------------------------------------------------------- legpuzzel
+{
+  const m = await bundle('src/games/legpuzzel/model.ts', 'legpuzzelmodel.mjs');
+  group('Legpuzzel - a jigsaw that clicks together');
+  is('test_legpuzzel_eight_pictures_eight_levels', [m.SCENES.length, m.LEVELS.length, new Set(m.LEVELS.map(l => l.scene)).size], [8, 8, 8]);
+  const counts = m.LEVELS.map(m.pieceCount);
+  is('test_legpuzzel_ladder_grows_from_four_to_thirty', [counts[0], counts[counts.length - 1], counts.every((c, i) => i === 0 || c > counts[i - 1])], [4, 30, true]);
+  is('test_legpuzzel_outlines_go_before_the_picture_does', m.LEVELS.map(l => l.outlines).join() === 'true,true,true,false,false,false,false,false'
+    && m.LEVELS.every((l, i) => i === 0 || l.ghost <= m.LEVELS[i - 1].ghost), true);
+  is('test_legpuzzel_only_the_top_levels_turn', m.LEVELS.map(l => l.rotate), [false, false, false, false, false, false, true, true]);
+  is('test_legpuzzel_simple_shape_two_three_then_four', [0, 1, 2, 3, 9].map(k => m.pieceCount(m.simpleLevel(k))), [2, 3, 4, 4, 4]);
+  is('test_legpuzzel_simple_shape_has_outlines_and_no_turning', [0, 1, 2].every(k => { const l = m.simpleLevel(k); return l.outlines && !l.rotate && l.ghost >= 0.5; }), true);
+
+  // the cut: neighbours fit, the outside is straight
+  const P = m.cut(6, 5, 42);
+  is('test_legpuzzel_cut_gives_every_cell_one_piece', [P.length, new Set(P.map(p => `${p.col},${p.row}`)).size], [30, 30]);
+  is('test_legpuzzel_cut_outside_is_straight', P.every(p => (p.row === 0) === (p.top === 0) && (p.col === 5) === (p.right === 0) && (p.row === 4) === (p.bottom === 0) && (p.col === 0) === (p.left === 0)), true);
+  const at = (c, r) => P[r * 6 + c];
+  is('test_legpuzzel_cut_knob_meets_hole', P.every(p => (p.col === 5 || p.right === -at(p.col + 1, p.row).left) && (p.row === 4 || p.bottom === -at(p.col, p.row + 1).top)), true);
+  is('test_legpuzzel_cut_counts_edges_and_corners', [P.filter(p => p.edge).length, P.filter(p => p.corner).length], [18, 4]);
+  is('test_legpuzzel_cut_same_seed_same_cut', JSON.stringify(m.cut(4, 3, 7)) === JSON.stringify(m.cut(4, 3, 7)), true);
+  // the shapes themselves: a piece's bottom, walked backwards, is the piece below's top
+  const pts = (p, cw, ch, ox, oy) => m.piecePath(p, cw, ch, 1).segs.map(s => `${Math.round((s.x + ox) * 100)},${Math.round((s.y + oy) * 100)}`);
+  const shared = P.filter(p => p.row < 4).every(p => {
+    const mine = pts(p, 50, 40, p.col * 50, p.row * 40), below = at(p.col, p.row + 1);
+    const theirs = new Set(pts(below, 50, 40, below.col * 50, below.row * 40));
+    // the bottom side's points other than its last corner all lie on the neighbour's outline
+    const n = p.bottom === 0 ? 1 : 5, first = (p.top === 0 ? 1 : 5) + (p.right === 0 ? 1 : 5);
+    return mine.slice(first, first + n - 1).every(q => theirs.has(q));
+  });
+  is('test_legpuzzel_neighbours_share_one_outline', shared, true);
+  const closes = P.every(p => { const s = m.piecePath(p, 50, 40, 1).segs; const e = s[s.length - 1]; return Math.abs(e.x) < 1e-9 && Math.abs(e.y) < 1e-9; });
+  is('test_legpuzzel_piece_outline_closes', closes, true);
+  is('test_legpuzzel_knobs_stay_inside_their_margin', P.every(p => m.piecePath(p, 50, 40, 1).segs.every(s =>
+    [s.x, s.c1x, s.c2x].every(x => x >= -40 * m.KNOB_OUT - 1e-6 && x <= 50 + 40 * m.KNOB_OUT + 1e-6)
+    && [s.y, s.c1y, s.c2y].every(y => y >= -40 * m.KNOB_OUT - 1e-6 && y <= 40 + 40 * m.KNOB_OUT + 1e-6))), true);
+
+  // the table: every loose piece has a place of its own, off the board and out of every corner
+  const screens = [[320, 568], [390, 844], [440 - 0, 956 - 95], [844 - 118, 390 - 21], [834, 1112], [1024, 700]];
+  const tableOk = (w, h, l, eye) => {
+    const L = m.layoutFor(w, h, l.cols, l.rows, l.knob, eye, l.rotate);
+    const keep = m.keepOuts(w, h, eye);
+    const b = L.board;
+    const inside = r => r.x >= 0 && r.y >= 0 && r.x + r.w <= w && r.y + r.h <= h;
+    return L.slots.length === l.cols * l.rows && inside(b)
+      && L.slots.every(s => inside(s) && !m.overlaps(s, b) && keep.every(k => !m.overlaps(s, k, 1)))
+      && L.slots.every((s, i) => L.slots.every((t, j) => i === j || !m.overlaps(s, t, 0.5)))
+      && keep.every(k => !m.overlaps(b, k));
+  };
+  is('test_legpuzzel_tray_fits_every_level_on_every_screen', screens.every(([w, h]) => m.LEVELS.every(l => tableOk(w, h, l, true))), true);
+  is('test_legpuzzel_tray_fits_the_simple_shape_on_every_screen', screens.every(([w, h]) => [0, 1, 2].every(k => tableOk(w, h, m.simpleLevel(k), false))), true);
+  is('test_legpuzzel_loose_pieces_are_not_tiny', screens.every(([w, h]) => m.LEVELS.every(l => m.layoutFor(w, h, l.cols, l.rows, l.knob, true, l.rotate).scale >= 0.4)), true);
+  const show = screens.map(([w, h]) => m.showcase(w, h));
+  is('test_legpuzzel_end_card_beside_the_board_and_on_screen', show.every((s, i) => { const [w, h] = screens[i]; return !m.overlaps(s.board, s.card) && s.card.x >= 0 && s.card.y >= 60 && s.card.x + s.card.w <= w && s.card.y + s.card.h <= h && s.card.h >= 150; }), true);
+
+  // letting go
+  const l1 = m.LEVELS[0], L1 = m.layoutFor(390, 844, 2, 2, l1.knob, true), c0 = m.cut(2, 2, 3);
+  const mid = (p) => { const r = m.cellRect(L1, p); return [r.x + r.w / 2, r.y + r.h / 2]; };
+  const [x0, y0] = mid(c0[0]), [x3, y3] = mid(c0[3]);
+  is('test_legpuzzel_drop_near_its_place_snaps', m.dropAt(L1, c0[0], x0 + 8, y0 - 6, 0, l1, false), 'snap');
+  is('test_legpuzzel_drop_on_another_place_is_wrong', m.dropAt(L1, c0[0], x3, y3, 0, l1, false), 'wrong');
+  is('test_legpuzzel_drop_beside_the_board_is_sorting', m.dropAt(L1, c0[0], 20, 800, 0, l1, false), 'back');
+  is('test_legpuzzel_drop_turned_in_its_place_asks_to_turn', [m.dropAt(L1, c0[0], x0, y0, 1, l1, false), m.dropAt(L1, c0[0], x0, y0, 4, l1, false)], ['turned', 'snap']);
+  is('test_legpuzzel_simple_drop_anywhere_on_the_board_glides_home', m.dropAt(L1, c0[0], x3, y3, 0, l1, true), 'snap');
+  is('test_legpuzzel_simple_drop_far_away_goes_back', m.dropAt(L1, c0[0], 20, 830, 0, l1, true), 'back');
+
+  // the deal and the hint
+  const P4 = m.cut(4, 3, 9);
+  const slots = m.deal(P4, () => 0.37, true);
+  is('test_legpuzzel_deal_gives_every_piece_its_own_slot', new Set(slots).size, 12);
+  is('test_legpuzzel_edge_pieces_lie_nearest', P4.filter(p => p.edge).every(p => slots[p.i] < P4.filter(q => q.edge).length), true);
+  is('test_legpuzzel_turns_only_where_turning', [m.turns(10, Math.random, false).every(r => r === 0), m.turns(200, Math.random, true).some(r => r > 0)], [true, true]);
+  const none = P4.map(() => false);
+  is('test_legpuzzel_hint_starts_at_a_corner_when_edges_first', P4[m.hintPiece(P4, none, 4, true)].corner, true);
+  const one = none.slice(); one[0] = true;
+  const h1 = P4[m.hintPiece(P4, one, 4, true)];
+  is('test_legpuzzel_hint_next_to_a_placed_edge_piece', h1.edge && Math.abs(h1.col - 0) + Math.abs(h1.row - 0) === 1, true);
+  is('test_legpuzzel_hint_none_when_done', m.hintPiece(P4, P4.map(() => true), 4, true), -1);
+  is('test_legpuzzel_stars_from_wrong_drops', [m.starsFor(0, 12), m.starsFor(2, 12), m.starsFor(4, 12), m.starsFor(9, 12)], [3, 3, 2, 1]);
+  is('test_legpuzzel_locked_line_names_the_puzzle_before', [m.lockedLine(3, true), m.lockedLine(3, false)], ['Eerst puzzel 3 afmaken, dan gaat deze open.', 'Finish puzzle 3 first, then this one opens.']);
+  is('test_legpuzzel_no_exclamation_in_any_name', m.SCENES.every(s => !/!/.test(s.name + s.nameNl)), true);
+}
+
+// ---------------------------------------------------------------- vormpuzzel
+{
+  const m = await bundle('src/games/vormpuzzel/model.ts', 'vormpuzzelmodel.mjs');
+  group('Vormpuzzel - shapes into a silhouette, like a tangram');
+  const ALL = [m.SIMPLE_LEVEL, ...m.LEVELS];
+  const puzzles = ALL.flatMap(L => L.puzzles.map(pz => ({ L, pz })));
+  const slotsOk = pz => { try { m.slotsOf(pz); return true; } catch { return false; } };
+  is('test_vormpuzzel_every_piece_is_a_shape_of_its_kind', puzzles.filter(({ pz }) => !slotsOk(pz)).map(({ pz }) => pz.id), []);
+  // the silhouette is the union of its solution: the pieces must not overlap anywhere
+  const overlapping = puzzles.filter(({ pz }) => {
+    const s = m.slotsOf(pz).map(x => m.outlineOf(x));
+    for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) if (m.overlapArea(s[i], s[j]) > 1e-6) return true;
+    return false;
+  }).map(({ pz }) => pz.id);
+  is('test_vormpuzzel_solution_pieces_never_overlap', overlapping, []);
+  // and, counted another way, the area covered is exactly the area of the pieces: sampled on a fine grid
+  const inside = (pt, poly) => {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i], b = poly[j];
+      if ((a.y > pt.y) !== (b.y > pt.y) && pt.x < ((b.x - a.x) * (pt.y - a.y)) / (b.y - a.y) + a.x) c = !c;
+    }
+    return c;
+  };
+  const filledExactly = ({ pz }) => {
+    const slots = m.slotsOf(pz), outs = slots.map(x => m.outlineOf(x, 96));
+    const b = m.boundsOf(slots), step = 0.02;
+    let once = 0, twice = 0;
+    for (let x = b.x0 + step / 2; x < b.x1; x += step) for (let y = b.y0 + step / 2; y < b.y1; y += step) {
+      const n = outs.filter(o => inside({ x, y }, o)).length;
+      if (n >= 1) once++;
+      if (n >= 2) twice++;
+    }
+    const area = outs.reduce((a, o) => a + m.areaOf(o), 0);
+    return twice === 0 && Math.abs(once * step * step - area) / area < 0.02;
+  };
+  is('test_vormpuzzel_pieces_fill_the_silhouette_exactly_once', puzzles.filter(p => !filledExactly(p)).map(({ pz }) => pz.id), []);
+  is('test_vormpuzzel_every_silhouette_is_one_shape', puzzles.filter(({ pz }) => !m.inOnePiece(m.slotsOf(pz))).map(({ pz }) => pz.id), []);
+  is('test_vormpuzzel_simple_puzzles_have_three_or_four_big_pieces', m.SIMPLE_PUZZLES.every(pz => pz.pieces.length >= 3 && pz.pieces.length <= 4), true);
+  is('test_vormpuzzel_simple_shape_turns_nothing_and_takes_any_stand', [m.SIMPLE_LEVEL.turn, m.SIMPLE_LEVEL.mirror, m.SIMPLE_LEVEL.lines], [0, false, true]);
+  const sorted = a => [...a].sort().join();
+  is('test_vormpuzzel_last_level_is_the_seven_tangram_pieces', m.LEVELS[4].puzzles.every(pz => sorted(pz.pieces.map(q => q.kind)) === sorted(m.TANGRAM)), true);
+  is('test_vormpuzzel_last_level_has_no_lines', m.LEVELS[4].lines, false);
+  is('test_vormpuzzel_mirror_level_always_has_a_parallelogram', m.LEVELS[3].puzzles.every(pz => pz.pieces.some(q => q.kind === 'pa')), true);
+  is('test_vormpuzzel_ladder_lines_then_outline_then_turn_then_mirror',
+    m.LEVELS.map(L => [L.lines, L.turn, L.mirror]), [[true, 0, false], [false, 0, false], [true, 2, false], [true, 1, true], [false, 1, true]]);
+
+  // every deal can be solved with the level's own taps: a full matching of pieces to places exists
+  const solvable = (pieces, slots, L) => {
+    const used = slots.map(() => false);
+    const go = i => {
+      if (i === pieces.length) return true;
+      for (let k = 0; k < slots.length; k++) if (!used[k] && m.reachable(pieces[i], slots[k], L)) { used[k] = true; if (go(i + 1)) return true; used[k] = false; }
+      return false;
+    };
+    return go(0);
+  };
+  const deals = ALL.flatMap(L => L.puzzles.flatMap(pz => [1, 2, 3, 4, 5].map(a => ({ L, pz, slots: m.slotsOf(pz), pieces: m.dealPieces(m.slotsOf(pz), L, m.rngFor(L, a)) }))));
+  is('test_vormpuzzel_every_deal_is_solvable_with_the_levels_taps', deals.filter(d => !solvable(d.pieces, d.slots, d.L)).map(d => d.pz.id), []);
+  is('test_vormpuzzel_deal_has_the_same_pieces_as_the_places', deals.every(d => sorted(d.pieces.map(q => q.kind)) === sorted(d.slots.map(s => s.kind))), true);
+  const inStand = (pc, slots) => slots.some(s => s.kind === pc.kind && m.sameStand(pc.kind, pc.rot, pc.flip, s.rot, s.flip));
+  is('test_vormpuzzel_no_turning_levels_deal_every_piece_the_right_way_up',
+    deals.filter(d => d.L.turn === 0).every(d => d.pieces.every(pc => inStand(pc, d.slots))), true);
+  is('test_vormpuzzel_turning_levels_deal_something_to_turn',
+    deals.filter(d => d.L.turn > 0).every(d => d.pieces.some(pc => !inStand(pc, d.slots))), true);
+  const noMirror = L => ({ ...L, mirror: false });
+  is('test_vormpuzzel_mirror_levels_deal_the_parallelogram_mirrored',
+    deals.filter(d => d.L.mirror).every(d => d.pieces.filter(pc => pc.kind === 'pa').every(pc => !d.slots.some(s => m.reachable(pc, s, noMirror(d.L))))), true);
+
+  // standing, turning, mirroring
+  is('test_vormpuzzel_square_turned_a_quarter_is_the_same_stand', m.sameStand('sq', 0, false, 2, false), true);
+  is('test_vormpuzzel_square_turned_an_eighth_is_another_stand', m.sameStand('sq', 0, false, 1, false), false);
+  is('test_vormpuzzel_rectangle_turned_half_is_the_same_stand', m.sameStand('r21', 0, false, 4, false), true);
+  is('test_vormpuzzel_triangle_mirrored_is_a_turned_triangle', [0, 1, 2, 3, 4, 5, 6, 7].some(r => m.sameStand('ts', 0, true, r, false)), true);
+  is('test_vormpuzzel_parallelogram_mirrored_is_no_turn_of_itself', [0, 1, 2, 3, 4, 5, 6, 7].some(r => m.sameStand('pa', 0, true, r, false)), false);
+  const twice = m.mirrored(m.mirrored(3, false).rot, m.mirrored(3, false).flip);
+  is('test_vormpuzzel_mirror_twice_is_where_it_started', twice, { rot: 3, flip: false });
+  const lvl3 = m.LEVELS[2];
+  is('test_vormpuzzel_tap_turns_by_the_levels_step', [m.turned({ kind: 'ts', rot: 7, flip: false, slot: -1 }, lvl3).rot, m.turned({ kind: 'ts', rot: 7, flip: false, slot: -1 }, m.LEVELS[0]).rot], [1, 7]);
+
+  // where a dropped piece goes: the castle has two towers that are the same piece standing the same way
+  const castle = m.LEVELS[2].puzzles[0], cs = m.slotsOf(castle);
+  const tower = { kind: 'r21', rot: 2, flip: false, slot: -1 };
+  const none = cs.map(() => false);
+  is('test_vormpuzzel_twin_piece_fits_the_left_tower', m.fitFor(tower, cs[0].x + 0.2, cs[0].y, cs, none, 0.6, false).slot, 0);
+  is('test_vormpuzzel_twin_piece_fits_the_right_tower_too', m.fitFor(tower, cs[1].x, cs[1].y - 0.2, cs, none, 0.6, false).slot, 1);
+  is('test_vormpuzzel_filled_place_takes_no_second_piece', m.fitFor(tower, cs[0].x, cs[0].y, cs, [true, false, false, false, false, false], 0.6, false).slot, -1);
+  is('test_vormpuzzel_lying_rectangle_on_a_tower_is_the_wrong_stand',
+    m.fitFor({ ...tower, rot: 0 }, cs[0].x, cs[0].y, cs, none, 0.6, false), { slot: -1, wrongStand: true });
+  is('test_vormpuzzel_far_from_any_place_goes_back', m.fitFor(tower, 50, 50, cs, none, 0.6, false), { slot: -1, wrongStand: false });
+  is('test_vormpuzzel_simple_shape_takes_a_piece_in_any_stand', m.fitFor({ ...tower, rot: 0 }, cs[0].x, cs[0].y, cs, none, 0.6, true).slot, 0);
+  is('test_vormpuzzel_hint_place_prefers_the_pieces_own_stand', m.placeFor({ kind: 'r21', rot: 0, flip: false, slot: -1 }, cs, none), 2);
+
+  is('test_vormpuzzel_stars_three_two_one', [m.starsFor(4, 4), m.starsFor(3, 4), m.starsFor(2, 4), m.starsFor(0, 4)], [3, 3, 2, 1]);
+  is('test_vormpuzzel_help_numbers_are_the_coachs', [m.STUCK_SECONDS, m.STUCK_WRONGS], [9, 3]);
+
+  // the screen: cells apart, inside, out of Suri's corner and away from the round buttons; the
+  // silhouette inside its board, the board clear of the cells
+  const sizes = [[320, 568], [390, 844], [440, 861], [726, 369], [834, 1112], [1024, 700], [568, 320]];
+  const box = (a, b) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
+  const layoutBad = [];
+  for (const [w, h] of sizes) for (const { pz } of puzzles) {
+    const slots = m.slotsOf(pz), L = m.layoutFor(w, h, slots, Math.max(1, Math.min(2.2, Math.min(w, h * 0.72) / 390)));
+    const b = m.boundsOf(slots);
+    const why = [];
+    if (L.cells.length !== slots.length) why.push('cells');
+    L.cells.forEach((c, i) => {
+      if (c.x < 0 || c.y < 0 || c.x + c.w > w + 0.5 || c.y + c.h > h + 0.5) why.push('outside');
+      if (c.x < m.CORNER && c.y + c.h > h - m.CORNER) why.push('corner');
+      if (c.y + c.h / 2 < m.TOP_KEEP) why.push('top');
+      if (box(c, L.board)) why.push('board');
+      L.cells.forEach((d, j) => { if (j > i && box(c, d)) why.push('cells overlap'); });
+    });
+    const sx0 = L.ox + b.x0 * L.scale, sx1 = L.ox + b.x1 * L.scale, sy0 = L.oy + b.y0 * L.scale, sy1 = L.oy + b.y1 * L.scale;
+    if (sx0 < L.board.x - 0.5 || sx1 > L.board.x + L.board.w + 0.5 || sy0 < L.board.y - 0.5 || sy1 > L.board.y + L.board.h + 0.5) why.push('silhouette');
+    if (L.trayScale > L.scale + 1e-9 || L.trayScale <= 0) why.push('trayScale');
+    if (why.length) layoutBad.push(`${pz.id}@${w}x${h}:${[...new Set(why)].join('/')}`);
+  }
+  is('test_vormpuzzel_layout_fits_every_screen', layoutBad, []);
+
+  // rule 3 and the house style: what is written says what to do, never that a child learns
+  const lines = [...ALL.flatMap(L => [L.line, L.lineNl, L.name, L.nameNl]), ...[m.LINE_DRAG, m.LINE_TURN, m.LINE_FLIP, m.LINE_DONE, m.LINE_LEVELS].flatMap(o => [o.en, o.nl]),
+    ...Object.values(m.THING_NAMES).flatMap(o => [o.en, o.nl]), m.lockedLine(2, true), m.lockedLine(2, false)];
+  is('test_vormpuzzel_no_exclamation_marks', lines.filter(s => s.includes('!')), []);
+  is('test_vormpuzzel_never_says_leert', lines.filter(s => /\bleer|\blearn/i.test(s)), []);
+}
+
+// ---------------------------------------------------------------- marsrover
+{
+  const m = await bundle('src/games/marsrover/model.ts', 'marsrovermodel.mjs');
+  group('Marsrover — every level can be driven, and a row always drives the same way');
+  const all = [...m.SIMPLE_LEVELS, ...m.LEVELS];
+  const lv = id => all.find(l => l.id === id);
+  is('test_marsrover_every_map_is_a_rectangle_with_one_lander', all.filter(l =>
+    l.map.some(r => r.length !== l.map[0].length) || l.map.join('').split('L').length !== 2).map(l => l.id), []);
+  is('test_marsrover_every_level_has_a_stone_and_at_most_three', all.filter(l => { const n = m.fieldOf(l).stones.length; return n < 1 || n > 3; }).map(l => l.id), []);
+  is('test_marsrover_level_ids_are_unique', new Set(all.map(l => l.id)).size, all.length);
+  is('test_marsrover_simple_shape_is_only_dragging', m.SIMPLE_LEVELS.every(l => l.mode === 'drag'), true);
+  is('test_marsrover_ladder_goes_arrows_then_row_then_repeat_then_turns',
+    m.LEVELS.map(l => (l.mode === 'step' ? 's' : l.turning ? 't' : l.repeat ? 'r' : 'p')).join(''), 'sspppprrtt');
+  is('test_marsrover_ladder_ages_never_go_down', m.LEVELS.every((l, i) => i === 0 || l.years >= m.LEVELS[i - 1].years), true);
+  is('test_marsrover_rows_fit_two_lines_of_six_boxes', m.LEVELS.every(l => l.slots <= 12), true);
+  // the search: a level that cannot be done with what it gives is a level that lies
+  is('test_marsrover_every_level_is_solvable_with_its_own_tiles', all.filter(l => {
+    const sol = m.solve(l);
+    if (!sol) return true;
+    const pal = l.mode === 'program' ? m.paletteOf(l) : m.ARROWS;
+    return !sol.every(t => pal.includes(t)) || !m.run(l, sol).done || (l.mode === 'program' && sol.length > l.slots);
+  }).map(l => l.id), []);
+  is('test_marsrover_repeat_levels_cannot_be_done_without_the_repeat',
+    m.LEVELS.filter(l => l.repeat).map(l => m.solve(l, { repeat: false })), m.LEVELS.filter(l => l.repeat).map(() => null));
+  is('test_marsrover_just_enough_has_exactly_enough_boxes', m.solve(lv(6)).length, lv(6).slots);
+  is('test_marsrover_turning_levels_offer_no_screen_arrows', m.LEVELS.filter(l => l.turning).every(l => !m.paletteOf(l).some(t => m.ARROWS.includes(t))), true);
+  is('test_marsrover_arrow_and_drag_levels_have_no_row', m.paletteOf(lv(1)).length + m.paletteOf(lv(101)).length, 0);
+  // running a row
+  const l3 = lv(3);
+  const wrong = ['right', 'right', 'right', 'right', 'right'];
+  const a = m.run(l3, wrong), b = m.run(l3, wrong);
+  is('test_marsrover_run_is_deterministic', JSON.stringify(a), JSON.stringify(b));
+  is('test_marsrover_same_row_twice_ends_in_the_same_place',
+    JSON.stringify(m.run(lv(10), m.solve(lv(10))).steps), JSON.stringify(m.run(lv(10), m.solve(lv(10))).steps));
+  is('test_marsrover_bump_stops_on_the_tile_that_bumped', [a.bumpAt, a.done, a.steps.length, a.steps.at(-1).kind], [4, false, 5, 'bump']);
+  is('test_marsrover_bump_leaves_the_rover_where_it_was', [a.rover.x, a.rover.y], [4, 1]);
+  is('test_marsrover_stone_is_picked_up_on_its_square', m.run(l3, ['right', 'right']).rover.got, [true]);
+  is('test_marsrover_short_row_stops_without_bump', (r => [r.bumpAt, r.done, r.rover.x])(m.run(l3, ['right', 'right', 'left'])), [-1, false, 1]);
+  is('test_marsrover_run_ends_when_home_with_every_stone',
+    m.run(l3, ['right', 'right', 'left', 'left', 'up', 'up']).steps.length, 4);
+  is('test_marsrover_repeat_does_the_next_tile_again',
+    m.run(lv(7), ['x3', 'right']).steps.map(s => [s.tile, s.rep, s.x]), [[1, 0, 1], [1, 0, 2], [1, 0, 3]]);
+  is('test_marsrover_repeat_with_nothing_after_it_is_harmless', (r => [r.steps.length, r.bumpAt])(m.run(l3, ['x2'])), [0, -1]);
+  is('test_marsrover_repeat_before_a_repeat_is_skipped', m.run(lv(7), ['x2', 'x3', 'right']).steps.length, 3);
+  is('test_marsrover_turns_are_the_rovers_own',
+    m.run(lv(9), ['turnR', 'fwd']).steps.map(s => [s.kind, s.heading, s.x, s.y]), [['turn', 2, 0, 1], ['move', 2, 0, 2]]);
+  is('test_marsrover_turn_left_from_east_faces_north', m.turn({ x: 0, y: 0, heading: 1, got: [] }, -1).heading, 0);
+  is('test_marsrover_forward_into_a_rock_bumps', m.run(lv(9), ['fwd']).bumpAt, 0);
+  // the hand that helps
+  is('test_marsrover_hint_on_empty_row_is_first_tile_of_a_solution', m.programHint(l3, []), { kind: 'add', tile: 'right' });
+  is('test_marsrover_hint_points_at_the_tile_that_has_to_go', m.programHint(l3, ['left']), { kind: 'remove', index: 0 });
+  is('test_marsrover_hint_keeps_a_good_start', m.programHint(l3, ['right', 'right', 'up', 'up', 'up']), { kind: 'remove', index: 3 });
+  is('test_marsrover_hint_on_a_right_row_is_play', m.programHint(l3, m.solve(l3)), { kind: 'play' });
+  is('test_marsrover_hint_after_a_repeat_suggests_its_tile', m.programHint(lv(7), ['x2']), { kind: 'add', tile: 'right' });
+  is('test_marsrover_hint_never_offers_a_tile_the_level_lacks', m.LEVELS.filter(l => l.mode === 'program').every(l => {
+    const h = m.programHint(l, []); return h && h.kind === 'add' && m.paletteOf(l).includes(h.tile);
+  }), true);
+  is('test_marsrover_next_square_for_arrows_never_bumps', all.filter(l => l.mode !== 'program').every(l => {
+    const f = m.fieldOf(l), r = m.startRover(l, f), d = m.nextDir(l, r); return d !== null && !m.move(f, r, d).bumped;
+  }), true);
+  is('test_marsrover_moving_onto_the_edge_bumps', m.move(m.fieldOf(l3), m.startRover(l3), 3).bumped, true);
+  // stars
+  is('test_marsrover_stars_with_arrows_count_bumps', [0, 2, 3].map(n => m.starsFor(lv(1), n, 0)), [3, 2, 1]);
+  is('test_marsrover_stars_with_a_row_count_runs_that_bumped', [0, 1, 2].map(n => m.starsFor(l3, 99, n)), [3, 2, 1]);
+  is('test_marsrover_locked_line_names_the_level_before', m.lockedLine(3, true), 'Eerst niveau 3 afmaken, dan gaat deze open.');
+  is('test_marsrover_lines_have_no_exclamation_marks', all.some(l => /!/.test(l.line + l.lineNl)), false);
+}
+
+// ---------------------------------------------------------------- kralen
+{
+  const m = await bundle('src/games/kralen/model.ts', 'kralenmodel.mjs');
+  group('Kralenketting - patterns on a string, one right bead in the bowl');
+  const SEEDS = 200;
+  const all = [m.SIMPLE_LEVEL, ...m.LEVELS];
+  const deal = (L, s) => m.makePuzzle(L, m.rngFor(L, s * 7777 + 3, s % 4));
+  const keys = bs => bs.map(m.beadKey).join();
+  const everyPuzzle = (pred, levels = all) => levels.every(L => Array.from({ length: SEEDS }, (_, s) => deal(L, s)).every(pz => pred(pz, L)));
+  is('test_kralen_ladder_has_eleven_levels_and_a_simple_shape', [m.LEVELS.length, m.SIMPLE_LEVEL.id], [11, 0]);
+  is('test_kralen_ladder_kinds_in_order', m.LEVELS.map(L => L.kind).join(),
+    'repeat,repeat,repeat,repeat,repeat,repeat,repeat,repeat,grow,fix,make');
+  is('test_kralen_every_level_makes_its_own_kind', everyPuzzle((pz, L) => pz.kind === L.kind), true);
+  is('test_kralen_bowl_beads_are_all_different', everyPuzzle(pz => new Set(pz.tray.map(m.beadKey)).size === pz.tray.length), true);
+  // unambiguous: exactly one bead in the bowl is the right one for every empty place
+  is('test_kralen_bowl_holds_exactly_one_right_bead', everyPuzzle(pz => pz.kind === 'make'
+    || pz.answers.every(a => pz.tray.filter(b => m.sameBead(a, b)).length === 1)), true);
+  // unambiguous: the shortest repeat in what is visible gives the answer, and it is shown twice
+  is('test_kralen_repeat_answer_is_the_shortest_repeat_carried_on', everyPuzzle(pz => {
+    if (pz.kind !== 'repeat') return true;
+    const shown = pz.beads.filter(Boolean);
+    return keys(m.continuation(shown, pz.empties.length)) === keys(pz.answers) && m.periodOf(shown, m.sameBead) === pz.unit;
+  }), true);
+  is('test_kralen_repeat_shows_the_unit_at_least_twice', everyPuzzle(pz => pz.kind !== 'repeat' || pz.beads.filter(Boolean).length >= 2 * pz.unit), true);
+  is('test_kralen_empty_places_are_at_the_end', everyPuzzle(pz => pz.kind === 'make' || pz.kind === 'fix'
+    || pz.empties.every((e, k) => e === pz.beads.length - pz.empties.length + k)), true);
+  is('test_kralen_growing_answer_follows_the_runs', everyPuzzle(pz => pz.kind !== 'grow'
+    || keys(m.growNext(pz.beads.filter(Boolean), pz.empties.length) ?? []) === keys(pz.answers)), true);
+  is('test_kralen_grow_sequence_is_one_two_three', m.growSequence(10).join(''), '0110001111');
+  is('test_kralen_mistake_has_exactly_one_fix', everyPuzzle(pz => {
+    if (pz.kind !== 'fix') return true;
+    const f = m.fixesOf(pz.beads, pz.tray);
+    return f.length === 1 && f[0].at === pz.wrongAt && m.sameBead(f[0].bead, pz.answers[0]);
+  }), true);
+  is('test_kralen_mistake_is_not_at_either_end', everyPuzzle(pz => pz.kind !== 'fix' || (pz.wrongAt >= pz.unit && pz.wrongAt <= pz.beads.length - 2)), true);
+  const simple = Array.from({ length: SEEDS }, (_, s) => deal(m.SIMPLE_LEVEL, s));
+  is('test_kralen_simple_bowl_holds_only_the_two_beads_of_the_pattern',
+    simple.every(pz => pz.tray.length === 2 && pz.tray.every(b => pz.beads.some(x => m.sameBead(x, b)))), true);
+  is('test_kralen_simple_one_empty_place_by_turns', simple.every(pz => pz.empties.length === 1 && pz.unit === 2), true);
+  is('test_kralen_simple_and_first_level_differ_in_colour_and_shape', everyPuzzle(pz => {
+    const [a, b] = pz.tray.filter(t => pz.beads.some(x => m.sameBead(x, t)));
+    return a.colour !== b.colour && a.shape !== b.shape && !(new Set([a.colour, b.colour]).has('red') && new Set([a.colour, b.colour]).has('green'));
+  }, [m.SIMPLE_LEVEL, m.LEVELS[0]]), true);
+  // colour never carries a rule alone: every colour has a mark of its own
+  is('test_kralen_every_colour_has_its_own_mark', new Set(m.COLOURS.map(c => c.mark)).size, m.COLOURS.length);
+  is('test_kralen_shape_level_is_one_colour', everyPuzzle(pz => new Set(pz.tray.map(b => b.colour)).size === 1, [m.LEVELS[5]]), true);
+  is('test_kralen_size_level_pattern_is_one_bead_big_and_small', everyPuzzle(pz => {
+    const on = pz.full;
+    return new Set(on.map(b => b.colour + b.shape)).size === 1 && new Set(on.map(b => b.size)).size === 2;
+  }, [m.LEVELS[6]]), true);
+  is('test_kralen_two_things_colour_by_turns_shape_by_twos', everyPuzzle(pz => pz.full.every((b, i) => i < 1 || (b.colour !== pz.full[i - 1].colour))
+    && pz.full.every((b, i) => i < 2 || b.shape !== pz.full[i - 2].shape)
+    && pz.tray.length === 4 && new Set(pz.tray.map(b => b.colour)).size === 2 && new Set(pz.tray.map(b => b.shape)).size === 2, [m.LEVELS[7]]), true);
+  // every level can be finished: put the right bead on each place and the necklace is full
+  is('test_kralen_every_level_can_be_finished', all.every(L => Array.from({ length: 40 }, (_, s) => deal(L, s)).every(pz => {
+    const str = pz.beads.slice();
+    if (pz.kind === 'fix') { const t = m.rightInTray(pz, 0); if (!m.accepts(pz, 0, pz.wrongAt, pz.tray[t])) return false; str[pz.wrongAt] = pz.tray[t]; return keys(str) === keys(pz.full); }
+    for (let step = 0; step < pz.empties.length; step++) {
+      const t = pz.kind === 'make' ? step % pz.tray.length : m.rightInTray(pz, step);
+      if (t < 0 || !m.accepts(pz, step, pz.empties[step], pz.tray[t])) return false;
+      str[pz.empties[step]] = pz.tray[t];
+    }
+    if (pz.kind === 'make') return m.suriContinues(str.slice(0, 4), str.length).beads.length === m.MAKE_TOTAL;
+    return keys(str) === keys(pz.full);
+  })), true);
+  is('test_kralen_wrong_bead_is_not_accepted', everyPuzzle(pz => pz.kind === 'make'
+    || pz.tray.every((b, i) => i === m.rightInTray(pz, 0) || !m.accepts(pz, 0, pz.kind === 'fix' ? pz.wrongAt : pz.empties[0], b))), true);
+  is('test_kralen_right_bead_on_the_wrong_place_is_not_accepted', everyPuzzle(pz => pz.kind !== 'fix'
+    || !m.accepts(pz, 0, (pz.wrongAt + 1) % pz.beads.length, pz.answers[0])), true);
+  const B = (colour, shape) => ({ colour, shape, size: 'big' });
+  const r = B('red', 'round'), bl = B('blue', 'cube'), y = B('yellow', 'star'), g = B('green', 'heart');
+  const by = m.suriContinues([r, bl, r, bl]);
+  is('test_kralen_suri_carries_on_a_pattern', [by.period, by.pattern, keys(by.beads.slice(4, 7))], [2, true, keys([r, bl, r])]);
+  const mixed = m.suriContinues([r, bl, y, g]);
+  is('test_kralen_suri_repeats_four_beads_that_are_no_pattern', [mixed.period, mixed.pattern, keys(mixed.beads.slice(4, 8))], [4, false, keys([r, bl, y, g])]);
+  is('test_kralen_suri_carries_on_one_bead_four_times', m.suriContinues([y, y, y, y]).beads.every(b => m.sameBead(b, y)), true);
+  is('test_kralen_any_bead_is_right_in_the_childs_four_places', (() => { const pz = deal(m.LEVELS[10], 1); return pz.tray.every(b => m.accepts(pz, 0, 0, b)) && !m.accepts(pz, 0, 1, pz.tray[0]); })(), true);
+  is('test_kralen_stars_by_necklaces_without_a_wrong_bead', [m.starsFor(4, 4), m.starsFor(3, 4), m.starsFor(2, 4), m.starsFor(1, 4), m.starsFor(0, 4)], [3, 2, 2, 1, 1]);
+  // the screen: inside the safe box, clear of Suri's corner and of the way home, nothing on top of anything
+  const uiScale = (w, h) => Math.max(1, Math.min(2.2, Math.min(w, h * 0.72) / 390));
+  const shapes = [[320, 568], [390, 844], [440, 861], [726, 369], [834, 1112], [667, 375], [1024, 700], [1366, 1024]];
+  const faults = [];
+  for (const [w, h] of shapes) for (const n of [7, 9, 11, 12]) for (const tn of [2, 3, 4, 5]) {
+    const u = uiScale(w, h), L = m.layout(w, h, u, n, tn);
+    const where = `${w}x${h} n${n} t${tn}`;
+    if (!L.spots.every(p => p.x - L.r >= 0 && p.x + L.r <= w && p.y - L.r >= 0)) faults.push(`${where} spot off screen`);
+    if (L.spots.some(p => p.x > w - m.TOP_RIGHT_KEEP && p.y < m.TOP_KEEP + 8)) faults.push(`${where} spot under the way home`);
+    if (!L.spots.every((p, i) => i === 0 || Math.hypot(p.x - L.spots[i - 1].x, p.y - L.spots[i - 1].y) >= L.r * 1.9)) faults.push(`${where} beads overlap`);
+    if (!L.tray.every(p => p.x - L.trayR >= 0 && p.x + L.trayR <= w && p.y + L.trayR <= h)) faults.push(`${where} bowl off screen`);
+    if (L.tray.some(p => p.x - L.trayR < m.GUIDE_CORNER && p.y + L.trayR > h - m.GUIDE_CORNER)) faults.push(`${where} bowl under Suri`);
+    if (!L.tray.every((p, i) => i === 0 || p.x - L.tray[i - 1].x >= L.trayR * 2.2)) faults.push(`${where} bowl beads overlap`);
+    if (Math.max(...L.spots.map(p => p.y + L.r)) > L.bowl.y) faults.push(`${where} string in the bowl`);
+    if (L.r < 18 || L.trayR < 18) faults.push(`${where} beads too small for a finger`);
+  }
+  is('test_kralen_layout_fits_every_screen_shape', faults.slice(0, 5), []);
+  const lines = Object.values(m.LINES).concat(m.LEVELS.map(L => ({ en: L.name, nl: L.nameNl })));
+  is('test_kralen_lines_have_no_exclamation_marks', lines.some(l => /!/.test(l.en + l.nl)), false);
+  is('test_kralen_lines_never_say_leert', lines.some(l => /\bleer/i.test(l.nl)), false);
 }
 
 rmSync(out, { recursive: true, force: true });

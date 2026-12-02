@@ -416,6 +416,22 @@ export const SFX: Record<string, SfxRow> = {
   'postbode.bell': { prompt: `a soft two-tone doorbell, ding dong, ${SOFT}`, secs: 1.5, max: 1.2 },
   'postbode.right': right('a bright soft wooden marimba double note going up, a small happy success'),
   'postbode.complete': done('a warm gentle marimba and glockenspiel flourish, a small celebration'),
+  'kralen.tap': tap('a light tap on a wooden toy tray'),
+  'kralen.pick': { prompt: `a few small wooden beads rattling softly in a bowl as one is picked up, ${SOFT}`, secs: 0.5, max: 0.4 },
+  'kralen.click': { prompt: `one wooden bead sliding down a cord and clicking softly against another bead, ${SOFT}`, secs: 0.5, max: 0.35 },
+  'kralen.wobble': { prompt: `a soft wooden wobble, a bead rocking and rolling back into a bowl, gentle and friendly, ${SOFT}`, secs: 0.7, max: 0.6, gain: 0.8 },
+  'kralen.close': { prompt: `a cord being pulled shut through a row of wooden beads, a soft rattle ending in a little knot, ${SOFT}`, secs: 1.2, max: 1 },
+  'kralen.complete': done('a warm gentle marimba and glockenspiel flourish, a necklace finished'),
+  // ---- Marsrover
+  'marsrover.tap': tap('a soft plastic tap on a toy control panel'),
+  'marsrover.place': { prompt: `a small wooden tile clicking into a slot in a wooden tray, ${SOFT}`, secs: 0.5, max: 0.25, step: 1 },
+  'marsrover.remove': { prompt: `a small wooden tile lifted out of a wooden tray, a soft pop, ${SOFT}`, secs: 0.5, max: 0.25, gain: 0.8 },
+  'marsrover.drive': { prompt: `a tiny toy rover driving one short step over sand, a soft electric whirr and crunch of small wheels, ${SOFT}`, secs: 0.6, max: 0.35, gap: 120, gain: 0.7 },
+  'marsrover.turn': { prompt: `a tiny toy robot turning on the spot, a short soft rising servo whirr, ${SOFT}`, secs: 0.5, max: 0.3, gap: 120, gain: 0.7 },
+  'marsrover.bump': wrong('a toy rover gently bumping into a soft rock, a padded thump and a little wobble, friendly, not a crash'),
+  'marsrover.pick': right('a small bright crystal chime, a shiny stone being picked up'),
+  'marsrover.go': { prompt: `a friendly little toy robot starting up, two soft rising beeps, ${SOFT}`, secs: 0.6, max: 0.5 },
+  'marsrover.complete': done('a warm little celebration: a soft puff of dust settling and gentle chimes rising, a toy rover home on its lander'),
 
 
   // ---- Van cel tot mens
