@@ -139,22 +139,20 @@ Winkelpagina (teksten in `docs/store.md`, Engels voorop; schermafbeeldingen in
 Not Collected*, notities voor de reviewer met een code. De aankoop gaat de eerste keer mee met de
 versie. Eerst China uitvinken bij de landen.
 
-### 4. De stem opnemen
+### 4. De stem
 
-Sinds 2 december praten de verhalen, de ontdekreizen en vijf spellen over woorden (Rijmbos,
-Letterbos, Dierenboek, Het jaar rond, Klokkijken; `SPEAKING_GAMES` in `src/platform/voice.ts`).
-Op die dag stonden er 1.029 Engelse (26.032 tekens) en 2.527 Nederlandse regels (44.064 tekens,
-waarvan 1.707 al in een eerdere stem) klaar: vooral de tijden van de klok, de woorden van Rijmbos
-en Letterbos en de Engelse vragen van Het jaar rond. Het tegoed was op en de sleutel in de
-omgeving *KidsVaultv2* moet het recht Text to Speech hebben. Neem op, Engels eerst:
+Op 2 december is alles opgenomen wat de pratende pagina's zeggen: 1.029 Engelse regels door
+Matilda en 2.527 Nederlandse door Ruth, waarvan 1.707 opnieuw zodat alles in één stem klinkt.
+`render --dry` gaf daarna 0 te doen in beide talen. Verandert er een gesproken regel, neem dan op
+(Engels eerst):
 
     NODE_USE_ENV_PROXY=1 ELEVENLABS_API_KEY=proxy-injected npm run voice -- render XrExE9yKIg1WjnnlVkGX --lang en
     NODE_USE_ENV_PROXY=1 ELEVENLABS_API_KEY=proxy-injected npm run voice -- render yO6w2xlECAQRFP6pX7Hw --kbps 32
 
-`render --dry` zegt vooraf hoeveel het kost. In een cloudsessie zet de proxy de sleutel erop;
-`NODE_USE_ENV_PROXY=1` is nodig omdat Node's fetch de proxy anders overslaat. Op een eigen
-machine staat de sleutel als `ELEVENLABS_API_KEY` in de omgeving, nooit in een bestand of in het
-gesprek.
+In een cloudsessie op de omgeving *KidsVaultv2* zet de proxy de sleutel erop (hij moet het recht
+Text to Speech hebben); `NODE_USE_ENV_PROXY=1` is nodig omdat Node's fetch de proxy anders
+overslaat. Op een eigen machine staat de sleutel als `ELEVENLABS_API_KEY` in de omgeving, nooit
+in een bestand of in het gesprek.
 
 ### 5. De Amerikaanse markt
 
