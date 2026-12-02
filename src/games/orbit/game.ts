@@ -45,6 +45,15 @@ const ROUNDS: Round[] = [
   { title: 'All eight again, largest first', titleNl: 'Alle acht opnieuw, de grootste eerst', bodies: BODIES, order: sizeOrder },
 ];
 
+/**
+ * How big the k-th planet of the size round is drawn, as a share of the biggest. Not to scale, and
+ * on purpose: true to scale Jupiter is eleven Earths across and Mercury a dot, and with its rings
+ * to fit in Saturn came out smaller than Uranus. Here every planet is a clear step smaller than
+ * the one before, which is the only thing this round asks a child to see; "Op schaal" is where the
+ * real sizes are.
+ */
+const sizeRank = (k: number): number => 1 - 0.08 * k;
+
 export class Orbit {
   private ctx: Ctx;
   private dpr = 1;
@@ -177,17 +186,44 @@ export class Orbit {
     return Math.min(radiusFor(b, this.maxR()), step * 0.40, (step * 0.5) / reachOf(b));
   }
 
+  /** Is this the round that goes by size, rather than by distance from the sun? */
+  private bySize(): boolean { return ROUNDS[this.round].order === sizeOrder; }
+
+  /**
+   * Where the k-th planet of this round belongs, and how big it is drawn there.
+   *
+   * The three rounds by distance share one picture: the sun on the left and a row of equal
+   * sockets along its orbits. The last round asks for the largest first, and used to be drawn with
+   * that same picture, so everything on the screen still said "distance" and only the subtitle
+   * said "size" - to a child who cannot read it was the same puzzle with a different answer. So
+   * that round has no sun and no orbits: it is a flight of steps, wide and tall on the left and
+   * narrow and low on the right, each with a socket the size of what stands on it.
+   */
+  private slotAt(k: number): { x: number; y: number; w: number; r: number; top: number } {
+    const u = this.u(), n = this.want.length, b = this.want[k];
+    if (!this.bySize()) {
+      const left = 78 * u, step = (this.w - 22 * u - left) / n;
+      return { x: left + step * (k + 0.5), y: this.trackY(), w: step, r: this.trackR(b, step), top: this.trackY() };
+    }
+    // each step as wide as its planet needs, rings included
+    const need = (i: number): number => 2.1 * sizeRank(i) * Math.min(reachOf(this.want[i]), 2.4);
+    let total = 0, before = 0;
+    for (let i = 0; i < n; i++) { if (i < k) before += need(i); total += need(i); }
+    const left = 12 * u, room = this.w - 24 * u;
+    const unit = Math.min(room / total, 30 * u);
+    const w = unit * need(k), r = unit * sizeRank(k);
+    const top = this.trackY() + 16 * u;
+    return { x: left + (room - unit * total) / 2 + unit * before + w / 2, y: top - r - 2 * u, w, r, top };
+  }
+
   private layout(): void {
-    const n = this.want.length;
-    const left = 78 * this.u(), right = this.w - 22 * this.u();
-    const step = (right - left) / n;
     const placed = this.choices.filter(c => c.placed);
     const loose = this.choices.filter(c => !c.placed);
 
     for (const c of placed) {
-      const k = this.want.findIndex(b => b.id === c.body.id);
-      c.r = this.trackR(c.body, step);
-      c.pos = { x: left + step * (k + 0.5), y: this.trackY() };
+      const sl = this.slotAt(this.want.findIndex(b => b.id === c.body.id));
+      c.r = sl.r;
+      c.pos = { x: sl.x, y: sl.y };
     }
 
     if (!loose.length) return;
@@ -203,12 +239,18 @@ export class Orbit {
     }
     const rowH = Math.min(tray.h / rows, this.maxR() * 3.2);
     const y0 = tray.y + (tray.h - rowH * rows) / 2;
+    // In the round by size the tray is drawn by rank as well, so what the child compares in the
+    // tray is what the steps ask for; true to scale, Saturn's rings shrank it below Uranus
+    const bySize = this.bySize();
+    const rankOf = (c: Slot): number => sizeRank(this.want.findIndex(b => b.id === c.body.id));
+    let unit = this.maxR() * 1.1;
+    if (bySize) for (const c of loose) unit = Math.min(unit, (cellW * 0.46) / (rankOf(c) * Math.min(reachOf(c.body), 2.4)), (rowH * 0.42) / rankOf(c));
     loose.forEach((c, i) => {
       // never smaller than a fingertip can see: with all eight in the tray the shrink that fits
       // Saturn's rings made Mercury and Mars dots of a few pixels. The order of sizes is kept
       // for the giants, where it is the point of the last round; the rocky four were already
       // indistinguishable by eye at that scale
-      c.r = Math.max(10 * this.u(), radiusFor(c.body, this.maxR()) * 1.3 * scale);
+      c.r = bySize ? unit * rankOf(c) : Math.max(10 * this.u(), radiusFor(c.body, this.maxR()) * 1.3 * scale);
       const col = i % cols, row = Math.floor(i / cols);
       // a short final row is centred rather than left over on one side
       const inRow = Math.min(cols, loose.length - row * cols);
@@ -356,12 +398,8 @@ export class Orbit {
       if (c.placed) continue;
       if (dist(c.pos, p) > Math.max(30 * this.u(), c.r * 1.5)) continue;
       if (c.body.id === want.id) {
-        const k = this.placedCount;
-        const left = 78 * this.u(), step = (this.w - 22 * this.u() - left) / this.want.length;
-        this.flyer = {
-          body: c.body, from: { ...c.pos }, to: { x: left + step * (k + 0.5), y: this.trackY() },
-          r0: c.r, r1: this.trackR(c.body, step), t0: this.t,
-        };
+        const sl = this.slotAt(this.placedCount);
+        this.flyer = { body: c.body, from: { ...c.pos }, to: { x: sl.x, y: sl.y }, r0: c.r, r1: sl.r, t0: this.t };
         this.fact = `${nameOf(c.body)} - ${factOf(c.body)}`;
         // long enough for the fact to be heard, not only read, before the question comes back
         this.factT = 5;
@@ -425,6 +463,8 @@ export class Orbit {
     const u = this.u(), sx = this.sunX(), ty = this.trackY();
     const nSlots = this.want.length;
     const l0 = 78 * u, r0 = this.w - 22 * u, stp = (r0 - l0) / nSlots;
+    if (this.bySize()) this.drawSteps();
+    else {
     ctx.save();
     ctx.lineWidth = 1.2;
     for (let k = 0; k < nSlots; k++) {
@@ -456,6 +496,7 @@ export class Orbit {
     }
     ctx.setLineDash([]);
     drawSun(ctx, sx, ty, 22 * u, this.t);
+    }
 
     // a ledge under the planets still waiting, so they are standing somewhere rather than floating
     const loose = this.choices.filter(c => !c.placed && !(this.flyer && c.body.id === this.flyer.body.id));
@@ -506,7 +547,9 @@ export class Orbit {
           const above = !roomy && k % 2 === 1;
           ctx.fillStyle = roomy ? 'rgba(226,236,255,0.85)' : 'rgba(226,236,255,0.7)';
           ctx.font = this.font('800', roomy ? 10 : 9); ctx.textAlign = 'center';
-          ctx.fillText(nameOf(c.body), c.pos.x, this.trackY() + (above ? -22 : 26) * this.u(), roomy ? 64 * this.u() : stp * 1.9);
+          // on the steps the names go under the flight in two rows, clear of the planets and the fact
+          const ny = this.bySize() ? this.trackY() + (above ? 78 : 64) * this.u() : this.trackY() + (above ? -22 : 26) * this.u();
+          ctx.fillText(nameOf(c.body), this.bySize() ? clamp(c.pos.x, 28 * this.u(), this.w - 28 * this.u()) : c.pos.x, ny, roomy ? 64 * this.u() : stp * 1.9);
         }
       }
     }
@@ -520,6 +563,31 @@ export class Orbit {
 
     this.drawChrome();
     this.hits.push(...this.drawTabs());
+  }
+
+  /** The last round's picture: a flight of steps from the largest to the smallest, each with its socket. */
+  private drawSteps(): void {
+    const ctx = this.ctx, u = this.u(), n = this.want.length;
+    for (let k = 0; k < n; k++) {
+      const sl = this.slotAt(k);
+      const next = k === this.placedCount;
+      const high = (38 - 3.6 * k) * u;
+      const g = ctx.createLinearGradient(0, sl.top, 0, sl.top + high);
+      g.addColorStop(0, `rgba(150, 184, 255, ${next ? 0.5 : 0.26})`);
+      g.addColorStop(1, 'rgba(110, 140, 220, 0.08)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.roundRect(sl.x - sl.w / 2 + 1.5 * u, sl.top, sl.w - 3 * u, high, 5 * u); ctx.fill();
+      ctx.strokeStyle = `rgba(200, 220, 255, ${next ? 0.75 : 0.3})`;
+      ctx.lineWidth = next ? 2 : 1.2;
+      ctx.beginPath(); ctx.moveTo(sl.x - sl.w / 2 + 3 * u, sl.top); ctx.lineTo(sl.x + sl.w / 2 - 3 * u, sl.top); ctx.stroke();
+      if (k < this.placedCount) continue;
+      // the socket: as big as the planet that belongs on this step, which is the whole clue
+      ctx.strokeStyle = next ? 'rgba(180, 208, 255, 0.7)' : 'rgba(160, 186, 230, 0.28)';
+      ctx.lineWidth = next ? 2 : 1.4;
+      ctx.setLineDash(next ? [] : [2, 5]);
+      ctx.beginPath(); ctx.arc(sl.x, sl.y, sl.r, 0, TAU); ctx.stroke();
+      ctx.setLineDash([]);
+    }
   }
 
   /**

@@ -9,6 +9,7 @@
 import { clamp, TAU, type Vec } from '../../util/math';
 import { audioContext } from '../../util/audio';
 import { levelProgress, persist, recordLevelResult, save } from '../../util/storage';
+import { handCursor } from '../../render/look';
 import { drawBody } from './draw';
 import { byId as bodyData } from './bodies';
 import {
@@ -124,12 +125,25 @@ export class MissionScreen {
   /** The verdict on the card at the end, as one spoken line. */
   private doneLine(): string {
     const r = this.result;
-    const what = r === 'arrived' ? T('Orbit achieved.', 'In een baan.') : r === 'sun' ? T('Into the sun.', 'In de zon.') : r === 'lost' ? T('Lost to deep space.', 'Verloren in de ruimte.') : T('Out of time.', 'Tijd om.');
+    const what = r === 'arrived' ? T('Orbit achieved.', 'In een baan.') : r === 'sun' ? `${this.fellHeading()}.` : r === 'lost' ? T('Lost to deep space.', 'Verloren in de ruimte.') : T('Out of time.', 'Tijd om.');
     if (r === 'arrived') return what;
-    const why = r === 'sun' ? T('Too slow: you fell all the way in.', 'Te langzaam: je viel helemaal naar binnen.')
+    const why = r === 'sun' ? this.fellWhy()
       : r === 'lost' ? T('Too fast: you never came back.', 'Te snel: je kwam nooit meer terug.')
         : T('The orbit never crossed the target.', 'De baan kruiste het doel nooit.');
     return `${what} ${why}`;
+  }
+
+  /**
+   * What 'sun' means on this map: the thing in the middle. On the Moon mission that is the Earth,
+   * and the card used to say the probe fell "into the sun" while it lay on the Earth in the picture.
+   */
+  private fellHeading(): string {
+    return this.mission.system === 'earth' ? T('Back on Earth', 'Terug op de Aarde') : T('Into the sun', 'In de zon');
+  }
+  private fellWhy(): string {
+    return this.mission.system === 'earth'
+      ? T('Too slow: you fell back down.', 'Te langzaam: je viel terug naar beneden.')
+      : T('Too slow: you fell all the way in.', 'Te langzaam: je viel helemaal naar binnen.');
   }
 
   private fromBodyId(): string { return this.legs === 0 ? this.mission.from : this.mission.to; }
@@ -387,6 +401,28 @@ export class MissionScreen {
       }
     }
 
+    // Before the first push: a hand that drags away from the launch point, towards where the target
+    // is now, leaving the yellow arrow behind it. "Sleep om te richten" was a sentence and a tap
+    // did nothing, so a child who cannot read had no way in. The moment they drag, it is gone, and
+    // the dotted line and the ring take over.
+    if (this.stage === 'aim' && !this.dragging && Math.hypot(this.dv.x, this.dv.y) <= 0.005) {
+      const o = this.toScreen(launchPoint(m, from, this.t));
+      const tgt = this.toScreen(bodyPos(bodyById(m, this.target), this.t));
+      const a = Math.atan2(tgt.y - o.y, tgt.x - o.x);
+      const loop = (now % 2.4) / 2.4;
+      const k = clamp((loop - 0.2) / 0.55, 0, 1);
+      const far = this.dragSpan * 0.7 * (1 - Math.pow(1 - k, 2));
+      const hx = o.x + Math.cos(a) * far, hy = o.y + Math.sin(a) * far;
+      if (far > 3) {
+        ctx.save();
+        ctx.globalAlpha = 0.6 * (1 - clamp((loop - 0.88) / 0.12, 0, 1));
+        ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 3 * u; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(hx, hy); ctx.stroke();
+        ctx.restore();
+      }
+      handCursor(ctx, hx, hy + 12 * u, 16 * u, loop > 0.12 && loop < 0.85 ? 1 : 0);
+    }
+
     // the probe
     if (this.probe) {
       const s = this.toScreen(this.probe);
@@ -482,22 +518,31 @@ export class MissionScreen {
     const r = this.result;
     ctx.fillStyle = '#eaf2ff'; ctx.font = this.font('900', 22);
     ctx.fillText(
-      r === 'arrived' ? T('Orbit achieved', 'In een baan') : r === 'sun' ? T('Into the sun', 'In de zon') : r === 'lost' ? T('Lost to deep space', 'Verloren in de ruimte') : T('Out of time', 'Tijd om'),
+      r === 'arrived' ? T('Orbit achieved', 'In een baan') : r === 'sun' ? this.fellHeading() : r === 'lost' ? T('Lost to deep space', 'Verloren in de ruimte') : T('Out of time', 'Tijd om'),
       w / 2, y + 44 * u);
     ctx.fillStyle = 'rgba(200,216,244,0.75)'; ctx.font = this.font('700', 12.5);
     if (r === 'arrived') {
       ctx.fillText(`${T('fuel left', 'brandstof over')} ${Math.round(this.fuel / this.mission.fuel * 100)}% · ${T('flight', 'vlucht')} ${(this.probe?.flight ?? 0).toFixed(0)} s`, w / 2, y + 70 * u, cw - 30 * u);
       for (let i = 0; i < 3; i++) star(ctx, w / 2 + (i - 1) * 30 * u, y + 108 * u, 12 * u, i < this.earned ? '#e8b437' : 'rgba(255,255,255,0.18)');
     } else {
-      const why = r === 'sun' ? T('Too slow: you fell all the way in.', 'Te langzaam: je viel helemaal naar binnen.')
+      const why = r === 'sun' ? this.fellWhy()
         : r === 'lost' ? T('Too fast: you never came back.', 'Te snel: je kwam nooit meer terug.')
           : T('The orbit never crossed the target.', 'De baan kruiste het doel nooit.');
       ctx.fillText(why, w / 2, y + 72 * u, cw - 30 * u);
-      ctx.fillText(NL() ? this.mission.hintNl : this.mission.hint, w / 2, y + 100 * u, cw - 30 * u);
+      // the hint on as many lines as it needs: on one line it was squeezed until nobody could read it
+      ctx.font = this.font('700', 11);
+      wrap(ctx, NL() ? this.mission.hintNl : this.mission.hint, cw - 34 * u).slice(0, 4)
+        .forEach((ln, i) => ctx.fillText(ln, w / 2, y + 96 * u + i * 15 * u));
     }
     const bw = 130 * u, bh = 44 * u;
+    // after a miss the bright button is "again": that is the one a child presses without reading
+    if (r !== 'arrived') {
+      this.button(ctx, 'missions', T('All missions', 'Alle missies'), w / 2 - bw / 2 - 6 * u, y + ch - 66 * u, bw, bh, false, u);
+      this.button(ctx, 'retry', T('Again', 'Opnieuw'), w / 2 + bw / 2 + 6 * u, y + ch - 66 * u, bw, bh, true, u);
+      return;
+    }
     this.button(ctx, 'retry', T('Again', 'Opnieuw'), w / 2 - bw / 2 - 6 * u, y + ch - 66 * u, bw, bh, false, u);
-    if (r === 'arrived' && this.index + 1 < MISSIONS.length) this.button(ctx, 'next', T('Next mission', 'Volgende missie'), w / 2 + bw / 2 + 6 * u, y + ch - 66 * u, bw, bh, true, u);
+    if (this.index + 1 < MISSIONS.length) this.button(ctx, 'next', T('Next mission', 'Volgende missie'), w / 2 + bw / 2 + 6 * u, y + ch - 66 * u, bw, bh, true, u);
     else this.button(ctx, 'missions', T('All missions', 'Alle missies'), w / 2 + bw / 2 + 6 * u, y + ch - 66 * u, bw, bh, true, u);
   }
 
