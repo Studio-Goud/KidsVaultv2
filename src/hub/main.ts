@@ -18,7 +18,7 @@ import { drawMarbleThumb } from './knikkerbaanthumb';
 import { drawShadowThumb } from './schaduwthumb';
 import { drawPostThumb } from './postbodethumb';
 import { NL, T } from '../util/lang';
-import { shelf, shelves, type Entry } from '../platform/catalog';
+import { shelf, shelves, themeOf, type Entry, type Theme } from '../platform/catalog';
 import { lastGoNow, startClock } from '../platform/clock';
 import { drawGuide } from '../platform/guide';
 import { loadVoice, speakLine } from '../platform/voice';
@@ -89,21 +89,25 @@ function card(g: Entry): HTMLElement {
       <div class="gamehead"><h3>${NL() ? g.titleNl : g.title}</h3><span class="agepill">${g.from}-${g.to}</span></div>
       <div class="practises">${NL() ? g.practisesNl : g.practises}</div>
     </div>`;
-  const thumb = a.querySelector('.gamethumb') as HTMLElement;
+  picture(a.querySelector('.gamethumb') as HTMLElement, art);
+  return a;
+}
+
+/** The picture of one entry, into a box: a photograph shown whole, or a canvas painted to size. */
+function picture(box: HTMLElement, art: { img?: string; tint?: string; paint?: (c: HTMLCanvasElement) => void }): void {
   if (art.img) {
     const im = document.createElement('img');
     im.src = art.img; im.alt = '';
     im.loading = 'lazy';
-    thumb.appendChild(im);
-    if (art.tint) thumb.style.background = art.tint;
+    box.appendChild(im);
+    if (art.tint) box.style.background = art.tint;
   } else if (art.paint) {
     const c = document.createElement('canvas');
-    thumb.appendChild(c);
+    box.appendChild(c);
     // the canvas needs its laid out size before it can be painted at the right resolution
     requestAnimationFrame(() => art.paint!(c));
     window.addEventListener('resize', () => art.paint!(c));
   }
-  return a;
 }
 
 /**
@@ -209,49 +213,93 @@ if (family.length > 1 && save.family.picker !== false) {
  * `yearsNow()` rather than the child's own age, so the audit's `__years` hook shows each shelf.
  */
 /**
- * One row of the shelf: a heading that speaks, and cards that slide sideways under it.
+ * The shelf: eight tiles for the eight kinds of thing, and under them the things of the one chosen.
  *
- * The heading is a button because a child who cannot read it can tap it and hear what the row is
- * for (rule 6). The strip is masked at its right edge while there is more to the right, and not
- * once the last card is in view, so the fade is a hint and never hides a card.
+ * On 2026-11-08 the shelf became rows that slide sideways. The owner found, on a phone, that
+ * nobody could tell there was more to the right: a half card at the edge is a hint for an adult
+ * who knows the pattern, and nothing for a four-year-old. So nothing on this page is out of sight
+ * any more. The kinds are tiles with a picture, all of them on the screen at once, and the things
+ * of the chosen kind are an ordinary grid that grows downward. A tile says its name when it is
+ * tapped (rule 6), and the choice is kept for the rest of the visit, so coming back from a game
+ * lands on the same kind.
  */
-function row(title: string, say: string, list: Entry[]): HTMLElement {
-  const wrap = document.createElement('section');
-  wrap.className = 'shelfrow';
+const TILE_ART: Record<Theme, string> = {
+  dieren: 'kiekeboe', maken: 'vingerverf', verhalen: 'lichtje', ontdekreizen: 'reis',
+  taal: 'letters', rekenen: 'market', bouwen: 'moonshot', ruimte: 'orbit',
+};
+
+function grid(list: Entry[]): HTMLElement {
+  const g = document.createElement('div');
+  g.className = 'gamegrid';
+  for (const e of list) g.appendChild(card(e));
+  return g;
+}
+
+function subhead(text: string): HTMLElement {
   const h = document.createElement('h2');
   h.className = 'shelfhead';
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'shelfsay';
-  b.innerHTML = `<span>${title}</span><i aria-hidden="true"></i>`;
-  b.setAttribute('aria-label', say);
-  b.addEventListener('click', () => speakLine(say));
-  h.appendChild(b);
-  const strip = document.createElement('div');
-  strip.className = 'shelf';
-  for (const e of list) strip.appendChild(card(e));
-  const more = () => wrap.classList.toggle('more', strip.scrollLeft < strip.scrollWidth - strip.clientWidth - 6);
-  strip.addEventListener('scroll', more, { passive: true });
-  window.addEventListener('resize', more);
-  requestAnimationFrame(more);
-  wrap.append(h, strip);
-  return wrap;
+  h.textContent = text;
+  return h;
 }
 
 const kid = playingChild();
 const years = yearsNow();
 const rows = shelf(years === null ? null : { years, domains: kid?.domains ?? [] });
-for (const r of shelves(rows.now)) {
-  root.appendChild(row(NL() ? r.theme.nameNl : r.theme.name, NL() ? r.theme.sayNl : r.theme.say, r.entries));
+const everything = [...rows.now, ...rows.later, ...rows.earlier];
+// a kind is offered when it has something on the shelf at all; the ones that fit now come first
+const fitsNow = (id: Theme): number => (rows.now.some(e => themeOf(e) === id) ? 0 : 1);
+const kinds = shelves(everything).map(r => r.theme).sort((x, y) => fitsNow(x.id) - fitsNow(y.id));
+
+const KEPT = 'suri.hub.theme';
+const remembered = (): Theme | null => { try { return sessionStorage.getItem(KEPT) as Theme | null; } catch { return null; } };
+let chosen: Theme = kinds.find(k => k.id === remembered())?.id ?? kinds[0]?.id ?? 'dieren';
+
+const tiles = document.createElement('div');
+tiles.className = 'kinds';
+tiles.setAttribute('role', 'tablist');
+tiles.setAttribute('aria-label', T('What do you feel like?', 'Waar heb je zin in?'));
+const things = document.createElement('div');
+things.className = 'things';
+
+function showKind(id: Theme): void {
+  chosen = id;
+  try { sessionStorage.setItem(KEPT, id); } catch { /* private mode: the choice lasts this page */ }
+  for (const t of tiles.querySelectorAll<HTMLButtonElement>('.kind')) {
+    const on = t.dataset.kind === id;
+    t.classList.toggle('on', on);
+    t.setAttribute('aria-selected', String(on));
+  }
+  things.replaceChildren();
+  const now = rows.now.filter(e => themeOf(e) === id);
+  const later = rows.later.filter(e => themeOf(e) === id);
+  const earlier = rows.earlier.filter(e => themeOf(e) === id);
+  if (now.length) things.appendChild(grid(now));
+  if (later.length) { things.appendChild(subhead(T('Still to grow into', 'Hier groei je nog naartoe'))); things.appendChild(grid(later)); }
+  if (earlier.length) { things.appendChild(subhead(T('From when you were smaller', 'Van toen je kleiner was'))); things.appendChild(grid(earlier)); }
 }
-if (rows.later.length) {
-  root.appendChild(row(T('Still to grow into', 'Hier groei je nog naartoe'),
-    T('Still to grow into. Have a look anyway.', 'Hier groei je nog naartoe. Kijk gerust.'), rows.later));
+
+for (const k of kinds) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'kind';
+  b.dataset.kind = k.id;
+  b.setAttribute('role', 'tab');
+  b.setAttribute('aria-label', NL() ? k.sayNl : k.say);
+  b.innerHTML = `<span class="kindpic"></span><span class="kindname">${NL() ? k.nameNl : k.name}</span>`;
+  picture(b.querySelector('.kindpic') as HTMLElement, ART[TILE_ART[k.id]] ?? {});
+  b.addEventListener('click', () => {
+    speakLine(NL() ? k.sayNl : k.say);
+    if (k.id === chosen) return;
+    showKind(k.id);
+    // on a phone the grid starts below the fold of the tiles; bring its top into view
+    const top = things.getBoundingClientRect().top;
+    if (top > window.innerHeight * 0.75) things.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  tiles.appendChild(b);
 }
-if (rows.earlier.length) {
-  root.appendChild(row(T('From when you were smaller', 'Van toen je kleiner was'),
-    T('From when you were smaller.', 'Van toen je kleiner was.'), rows.earlier));
-}
+root.appendChild(tiles);
+root.appendChild(things);
+showKind(chosen);
 const card0 = promise();
 const plink = card0.querySelector('.parentlink') as HTMLAnchorElement;
 plink.addEventListener('click', e => soundThenGo(e, plink.href, 'tap'));
