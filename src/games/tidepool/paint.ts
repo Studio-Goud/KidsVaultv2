@@ -389,15 +389,20 @@ export class ShoreArt {
 
 // ---------------------------------------------------------------- the creatures
 
+/** The body of a creature that stands for its kind and for no colour. */
+const PLAIN = '#e8e2d2';
+
 /**
  * One creature, drawn as an animal rather than a symbol: a body with light on it, an outline that
  * holds it together against the water, eyes that look somewhere, and limbs that move.
  */
 export function paintCreature(
-  ctx: Ctx, kind: Kind, x: number, y: number, r: number, colour: Colour, spots: number,
+  ctx: Ctx, kind: Kind, x: number, y: number, r: number, colour: Colour | 'plain', spots: number,
   t: number, held: boolean, alive = true,
 ): void {
-  const fill = COLOUR_HEX[colour];
+  // `plain` is for a pool's sign when the rule is the kind of animal: a pebble-pale creature that
+  // says "fish" without also saying "blue", which a child fresh from the colour rule read first
+  const fill = colour === 'plain' ? PLAIN : COLOUR_HEX[colour];
   const dark = shade(fill, -0.34);
   const light = shade(fill, 0.3);
   const wig = alive ? Math.sin(t * 3) : 0;

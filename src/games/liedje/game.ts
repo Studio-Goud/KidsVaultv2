@@ -25,9 +25,8 @@ import {
   shelfFor, slotCount, songLength, stepAt, type AnimalId, type Song, type Tempo,
 } from './model';
 import { liedjeSfx } from './liedjesfx';
-import { bleedEdges, chunkyButton, glassPanel, Particles } from '../../render/look';
+import { bleedEdges, chunkyButton, easeInOut, glassPanel, handCursor, Particles } from '../../render/look';
 import { BODY, drawAnimal, drawNote, drawSlot, drawStage } from './paint';
-import { drawGuide } from '../../platform/guide';
 import { NL, T } from '../../util/lang';
 import { speakLine } from '../../platform/voice';
 import { simpleNow } from '../../platform/who';
@@ -46,6 +45,10 @@ interface Floater { x: number; y: number; t0: number; colour: string }
 /** how long a spotlight glow lingers after the spotlight has moved on, seconds: a look, not a rule */
 const GLOW = 0.6;
 const SING_SECS = 0.45;
+/** seconds of an untouched, empty stage before the hand shows how: a look, not a rule */
+const HAND_AFTER = 1.6;
+/** how long the shelf hops when a child pressed Play or a place with nothing on the stage */
+const HOP_SECS = 0.9;
 
 export class Liedjesmaker {
   private ctx: Ctx;
@@ -77,6 +80,15 @@ export class Liedjesmaker {
   private pressed: string | null = null;
   private note = '';
   private noteT = 0;
+  /**
+   * Showing instead of telling: the game is played without a voice (rule 6 in CLAUDE.md), and the
+   * two things a child tries first - the big green button and an empty place - both answered with a
+   * sentence. `quiet` is how long nothing has been touched; while the stage is empty a hand carries
+   * the first animal to the first place. `hopAt` is when the shelf last hopped, which is the answer
+   * to Play or a place being tapped with nothing on the stage: these are the ones you need.
+   */
+  private quiet = 0;
+  private hopAt = -1e9;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d', { alpha: false })!;
@@ -214,10 +226,17 @@ export class Liedjesmaker {
   private startPlay(counted: boolean): void {
     if (isEmpty(this.song)) {
       this.say(T('Put an animal in a place first.', 'Zet eerst een dier op een plek.'), 3);
+      this.pointAtShelf();
       return;
     }
     this.play = { t0: this.t + 0.08, tempo: this.tempo, counted, last: -1 };
     this.spot = -1;
+  }
+
+  /** Nothing on the stage yet: the animals hop, and the hand shows the way straight away. */
+  private pointAtShelf(): void {
+    this.hopAt = this.t;
+    this.quiet = HAND_AFTER;
   }
 
   private finishPlay(): void {
@@ -254,6 +273,7 @@ export class Liedjesmaker {
 
   private update(dt: number): void {
     this.noteT = Math.max(0, this.noteT - dt);
+    this.quiet += dt;
     this.ps.update(dt);
     this.floaters = this.floaters.filter(f => this.t - f.t0 < 1.1);
     const p = this.play;
@@ -286,6 +306,7 @@ export class Liedjesmaker {
 
   private onDown(e: PointerEvent): void {
     unlockAudio();
+    this.quiet = 0;
     if (this.pointer !== null) return;
     const p = this.at(e);
     const id = this.hitAt(p.x, p.y);
@@ -298,6 +319,8 @@ export class Liedjesmaker {
       const r = this.shelfRects.find(s => s.animal === a)!;
       this.singFrom(a, r.x + r.w / 2, r.y + r.h * 0.2);
       this.drag = { animal: a, from: null, moved: false, sx: p.x, sy: p.y, x: p.x, y: p.y };
+      // the line follows what is true now: with an animal chosen, "tap an animal first" is over
+      if (isEmpty(this.song) && !this.easy) this.say(T('Now tap a place.', 'Tik nu op een plek.'), 3);
       return;
     }
     if (id.startsWith('slot:')) {
@@ -313,6 +336,7 @@ export class Liedjesmaker {
         liedjeSfx.tap();
         this.say(this.easy ? T('Drag an animal to a place.', 'Sleep een dier naar een plek.')
           : T('Tap an animal first.', 'Tik eerst op een dier.'), 3);
+        this.pointAtShelf();
       }
       return;
     }
@@ -330,8 +354,10 @@ export class Liedjesmaker {
       this.song = exampleSong(i, this.song.length);
       this.play = null; this.spot = -1; this.litAt = [];
       liedjeSfx.drop();
-      // the name first, so a tap on a button says what the button is
-      this.say(NL() ? `${EXAMPLES[i].nameNl}. ${EXAMPLES[i].sayNl}` : `${EXAMPLES[i].name}. ${EXAMPLES[i].say}`, 4);
+      // the name first, so a tap on a button says what the button is - unless the line already
+      // opens with it ("Suri's liedje. Dit is Suri's liedje." was the name twice)
+      const [name, line] = NL() ? [EXAMPLES[i].nameNl, EXAMPLES[i].sayNl] : [EXAMPLES[i].name, EXAMPLES[i].say];
+      this.say(line.includes(name) ? line : `${name}. ${line}`, 4);
     }
   }
 
@@ -367,7 +393,7 @@ export class Liedjesmaker {
       }
       return;
     }
-    const target = this.slotNear(d.x, d.y - this.dragLift());
+    const target = this.dropSlot(d);
     if (d.from === null) {
       if (target >= 0) this.put(target, d.animal);
       return;
@@ -384,12 +410,28 @@ export class Liedjesmaker {
     }
   }
 
+  /**
+   * The place a dragged animal would land in: where the animal is drawn, or failing that where the
+   * finger is. The animal rides above the finger, and a child aims with the finger - letting go
+   * with the finger on the middle of a place left the animal one pixel above it, and it fell back
+   * to the shelf.
+   */
+  private dropSlot(d: { x: number; y: number }): number {
+    const byAnimal = this.slotNear(d.x, d.y - this.dragLift());
+    return byAnimal >= 0 ? byAnimal : this.slotNear(d.x, d.y);
+  }
+
   /** How far above the finger the dragged animal is drawn, so the finger does not hide it. */
   private dragLift(): number { return this.cellSize * 0.45; }
 
   private put(slot: number, a: AnimalId): void {
     this.song = place(this.song, slot, a);
     this.landed(slot, a);
+    // what Suri's bubble shows is what comes next, not the correction that led here
+    if (!this.ended) {
+      this.say(this.easy ? T('It sings. Add another one.', 'Het zingt. Zet er nog een bij.')
+        : T('Press Play to hear it.', 'Druk op Speel om het te horen.'), 3);
+    }
     // for two and three the song plays by itself as soon as a place is filled
     if (this.easy) this.startPlay(false);
   }
@@ -426,7 +468,7 @@ export class Liedjesmaker {
 
     // the spot on the slot that is being played now; the animal that bounces is the one that sings
     const dragFrom = this.drag && this.drag.moved ? this.drag.from : null;
-    const dragTarget = this.drag && this.drag.moved ? this.slotNear(this.drag.x, this.drag.y - this.dragLift()) : -1;
+    const dragTarget = this.drag && this.drag.moved ? this.dropSlot(this.drag) : -1;
     this.slotRects.forEach((r, i) => {
       const a = dragFrom === i ? null : this.song[i];
       const lit = this.spot === i ? 1 : this.litAt[i] === undefined ? 0 : clamp(1 - (this.t - this.litAt[i]) / GLOW, 0, 1);
@@ -453,7 +495,36 @@ export class Liedjesmaker {
       drawAnimal(ctx, d.animal, d.x, d.y - this.dragLift(), this.cellSize * 0.36, { squash: 0.5 });
     }
 
+    this.drawHand();
     this.drawTop();
+  }
+
+  /**
+   * While the stage is empty: a hand picks the first animal off the shelf and carries it to the
+   * first place, over and over, with the animal going along as a ghost. It waits a moment after
+   * every touch so it is never in the way of a child who is already doing it.
+   */
+  private drawHand(): void {
+    if (!isEmpty(this.song) || this.drag || this.play || this.ended || this.quiet < HAND_AFTER) return;
+    const from = this.shelfRects[0], to = this.slotRects[0];
+    if (!from || !to) return;
+    const ctx = this.ctx, u = this.u();
+    const LOOP = 2.4;
+    const ph = ((this.quiet - HAND_AFTER) % LOOP) / LOOP;
+    const k = easeInOut(clamp((ph - 0.25) / 0.5, 0, 1));
+    const fx = from.x + from.w / 2, fy = from.y + from.h * 0.42;
+    const tx = to.x + to.w / 2, ty = to.y + to.h / 2;
+    const x = fx + (tx - fx) * k, y = fy + (ty - fy) * k;
+    const press = ph > 0.15 && ph < 0.85 ? 1 : 0;
+    ctx.save();
+    ctx.globalAlpha = clamp(Math.min(ph * 8, (1 - ph) * 8), 0, 1);
+    if (press && k > 0) {
+      ctx.globalAlpha *= 0.6;
+      drawAnimal(ctx, from.animal, x, y, this.cellSize * 0.3, { squash: 0.4 });
+      ctx.globalAlpha /= 0.6;
+    }
+    handCursor(ctx, x + 8 * u, y + 12 * u, 18 * u, press);
+    ctx.restore();
   }
 
   private singLookSlot(i: number): { sing: number; squash: number } {
@@ -470,10 +541,9 @@ export class Liedjesmaker {
 
   private drawTop(): void {
     const ctx = this.ctx, u = this.u(), w = this.w;
-    // Suri in the corner; the guide button repeats what she said
-    const pose = this.ended ? 'cheer' : this.noteT > 0 ? 'talk' : 'watch';
-    drawGuide(ctx, 12 * u + 20 * u, 50 * u, 46 * u, { pose, t: this.t, facing: 1, saying: this.noteT > 0 ? 0.5 + 0.5 * Math.sin(this.t * 9) : 0 });
-    const px = 12 * u + 46 * u, pw = Math.max(80, w - px - 70 * u), ph = 38 * u, py = 6 * u;
+    // The line, for a grown-up reading along. Suri himself is the button in the bottom corner
+    // (`src/hub/guidebtn.ts`); a second one drawn up here made two of him on one screen.
+    const px = 12 * u, pw = Math.max(80, w - px - 70 * u), ph = 38 * u, py = 6 * u;
     glassPanel(ctx, px, py, pw, ph, 16 * u, 0.92);
     // two lines at most, and the type shrinks until they fit
     ctx.save();
@@ -501,7 +571,7 @@ export class Liedjesmaker {
   }
 
   /** `below` pushes the label down, leaving the top of the face for a picture drawn by the caller. */
-  private button(id: string, x: number, y: number, w: number, h: number, label: string, tone: string, ink: string, icon = false, size = 16, below = 0): void {
+  private button(id: string, x: number, y: number, w: number, h: number, label: string, tone: string, ink: string, icon: boolean | ((x: number, y: number, s: number) => void) = false, size = 16, below = 0): void {
     const ctx = this.ctx, u = this.u();
     const face = chunkyButton(ctx, x, y, w, h, { tone, pressed: this.pressed === id });
     this.hits.push({ id, x, y, w, h });
@@ -516,10 +586,47 @@ export class Liedjesmaker {
     ctx.fillText(label, cx, cy + 1);
     if (icon) {
       const ix = cx - tw / 2 - 16 * u, s = 8 * u;
-      ctx.beginPath(); ctx.moveTo(ix - s * 0.6, cy - s); ctx.lineTo(ix + s, cy); ctx.lineTo(ix - s * 0.6, cy + s); ctx.closePath(); ctx.fill();
+      if (typeof icon === 'function') icon(ix, cy, s);
+      else { ctx.beginPath(); ctx.moveTo(ix - s * 0.6, cy - s); ctx.lineTo(ix + s, cy); ctx.lineTo(ix - s * 0.6, cy + s); ctx.closePath(); ctx.fill(); }
     }
     ctx.restore();
   }
+
+  // The pictures on the buttons that used to be a word only. Each is drawn in the button's own ink
+  // (the fill and stroke style are set by `button`), about `s` either side of (x, y).
+
+  /** Faster: two play-triangles, the fast-forward a child knows from every video. */
+  private picFaster = (x: number, y: number, s: number): void => {
+    const ctx = this.ctx;
+    for (const dx of [-s * 0.75, s * 0.35]) {
+      ctx.beginPath(); ctx.moveTo(x + dx - s * 0.45, y - s * 0.8); ctx.lineTo(x + dx + s * 0.6, y); ctx.lineTo(x + dx - s * 0.45, y + s * 0.8); ctx.closePath(); ctx.fill();
+    }
+  };
+
+  /** Slower: a snail, because slow has no symbol of its own and every child knows what a snail does. */
+  private picSlower = (x: number, y: number, s: number): void => {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = Math.max(1.5, s * 0.28); ctx.lineCap = 'round';
+    // the foot, the head and one feeler
+    ctx.beginPath(); ctx.moveTo(x - s * 1.1, y + s * 0.75); ctx.lineTo(x + s * 1.0, y + s * 0.75); ctx.lineTo(x + s * 1.0, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + s * 1.0, y); ctx.lineTo(x + s * 1.3, y - s * 0.55); ctx.stroke();
+    // the shell
+    ctx.beginPath(); ctx.arc(x - s * 0.2, y + s * 0.05, s * 0.72, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = Math.max(1, s * 0.16);
+    ctx.beginPath(); ctx.arc(x - s * 0.2, y + s * 0.05, s * 0.34, 0.4, TAU * 0.85); ctx.stroke();
+    ctx.restore();
+  };
+
+  /** New: an empty place, the same dashed square the stage is made of. */
+  private picEmpty = (x: number, y: number, s: number): void => {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = Math.max(1.5, s * 0.24);
+    ctx.setLineDash([s * 0.5, s * 0.36]);
+    ctx.beginPath(); ctx.roundRect(x - s * 0.9, y - s * 0.9, s * 1.8, s * 1.8, s * 0.4); ctx.stroke();
+    ctx.restore();
+  };
 
   private drawControls(): void {
     const u = this.u(), w = this.w;
@@ -535,12 +642,13 @@ export class Liedjesmaker {
     this.button('play', nextX(), this.ctrlY, bw, ch, T('Play', 'Speel'), '#7ed957', '#16391a', true, 17);
     if (!this.easy) {
       this.button('tempo', nextX(), this.ctrlY, bw, ch,
-        this.tempo === 'slow' ? T('Faster', 'Sneller') : T('Slower', 'Langzamer'), '#ffd24a', '#4a3300', false, 16);
+        this.tempo === 'slow' ? T('Faster', 'Sneller') : T('Slower', 'Langzamer'), '#ffd24a', '#4a3300',
+        this.tempo === 'slow' ? this.picFaster : this.picSlower, 15);
     }
-    if (this.ended) this.button('again', nextX(), this.ctrlY, bw, ch, T('Another go', 'Nog een keer'), '#ff9f5a', '#4a1f00', false, 16);
+    if (this.ended) this.button('again', nextX(), this.ctrlY, bw, ch, T('Another go', 'Nog een keer'), '#ff9f5a', '#4a1f00', this.picEmpty, 14);
     else {
       const asking = this.t - this.clearAskedAt < CLEAR_CONFIRM_SECS;
-      this.button('clear', nextX(), this.ctrlY, bw, ch, asking ? T('Sure?', 'Echt?') : T('New', 'Nieuw'), asking ? '#ffd9b0' : '#fff6e0', '#4a2c0b', false, 16);
+      this.button('clear', nextX(), this.ctrlY, bw, ch, asking ? T('Sure?', 'Echt?') : T('New', 'Nieuw'), asking ? '#ffd9b0' : '#fff6e0', '#4a2c0b', this.picEmpty, 15);
     }
 
     if (this.easy) return;
@@ -584,7 +692,10 @@ export class Liedjesmaker {
       const look = this.singLook(r.animal);
       const rad = r.w * 0.31;
       const idle = sel ? Math.sin(this.t * 4) * 0.04 : 0;
-      drawAnimal(ctx, r.animal, r.x + r.w / 2, r.y + r.h * 0.42, rad, { sing: look.sing, squash: Math.max(look.squash, idle) });
+      // the hop: one after the other along the shelf, so it reads as "us, here" and not as a glitch
+      const hs = this.t - this.hopAt - this.shelfRects.indexOf(r) * 0.08;
+      const hop = hs > 0 && hs < HOP_SECS ? Math.abs(Math.sin((hs / HOP_SECS) * Math.PI * 2)) * (1 - hs / HOP_SECS) * r.h * 0.22 : 0;
+      drawAnimal(ctx, r.animal, r.x + r.w / 2, r.y + r.h * 0.42 - hop, rad, { sing: look.sing, squash: Math.max(look.squash, idle) });
       ctx.save();
       ctx.font = this.font('900', 11); ctx.textAlign = 'center'; ctx.fillStyle = '#4a2c0b';
       ctx.fillText(NL() ? note.labelNl : note.label, r.x + r.w / 2, r.y + r.h - 19 * u);

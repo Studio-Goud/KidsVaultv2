@@ -25,7 +25,7 @@ import {
 } from './model';
 import { trommelSfx } from './trommelsfx';
 import {
-  bleedEdges, chunkyButton, drawStar as drawStarGem, easeOutBack, glassPanel, heading, Particles, vignette,
+  bleedEdges, chunkyButton, drawStar as drawStarGem, easeOutBack, glassPanel, handCursor, heading, Particles, vignette,
 } from '../../render/look';
 import { paintDrum, paintDusk, paintFire, paintMoon, paintSuriDrum, SIDE_L, SIDE_R } from './paint';
 import { NL, T } from '../../util/lang';
@@ -50,6 +50,8 @@ const LEAD_FIRST = 1.4;
 const LEAD_AGAIN = 0.8;
 const IDLE = 2.6;
 const JUDGE_AFTER_LAST = 0.55;
+/** Product decision: a turn nobody has touched for this long gets the hand back, to show it again. */
+const STUCK = 5;
 
 interface Lay {
   u: number; cx: number; cy: number; rx: number; ry: number; depth: number;
@@ -201,6 +203,15 @@ export class Trommel {
   }
 
   // ---------- flow ----------
+
+  /** the closed level that was just tapped, and when */
+  private lockedTap = { i: -1, at: -10 };
+
+  /** The level a child should be on: the first one that is open and not yet finished. */
+  private nextOpen(): number {
+    const i = LEVELS.findIndex((L, k) => this.unlocked(k) && !levelProgress(saveKey(L)).completed);
+    return i < 0 ? 0 : i;
+  }
 
   private unlocked(i: number): boolean { return i === 0 || levelProgress(saveKey(LEVELS[i - 1])).completed; }
 
@@ -369,9 +380,11 @@ export class Trommel {
       const i = Number(hit.slice(6));
       if (this.unlocked(i)) this.startLevel(i);
       else {
-        // a locked card that only ticks is a puzzle; the way in is said instead
+        // a locked card that only ticks is a puzzle: it shakes, the card that opens it lights up,
+        // and the guide's bubble has the sentence
         this.soft();
-        this.say(T(`Play ${nameOf(LEVELS[i - 1])} first.`, `Speel eerst ${nameOf(LEVELS[i - 1])}.`), 3);
+        this.lockedTap = { i, at: this.t };
+        this.say(T(`Play ${nameOf(LEVELS[this.nextOpen()])} first.`, `Speel eerst ${nameOf(LEVELS[this.nextOpen()])}.`), 3);
       }
     }
     else if (hit === 'levels') { this.phase = 'levels'; trommelSfx.tap(); }
@@ -446,16 +459,25 @@ export class Trommel {
     if (!this.easy && this.phase !== 'won') this.drawSlots(L);
 
     const active = this.phase === 'turn' || this.phase === 'free';
+    // Whose turn it is has to be seen, not read. While Suri plays the big drum goes properly dark
+    // (the old 0.35 was a shade nobody noticed); when it is the child's turn it comes back with a
+    // ring of light round the rim that breathes until the first hit.
+    const waiting = this.phase === 'turn' && this.hitsIn.length === 0;
     paintDrum(ctx, L.cx, L.cy, L.rx, L.ry, L.depth, {
-      flashL: this.flashL, flashR: this.flashR, single: this.easy, dim: active ? 0 : 0.35,
-      labels: this.easy ? undefined : [T('boom', 'boem'), T('tick', 'tik')], labelFont: this.font('900', 18),
+      flashL: this.flashL, flashR: this.flashR, single: this.easy, dim: active ? 0 : 0.78,
+      marks: !this.easy, beckon: waiting ? 0.5 + 0.5 * Math.sin(this.t * 5) : 0,
     });
+    if (waiting) this.drawHand(L);
     this.ps.draw(ctx);
     vignette(ctx, this.w, this.h, 0.2, '10, 8, 30');
 
     if (active || this.phase === 'listen' || this.phase === 'between') {
       const top = L.cy - L.ry, bottom = L.cy + L.ry + L.depth;
-      if (this.easy) this.hits.push({ id: 'drum', x: L.cx - L.rx, y: top, w: L.rx * 2, h: bottom - top });
+      if (this.easy) {
+        this.hits.push({ id: 'drum', x: L.cx - L.rx, y: top, w: L.rx * 2, h: bottom - top });
+        // a toddler taps Suri as readily as the drum, and he should answer: it is the same hit
+        this.hits.push({ id: 'drum', x: L.suriX - L.suri * 0.4, y: L.ground - L.suri, w: L.suri * 0.8, h: L.suri });
+      }
       else {
         this.hits.push({ id: 'drum:L', x: L.cx - L.rx, y: top, w: L.rx, h: bottom - top });
         this.hits.push({ id: 'drum:R', x: L.cx, y: top, w: L.rx, h: bottom - top });
@@ -476,11 +498,8 @@ export class Trommel {
       if (have.has(b)) continue;
       ctx.fillStyle = 'rgba(255,240,210,0.4)';
       ctx.beginPath(); ctx.arc(x0 + b * sp, y, 3.5 * u, 0, TAU); ctx.fill();
-      if (hasRest(this.pattern)) {
-        ctx.font = this.font('800', 11); ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,240,210,0.85)';
-        ctx.fillText(T('rest', 'stilte'), x0 + b * sp, y + 26 * u);
-      }
     }
+    void hasRest; // a rest is the small dot between two circles; it used to carry the word "stilte" as well
     this.pattern.forEach((n, i) => {
       const x = x0 + n.beat * sp;
       let fill: Side | null = null;
@@ -497,6 +516,39 @@ export class Trommel {
         ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
       }
     });
+  }
+
+  /**
+   * The hand that plays the pattern on the big drum, the first time it is the child's turn in a
+   * level and whenever a turn has stood untouched for a while.
+   *
+   * "Nu jij." was two words; what a child needs to see is that the circles above are hits on the
+   * two halves below, low on the left and high on the right, in that order and at that pace.
+   */
+  private drawHand(L: Lay): void {
+    const first = this.round === 0 && this.tries === 1;
+    const since = this.phaseT - (first ? 0.5 : STUCK);
+    if (since < 0) return;
+    const ctx = this.ctx, u = L.u;
+    const bs = beatSeconds(this.level.bpm);
+    const span = spanBeats(this.pattern);
+    const loop = (span + 2.5) * bs;
+    const at = since % loop;
+    const xOf = (side: Side): number => L.cx + (side === 'L' ? -1 : 1) * L.rx * 0.47;
+    // where the hand is: over the half of the next note, and pressing as each one comes
+    let next = this.pattern.findIndex(n => n.beat * bs + 0.12 > at);
+    if (next < 0) next = this.pattern.length - 1;
+    const prev = Math.max(0, next - 1);
+    const a = this.pattern[prev], b = this.pattern[next];
+    const ta = a.beat * bs, tb = b.beat * bs;
+    const k = next === prev || tb <= ta ? 1 : clamp((at - ta) / (tb - ta), 0, 1);
+    const x = xOf(a.side) + (xOf(b.side) - xOf(a.side)) * k;
+    let press = 0;
+    this.pattern.forEach(n => { press = Math.max(press, clamp(1 - Math.abs(at - n.beat * bs) / 0.14, 0, 1)); });
+    ctx.save();
+    ctx.globalAlpha = at > loop - 0.35 ? (loop - at) / 0.35 : Math.min(1, at * 6 + 0.4);
+    handCursor(ctx, x + 8 * u, L.cy - L.ry * 0.15 - (1 - press) * 14 * u, 24 * u, press);
+    ctx.restore();
   }
 
   private drawChrome(L: Lay): void {
@@ -535,6 +587,14 @@ export class Trommel {
     }
     if (this.phase === 'turn' && !this.easy) {
       this.button('again', T('Listen', 'Luister'), this.w / 2 + (L.wide ? 44 : -50) * u, 12 * u, 100 * u, 40 * u);
+      // an arrow that goes round, in front of the word: once more
+      const ax = this.w / 2 + (L.wide ? 44 : -50) * u + 16 * u, ay = 12 * u + 21 * u, ar = 6.5 * u;
+      ctx.save();
+      ctx.strokeStyle = '#25506e'; ctx.fillStyle = '#25506e'; ctx.lineWidth = 2.4 * u; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(ax, ay, ar, -Math.PI * 0.35, Math.PI * 1.25); ctx.stroke();
+      const hx = ax + Math.cos(-Math.PI * 0.35) * ar, hy = ay + Math.sin(-Math.PI * 0.35) * ar;
+      ctx.beginPath(); ctx.moveTo(hx + 4.5 * u, hy + 1 * u); ctx.lineTo(hx - 3.5 * u, hy + 1.5 * u); ctx.lineTo(hx + 0.5 * u, hy - 5 * u); ctx.closePath(); ctx.fill();
+      ctx.restore();
     }
     ctx.textAlign = 'left';
   }
@@ -622,7 +682,17 @@ export class Trommel {
       const p = levelProgress(saveKey(L));
       const appear = easeOutBack(clamp(this.cardPop * 1.5 - i * 0.05, 0, 1));
       ctx.save();
-      ctx.translate(x + cw / 2, y + chh / 2); ctx.scale(appear, appear); ctx.translate(-(x + cw / 2), -(y + chh / 2));
+      const sinceLocked = this.t - this.lockedTap.at;
+      // a closed card that was tapped shakes its head, and the open one before it lights up
+      const shakeX = this.lockedTap.i === i && sinceLocked < 0.5 ? Math.sin(sinceLocked * 40) * 5 * u * (1 - sinceLocked / 0.5) : 0;
+      ctx.translate(x + cw / 2 + shakeX, y + chh / 2); ctx.scale(appear, appear); ctx.translate(-(x + cw / 2), -(y + chh / 2));
+      if (sinceLocked < 2.2 && this.lockedTap.i >= 0 && i === this.nextOpen()) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 201, 77, ${0.55 + 0.45 * Math.sin(this.t * 6)})`;
+        ctx.lineWidth = 5 * u;
+        ctx.beginPath(); ctx.roundRect(x - 3 * u, y - 3 * u, cw + 6 * u, chh + 6 * u, 18 * u); ctx.stroke();
+        ctx.restore();
+      }
       ctx.save();
       ctx.shadowColor = 'rgba(10,6,30,0.4)'; ctx.shadowBlur = 18 * u; ctx.shadowOffsetY = 6 * u;
       ctx.fillStyle = '#fff8ee';

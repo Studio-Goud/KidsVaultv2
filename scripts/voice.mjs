@@ -129,6 +129,39 @@ async function speakingFiles() {
   return files;
 }
 
+/**
+ * What the speaking games say that is data rather than a sentence in the source, so the parser
+ * below never sees it: Letterbos' words, ladders and sentences in each language's own book, and the
+ * animal names the Animal Book says as the heading of a page. Each list is only there while its
+ * game is on `SPEAKING_GAMES`; take the game off and its words stop being asked for.
+ */
+async function spokenData() {
+  const dir = mkdtempSync(join(tmpdir(), 'suri-data-'));
+  const file = join(dir, 'data.mjs');
+  await build({
+    stdin: { contents: "export * from './src/games/letters/words.ts'; export { SPEAKING_GAMES } from './src/platform/voice.ts';", resolveDir: process.cwd(), loader: 'ts' },
+    bundle: true, format: 'esm', outfile: file, logLevel: 'warning',
+  });
+  const L = await import(pathToFileURL(file).href);
+  rmSync(dir, { recursive: true, force: true });
+  const out = [];
+  if (L.SPEAKING_GAMES.includes('letters')) {
+    const book = LANG === 'en' ? 'en' : 'nl';
+    out.push(
+      ...L.wordsOf(book).map(w => w.w),
+      ...L.laddersOf(book).flat(),
+      ...L.sentencesOf(book).map(x => x.nl.join(' ')),
+      ...L.sentenceWordsOf(book),
+    );
+  }
+  // last, so that if the credit runs out it is the animal names that wait
+  if (L.SPEAKING_GAMES.includes('animals')) {
+    const animals = JSON.parse(readFileSync('public/animals/animals.json', 'utf8')).species;
+    out.push(...animals.map(x => (LANG === 'en' ? x.e : x.n)));
+  }
+  return out;
+}
+
 /** Every Dutch sentence in the source. */
 function harvest(only, extra = []) {
   const files = [];
@@ -270,7 +303,7 @@ async function sample(ids) {
 
 async function render(voice, dry) {
   const { lineKey } = await lineKeyFn();
-  const all = harvest(await speakingFiles());
+  const all = harvest(await speakingFiles(), await spokenData());
   const raw = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : {};
   // before 2026-10-01 the manifest held one voice for both languages, as a string
   const voicesNow = typeof raw._voice === 'object' && raw._voice ? raw._voice : { nl: raw._voice, en: raw._voice };
@@ -333,7 +366,7 @@ const [cmd, ...rest] = process.argv.slice(2).filter((a, i, all) => !a.startsWith
 if (cmd === 'voices') await voices();
 else if (cmd === 'sample' && rest.length) await sample(rest);
 else if (cmd === 'render' && rest[0]) await render(rest[0], process.argv.includes('--dry'));
-else if (cmd === 'lines') for (const l of harvest(await speakingFiles())) console.log(l);
+else if (cmd === 'lines') for (const l of harvest(await speakingFiles(), await spokenData())) console.log(l);
 else {
   console.log('node scripts/voice.mjs voices | sample <voiceId>... | render <voiceId> [--dry] | lines');
   process.exit(cmd ? 1 : 0);

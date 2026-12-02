@@ -25,8 +25,8 @@ import {
   DAYPARTS, DAYS, LEVELS, MONTHS, SEASONS, dayAfter, isRight, makeQuestion, remainingShuffled, rngFor,
   starsFor, todayIndex, type Level, type Question,
 } from './model';
-import { drawLoco, drawRails, drawWagon, drawYearWheel, wheelMonthLabel } from './paint';
-import { drawWorld, seasonOfMonthValue } from './world';
+import { drawDaypartIcon, drawLoco, drawRails, drawWagon, drawYearWheel, wheelMonthLabel } from './paint';
+import { drawTree, drawWorld, seasonOfMonthValue } from './world';
 import { seasons as sfx } from './seasonsfx';
 import { NL, T } from '../../util/lang';
 import { forgetLine, sayRecorded, speakLine } from '../../platform/voice';
@@ -153,9 +153,14 @@ export class Seasons {
    * or else the question.
    */
   spoken(): string {
+    // on the end card he says that it is done, not the last question again
+    if (this.phase === 'won') return this.doneLine();
     if (this.fb === 'wrong' && this.q) return this.optionLabel(this.q.answer);
     return this.noteT > 0 && this.note ? this.note : this.question();
   }
+
+  /** The end card, said: the level's name and "Klaar.", two lines that are both recorded. */
+  private doneLine(): string { return `${nameOf(this.level)}. ${T('Done.', 'Klaar.')}`; }
 
   private optionLabel(i: number): string {
     const o = this.q!.options[i];
@@ -169,7 +174,7 @@ export class Seasons {
       levelIndex: this.levelIndex,
       round: this.round,
       rounds: this.level.rounds,
-      question: this.q ? (NL() ? this.q.textNl : this.q.textEn) : null,
+      question: this.q ? (NL() ? this.q.textNl : this.q.text) : null,
       options: this.q ? this.q.options.map(o => (NL() ? o.nl : o.en)) : [],
       answer: this.q?.answer ?? -1,
       given: this.given,
@@ -231,7 +236,8 @@ export class Seasons {
 
     const inner = w - GUIDE_KEEP * 2;
     const row = n > 0 && (inner - gap * (n - 1)) / n >= 78 * u;
-    const optH = 58 * u;
+    // the season and day-part answers carry a small picture above their word, so they stand taller
+    const optH = (row && this.pictured() ? 84 : 58) * u;
     const optsH = n === 0 ? 0 : row ? optH : n * optH * 0.86 + (n - 1) * gap * 0.8;
     // with no answer row the feedback band is the lowest thing, so it stays above the guide
     const bottom = h - (n ? 14 * u : GUIDE_KEEP);
@@ -281,13 +287,13 @@ export class Seasons {
   /** The question on screen, in words; the order level has one question for the whole train. */
   private question(): string {
     if (this.level.id === 'order') return T('Which day comes next?', 'Welke dag komt hierna?');
-    return this.q ? (NL() ? this.q.textNl : this.q.textEn) : '';
+    return this.q ? (NL() ? this.q.textNl : this.q.text) : '';
   }
 
   /**
    * Say the question out loud, since a four-year-old cannot read it: after the level's hint on the
    * first round, on its own after that. Ruth's two recordings are played back to back when she has
-   * both; otherwise the device voice says the two as one line.
+   * both; a line with no recording is silence (there is no device voice since 2026-12-02).
    */
   private ask(withHint: boolean): void {
     const lines = withHint ? [this.note, this.question()] : [this.question()];
@@ -305,7 +311,7 @@ export class Seasons {
   /**
    * "Die niet." and then the name of the thing tapped: two of Ruth's recordings back to back when
    * she has both, since the names are recorded on their own and the refusal is one line for all
-   * seven; otherwise the device voice says the two as one.
+   * seven; without both recordings nothing is said, and the note on screen carries it.
    */
   private sayNo(name: string): void {
     const no = T('Not that one.', 'Die niet.');
@@ -362,6 +368,8 @@ export class Seasons {
       this.phase = 'won';
       this.cardPop = 0;
       sfx.complete();
+      // a child who cannot read the card hears that the level is finished
+      if (!sayRecorded([nameOf(this.level), T('Done.', 'Klaar.')])) { forgetLine(); speakLine(this.doneLine()); }
       return;
     }
     this.nextQuestion();
@@ -503,7 +511,7 @@ export class Seasons {
       this.draggingSeason = false;
       const i = ((Math.round(this.seasonView) % 4) + 4) % 4;
       this.seasonShown = i;
-      this.say(NL() ? SEASONS[i].explainNl : SEASONS[i].explainEn, 6);
+      this.say(NL() ? SEASONS[i].explainNl : SEASONS[i].explain, 6);
       return;
     }
     if (this.draggingSun) {
@@ -583,7 +591,7 @@ export class Seasons {
     if (id.startsWith('season:')) {
       this.seasonShown = Number(id.slice(7));
       sfx.tap();
-      this.say(NL() ? SEASONS[this.seasonShown].explainNl : SEASONS[this.seasonShown].explainEn, 6);
+      this.say(NL() ? SEASONS[this.seasonShown].explainNl : SEASONS[this.seasonShown].explain, 6);
       return;
     }
     if (id.startsWith('daypart:')) {
@@ -593,7 +601,7 @@ export class Seasons {
       if (this.sunAt < 0 && DAYPARTS[i].sunAt >= 0) this.sunView = -0.2;
       this.sunAt = DAYPARTS[i].sunAt;
       sfx.tap();
-      this.say(NL() ? DAYPARTS[i].explainNl : DAYPARTS[i].explainEn, 6);
+      this.say(NL() ? DAYPARTS[i].explainNl : DAYPARTS[i].explain, 6);
       return;
     }
   }
@@ -646,7 +654,7 @@ export class Seasons {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#123047';
       ctx.font = this.font('900', 15);
-      this.wrapText(NL() ? this.q.textNl : this.q.textEn, L.prompt.x + L.prompt.w / 2, L.prompt.y + L.prompt.h * 0.42, L.prompt.w - 24 * u, 18 * u, 2);
+      this.wrapText(NL() ? this.q.textNl : this.q.text, L.prompt.x + L.prompt.w / 2, L.prompt.y + L.prompt.h * 0.42, L.prompt.w - 24 * u, 18 * u, 2);
     }
 
     if (this.fb === 'none' && this.noteT > 0) this.drawNote(L.band);
@@ -670,6 +678,9 @@ export class Seasons {
     }
   }
 
+  /** Do this question's answers have a picture: the tree in its season, the sun or the moon? */
+  private pictured(): boolean { return !!this.q && (this.q.domain === 'season' || this.q.domain === 'daypart'); }
+
   private optionButton(r: Rect, i: number): void {
     const ctx = this.ctx;
     if (!this.q) return;
@@ -681,15 +692,41 @@ export class Seasons {
       if (isAnswer) { tone = '#4fae6e'; ink = '#ffffff'; }
       else if (isGiven) { tone = '#e0664a'; ink = '#ffffff'; }
     }
-    chunkyButton(ctx, r.x, r.y, r.w, r.h, { tone, pressed: this.held0 === `opt:${i}` });
+    const face = chunkyButton(ctx, r.x, r.y, r.w, r.h, { tone, pressed: this.held0 === `opt:${i}` });
+    const u = this.u();
+    // Where the answer is a season or a part of the day it is also a picture: the tree as it
+    // stands in that season, the sun where it is at that hour. "Winter" and "Nacht" are words, and
+    // a child of four who knows which one is meant should not need to read to say so.
+    let tx = r.x + r.w / 2, ty = r.y + r.h * 0.5, tw = r.w - 14 * u;
+    if (this.pictured()) {
+      const beside = r.w > r.h * 2.4;
+      const side = beside ? face.h - 14 * u : Math.min(r.w - 20 * u, face.h - 34 * u);
+      const ix = beside ? face.x + 9 * u : r.x + r.w / 2 - side / 2;
+      const iy = face.y + (beside ? (face.h - side) / 2 : 7 * u);
+      if (this.q.domain === 'daypart') drawDaypartIcon(ctx, ix, iy, side, DAYPARTS.findIndex(d => d.nl === o.nl));
+      else {
+        const si = SEASONS.findIndex(x => x.nl === o.nl);
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(ix, iy, side, side, side * 0.2); ctx.clip();
+        const sky = ctx.createLinearGradient(0, iy, 0, iy + side);
+        sky.addColorStop(0, si === 3 ? '#c9d9e6' : '#bfe6fa'); sky.addColorStop(1, '#eef8ff');
+        ctx.fillStyle = sky; ctx.fillRect(ix, iy, side, side);
+        ctx.fillStyle = ['#8fd66e', '#6fbf52', '#c9a45a', '#f4f8fb'][si] ?? '#8fd66e';
+        ctx.fillRect(ix, iy + side * 0.84, side, side * 0.16);
+        drawTree(ctx, ix + side / 2, iy + side * 0.88, side * TREE_IN_TILE, si, this.t);
+        ctx.restore();
+      }
+      if (beside) { tx = ix + side + (r.x + r.w - ix - side) / 2; tw = r.x + r.w - ix - side - 12 * u; }
+      else { ty = iy + side + (face.y + face.h - iy - side) / 2; }
+    }
     ctx.fillStyle = ink;
     ctx.textAlign = 'center';
     // the largest size that fits, rather than squeezing "Donderdag" into a narrow button
     const label = NL() ? o.nl : o.en;
     let size = 16;
     ctx.font = this.font('900', size);
-    while (size > 11 && ctx.measureText(label).width > r.w - 14 * this.u()) { size -= 0.5; ctx.font = this.font('900', size); }
-    ctx.fillText(label, r.x + r.w / 2, r.y + r.h * 0.5 + size * this.u() * 0.36, r.w - 10);
+    while (size > 11 && ctx.measureText(label).width > tw) { size -= 0.5; ctx.font = this.font('900', size); }
+    ctx.fillText(label, tx, ty + size * u * 0.36, tw + 4);
     this.hits.push({ id: `opt:${i}`, x: r.x, y: r.y, w: r.w, h: r.h });
   }
 
@@ -730,9 +767,26 @@ export class Seasons {
         const isGiv = this.given != null && this.q.options[this.given]?.nl === DAYS[i].nl;
         if (isAns) mood = 'right'; else if (isGiv) mood = 'wrong';
       }
+      // "if today is Tuesday": Tuesday's wagon is the one with the lit window, for this question
+      const named = this.q?.about === i && this.fb === 'none';
       drawWagon(ctx, x, y, cw, ch, DAYS[i], NL() ? DAYS[i].nl : DAYS[i].en, {
-        today: showToday ? false : i === today, pressed: this.held0 === `wagon:${i}`, mood, u,
+        today: showToday ? named : i === today, pressed: this.held0 === `wagon:${i}`, mood, u,
       });
+      if (named) {
+        // the wagon the question is about, ringed: the answer is found from here, and a child who
+        // heard "dinsdag" but cannot find the word on a wagon is shown where to start counting
+        const beat = 0.5 + 0.5 * Math.sin(this.t * 4);
+        ctx.save();
+        // a dark edge under the gold one, or it is lost against a pale winter sky
+        ctx.beginPath(); ctx.roundRect(x - 4 * u, y - 4 * u, cw + 8 * u, ch + 8 * u, ch * 0.24);
+        ctx.strokeStyle = 'rgba(18, 48, 71, 0.55)';
+        ctx.lineWidth = (5.5 + 2 * beat) * u;
+        ctx.stroke();
+        ctx.strokeStyle = '#ffc531';
+        ctx.lineWidth = (3 + 2 * beat) * u;
+        ctx.stroke();
+        ctx.restore();
+      }
       this.hits.push({ id: `wagon:${i}`, x, y, w: cw, h: ch + ch * 0.14 });
     }
   }
@@ -1097,6 +1151,9 @@ export class Seasons {
     }
   }
 }
+
+/** How big the tree is drawn in an answer's picture, as a share of the tile: found by eye, so the crown fills it. */
+const TREE_IN_TILE = 0.86;
 
 function seasonTone(id: string): string {
   return id === 'lente' ? '#8fd66e' : id === 'zomer' ? '#ffd23f' : id === 'herfst' ? '#e8823a' : '#a9d4ec';

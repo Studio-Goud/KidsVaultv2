@@ -27,7 +27,8 @@ import { persist, save } from '../../util/storage';
 import { countFinished } from '../../platform/clock';
 import { t } from '../../i18n';
 import { edgeKey } from './figures';
-import { bleedEdges, chunkyButton, easeInOut, glassPanel } from '../../render/look';
+import { bleedEdges, chunkyButton, easeInOut, glassPanel, handCursor } from '../../render/look';
+import { STUCK_SECONDS } from '../../platform/coach';
 import { paintNightSky } from './paint';
 import { night } from './nightsfx';
 import {
@@ -56,6 +57,9 @@ const WRONG_LINES_PER_FIGURE = 3;
 const SPRING_SECONDS = 0.6;
 /** How long the sky takes to turn over, in seconds. */
 const TURN_SECONDS = 0.7;
+/** One sweep of the hand along a line, in seconds, and how many sweeps a nudge lasts. */
+const SWEEP_SECONDS = 1.9;
+const NUDGE_SWEEPS = 2;
 
 export class NightWatch {
   private ctx: Ctx;
@@ -100,6 +104,14 @@ export class NightWatch {
 
   private bg: Array<{ x: number; y: number; r: number; a: number; p: number }> = [];
   private shake = 0;
+  /**
+   * When the sky last felt a finger. The game is played without a voice (rule 6), so "now you" is a
+   * hand sweeping along one line: on the very first figure until the child touches the sky, and
+   * again whenever they have sat still for as long as the coach calls stuck.
+   */
+  private touchedAt = 0;
+  /** nobody has drawn anything yet in this visit, so the hand shows the gesture unasked */
+  private shownHow = false;
   private hits: Array<{ id: string; x: number; y: number; w: number; h: number }> = [];
 
   constructor(private canvas: HTMLCanvasElement) {
@@ -252,7 +264,7 @@ export class NightWatch {
     }
     this.phase = p;
     this.phaseT = 0;
-    if (p === 'drawing') this.drawT0 = performance.now();
+    if (p === 'drawing') { this.drawT0 = performance.now(); this.touchedAt = this.t; }
   }
 
   private update(dt: number): void {
@@ -334,6 +346,7 @@ export class NightWatch {
     if (hit === 'more' && this.phase === 'rest') { night.tap(); this.startRound(); return; }
     if (this.phase !== 'drawing') return;
     this.pointer = p;
+    this.touchedAt = this.t;
     this.apply(press(this.hand, this.starAt(p), (a, b) => this.has(a, b)));
   }
 
@@ -344,6 +357,7 @@ export class NightWatch {
     // arrives a frame late does not feel like a line you are drawing
     if (this.hand.path.length) this.pointer = p;
     if (!this.hand.path.length) return;
+    this.touchedAt = this.t;
     this.apply(move(this.hand, this.starAt(p), (a, b) => this.has(a, b)));
   }
 
@@ -365,6 +379,7 @@ export class NightWatch {
     if (m.event === 'add') {
       if (!this.isTarget(m.a, m.b)) { this.refuse(m.a, m.b); return; }
       this.drawn.push({ a: m.a, b: m.b, t0: this.t });
+      this.shownHow = true;
       this.pops.set(m.b, this.t);
       night.lock(runLength(before) + this.drawn.length - 1);
       haptic('light');
@@ -427,9 +442,9 @@ export class NightWatch {
   /**
    * The one line that says what to do now.
    *
-   * It was worked out inside the drawing, which meant it could be read and never heard. It is its
-   * own method now so that it can be spoken as well, and so the guide in the corner can say it
-   * again.
+   * It is its own method so the guide in the corner can show it again in his bubble. The sky is
+   * played without a voice, so this line is for whoever reads; the hand in `drawHand` is what
+   * tells a child who cannot.
    */
   private headline(): string {
     const p = this.plan.puzzle;
@@ -438,6 +453,8 @@ export class NightWatch {
     // in the simplest shape a line that springs back is not a mistake to be named
     if (this.phase === 'wrong') return this.easy ? t('nwDraw') : t('nwNotQuite');
     if (this.phase === 'solved' || this.phase === 'missed') return this.nameOf(p);
+    // the rest card is its own screen; "draw it back" there asked for something that was not there
+    if (this.phase === 'rest') return t('nwRest');
     return t('nwDraw');
   }
 
@@ -510,6 +527,7 @@ export class NightWatch {
     ctx.restore();
     ctx.restore();
     this.drawChrome();
+    this.drawHand();
   }
 
   /** The figure itself, while the sky is showing it or celebrating it. */
@@ -608,9 +626,77 @@ export class NightWatch {
           ctx.globalAlpha = 1;
         } else this.pops.delete(i);
       }
+      if (head === i) {
+        // the star a line will start from: a ring that breathes, because a slightly yellower dot
+        // was all a tapped star used to show and a child could not tell it had been picked up
+        const beat = 0.5 + 0.5 * Math.sin(this.t * 5);
+        ctx.strokeStyle = `rgba(255,233,168,${0.55 + 0.4 * beat})`;
+        ctx.lineWidth = 2.4 * Math.min(1.6, this.u());
+        ctx.beginPath(); ctx.arc(s.x, s.y, (11 + 3 * beat) * Math.min(1.6, this.u()), 0, TAU); ctx.stroke();
+      }
       ctx.fillStyle = head === i ? '#ffe9a8' : '#ffffff';
-      ctx.beginPath(); ctx.arc(s.x, s.y, r * (head === i ? 1.35 : 1), 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(s.x, s.y, r * (head === i ? 1.6 : 1), 0, TAU); ctx.fill();
     });
+  }
+
+  /**
+   * The line the hand shows: the first of the figure's that is not in the sky yet, from the star
+   * the child is waiting on if there is one.
+   */
+  private handLine(): { a: Placed; b: Placed } | null {
+    const p = this.plan.puzzle;
+    const todo = p.edges.filter(([a, b]) => !this.has(this.figureStars[a], this.figureStars[b]));
+    if (!todo.length) return null;
+    const from = this.hand.anchor;
+    const pick = todo.find(([a, b]) => this.figureStars[a] === from || this.figureStars[b] === from) ?? todo[0];
+    let [ia, ib] = pick;
+    if (this.figureStars[ib] === from) [ia, ib] = [ib, ia];
+    return { a: this.stars[this.figureStars[ia]], b: this.stars[this.figureStars[ib]] };
+  }
+
+  /** Whether the hand is on screen now, and how far into its showing it is, in seconds. */
+  private handT(): number | null {
+    if (this.phase !== 'drawing' || this.hand.path.length) return null;
+    const quiet = this.t - this.touchedAt;
+    // the first figure of a visit: straight after the lines go out, until a first line is drawn
+    if (!this.shownHow) return quiet > 0.5 ? quiet - 0.5 : null;
+    if (quiet < STUCK_SECONDS) return null;
+    const k = quiet - STUCK_SECONDS;
+    if (k > SWEEP_SECONDS * NUDGE_SWEEPS) { this.touchedAt = this.t; return null; }
+    return k;
+  }
+
+  /**
+   * A hand that sweeps from one star to the next, leaving a faint line behind it.
+   *
+   * "Draw it back" and "swipe from star to star" were both sentences, and the moment between the
+   * figure going out and a child's first line was where a child who cannot read stopped. It gives
+   * away one line of the figure, which is the price of showing the gesture on the real thing.
+   */
+  private drawHand(): void {
+    const k = this.handT();
+    if (k === null) return;
+    const line = this.handLine();
+    if (!line) return;
+    const ctx = this.ctx;
+    const u = this.u();
+    const phase = (k % SWEEP_SECONDS) / SWEEP_SECONDS;
+    // arrive and press, sweep, rest a beat on the far star
+    const go = easeInOut(clamp((phase - 0.22) / 0.55, 0, 1));
+    const x = lerp(line.a.x, line.b.x, go), y = lerp(line.a.y, line.b.y, go);
+    const fade = Math.min(1, phase / 0.12, (1 - phase) / 0.12);
+    ctx.save();
+    ctx.globalAlpha = 0.85 * fade;
+    ctx.strokeStyle = 'rgba(255,238,190,0.75)';
+    ctx.lineWidth = 3 * Math.min(1.6, u);
+    ctx.lineCap = 'round';
+    ctx.setLineDash([6 * u, 7 * u]);
+    ctx.beginPath(); ctx.moveTo(line.a.x, line.a.y); ctx.lineTo(x, y); ctx.stroke();
+    ctx.setLineDash([]);
+    const s = 20 * Math.min(1.5, u);
+    // the fingertip is the top of the drawing, so the hand hangs below the point it touches
+    handCursor(ctx, x + s * 0.2, y + s * 0.62, s, phase > 0.16 && phase < 0.86 ? 1 : 0);
+    ctx.restore();
   }
 
   /** Header, the dots for this set of six, and the footer button. */

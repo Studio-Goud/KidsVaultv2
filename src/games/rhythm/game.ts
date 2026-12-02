@@ -170,6 +170,8 @@ export class Rhythm {
   private ps = new Particles();
   private shake = new Shake();
   private cardPop = 0;
+  /** the closed level that was just tapped, and when: its card shakes and the open one beckons */
+  private lockedTap = { i: -1, at: -10 };
   private note = '';
   private noteT = 0;
 
@@ -194,7 +196,8 @@ export class Rhythm {
     };
     this.raf = requestAnimationFrame(loop);
     // the grown-up shape says nothing until there is something to do; the toddler shape has only
-    // this to say, and it has to be heard because nobody at that age reads the line under the title
+    // this to say. Nobody at that age reads it and since 2026-12-02 nobody hears it either, so the
+    // hand on the middle chime is what actually says it; the line is what the guide's bubble shows
     if (this.easy) {
       this.say(T('Touch the chimes. Or run your finger across them.',
         'Tik op de klokjes. Of strijk er met je vinger overheen.'), 4);
@@ -372,6 +375,12 @@ export class Rhythm {
     return i === 0 || levelProgress(saveKey(LEVELS[i - 1])).completed;
   }
 
+  /** The level a child should be on: the first one that is open and not yet finished. */
+  private nextOpen(): number {
+    const i = LEVELS.findIndex((L, k) => L.kind !== 'make' && this.unlocked(k) && !levelProgress(saveKey(L)).completed);
+    return i < 0 ? 0 : i;
+  }
+
   private start(i: number): void {
     stopAll();
     this.levelIndex = clamp(i, 0, LEVELS.length - 1);
@@ -463,8 +472,8 @@ export class Rhythm {
   private say(text: string, secs = 3.5): void {
     this.note = text;
     this.noteT = secs;
-    // audio-first: the note is the game's instruction, so it is heard as well as read.
-    // Today that is the machine's own voice; a recording slots in without touching this.
+    // Klankhuis is a quiet page (`SPEAKING_PAGES`): the note is read on the screen and in the
+    // guide's bubble, and what has to be understood without reading is drawn - a hand, an arrow.
     speakLine(text);
   }
 
@@ -883,7 +892,14 @@ export class Rhythm {
     }
     if (id.startsWith('level:')) {
       const i = Number(id.slice(6));
-      if (this.unlocked(i)) { uiTap(); this.start(i); } else nudge();
+      if (this.unlocked(i)) { uiTap(); this.start(i); } else {
+        // a sound alone told a child nothing: the padlock shakes its head and the level that is
+        // open lights up, and the guide's bubble has the sentence for whoever reads
+        nudge();
+        this.lockedTap = { i, at: this.t };
+        const first = this.nextOpen();
+        this.say(T(`Play ${LEVELS[first].name} first.`, `Speel eerst ${LEVELS[first].nameNl}.`), 3);
+      }
       return;
     }
     if (id.startsWith('rung:')) { this.answerRung(Number(id.slice(5))); return; }
@@ -986,8 +1002,8 @@ export class Rhythm {
       bw = Math.min(bw, (this.w - keepClear - pad - 12 * u) / 2);
       cx = keepClear + bw + 6 * u;
     }
-    this.button('levels', T('Levels', 'Niveaus'), cx - bw - 6 * u, by, bw, bh, '#f0b653', '#40260a');
-    this.button('make', T('Make your own', 'Zelf maken'), cx + 6 * u, by, bw, bh, '#4fae6e', '#ffffff');
+    this.button('levels', T('Levels', 'Niveaus'), cx - bw - 6 * u, by, bw, bh, '#f0b653', '#40260a', 'stairs');
+    this.button('make', T('Make your own', 'Zelf maken'), cx + 6 * u, by, bw, bh, '#4fae6e', '#ffffff', 'note');
   }
 
   // ---- the ladder
@@ -1026,10 +1042,21 @@ export class Rhythm {
       const open = this.unlocked(i);
       const p = levelProgress(saveKey(L));
       const appear = easeOutBack(clamp(this.cardPop * 1.5 - i * 0.045, 0, 1));
+      const sinceLocked = this.t - this.lockedTap.at;
+      const shaking = this.lockedTap.i === i && sinceLocked < 0.5;
+      const beckon = sinceLocked < 2.2 && this.lockedTap.i >= 0 && i === this.nextOpen();
       ctx.save();
-      ctx.translate(x + cw / 2, y + chh / 2);
+      ctx.translate(x + cw / 2 + (shaking ? Math.sin(sinceLocked * 40) * 5 * u * (1 - sinceLocked / 0.5) : 0), y + chh / 2);
       ctx.scale(appear, appear);
       ctx.translate(-(x + cw / 2), -(y + chh / 2));
+      if (beckon) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 201, 77, ${0.5 + 0.5 * breathe(this.t, 6)})`;
+        ctx.lineWidth = (4 + 3 * breathe(this.t, 6)) * u;
+        roundRectPath(ctx, x - 3 * u, y - 3 * u, cw + 6 * u, chh + 6 * u, 18 * u);
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.save();
       ctx.shadowColor = 'rgba(8, 20, 34, 0.42)';
       ctx.shadowBlur = 16 * u;
@@ -1219,10 +1246,10 @@ export class Rhythm {
         this.font('900', 27), '#123047', 'rgba(255,255,255,0.95)', 5);
       ctx.textAlign = 'left';
     } else if (needsAgain) {
-      this.button('again', T('Again', 'Nog eens'), r.x + r.w - bw - 8 * u, r.y + (r.h - bh) / 2, bw, bh, '#f0b653', '#40260a');
+      this.button('again', T('Again', 'Nog eens'), r.x + r.w - bw - 8 * u, r.y + (r.h - bh) / 2, bw, bh, '#f0b653', '#40260a', 'again');
     } else if (this.step === 'judge' && this.phase === 'play') {
       // once the card is up the level is over, and a Next behind it would be a second ending
-      this.button('go', T('Next', 'Verder'), r.x + r.w - bw - 8 * u, r.y + (r.h - bh) / 2, bw, bh, '#4fae6e', '#ffffff');
+      this.button('go', T('Next', 'Verder'), r.x + r.w - bw - 8 * u, r.y + (r.h - bh) / 2, bw, bh, '#4fae6e', '#ffffff', 'play');
     }
   }
 
@@ -1445,8 +1472,9 @@ export class Rhythm {
       return this.picked === (mine ? 1 : 0) ? '#e0664a' : '#fff8ea';
     };
     const ink = (mine: boolean): string => (this.picked !== null && (mine === right || this.picked === (mine ? 1 : 0)) ? '#ffffff' : '#25506e');
-    this.button('higher', T('Higher', 'Hoger'), r.x + r.w / 2 - bw - 7 * u, y, bw, bh, tone(true), ink(true));
-    this.button('lower', T('Lower', 'Lager'), r.x + r.w / 2 + 7 * u, y, bw, bh, tone(false), ink(false));
+    // an arrow on each: "Hoger" and "Lager" were two words to a child who cannot read, and a guess
+    this.button('higher', T('Higher', 'Hoger'), r.x + r.w / 2 - bw - 7 * u, y, bw, bh, tone(true), ink(true), 'up');
+    this.button('lower', T('Lower', 'Lager'), r.x + r.w / 2 + 7 * u, y, bw, bh, tone(false), ink(false), 'down');
   }
 
   /** The drum the tapping levels are played on. */
@@ -1462,6 +1490,15 @@ export class Rhythm {
     ctx.fillText(T('tap here', 'tik hier'), cx, cy + ry * 0.14);
     ctx.textAlign = 'left';
     this.hits.push({ id: 'pad', x: r.x, y: r.y, w: r.w, h: r.h });
+    // Until the child has tapped once, a hand taps the drum on the beats that are asked for - the
+    // same hand as on the opening screen. "Tap with the beat" is a sentence; this is the beat.
+    if (this.phase === 'play' && this.taps.length === 0 && (this.step === 'count' || this.step === 'run')) {
+      const pos = this.beatPos();
+      let d = Infinity;
+      for (const b of this.round.asks) d = Math.min(d, Math.abs(b - pos));
+      const press = this.step === 'run' ? clamp(1 - d / 0.2, 0, 1) : 0;
+      handCursor(ctx, cx + rx * 0.3, cy - ry * 0.05 - (1 - press) * 12 * u, 22 * u, press);
+    }
   }
 
   /** The nine chimes. The same drawing on the opening screen and inside a level. */
@@ -1516,11 +1553,11 @@ export class Rhythm {
     const bw = Math.min(120 * u, (this.w - pad * 2 - gap * (n - 1)) / n);
     const x0 = this.w / 2 - (bw * n + gap * (n - 1)) / 2;
     this.button('play', this.seqOn ? T('Stop', 'Stop') : T('Play', 'Spelen'),
-      x0, barY, bw, bh, this.seqOn ? '#e0664a' : '#4fae6e', '#ffffff');
+      x0, barY, bw, bh, this.seqOn ? '#e0664a' : '#4fae6e', '#ffffff', this.seqOn ? 'stop' : 'play');
     this.button('voice', NL() ? voiceById(this.voice).nameNl : voiceById(this.voice).name,
       x0 + (bw + gap), barY, bw, bh, '#f0b653', '#40260a');
     this.button('tempo', `${this.seqBpm}`, x0 + (bw + gap) * 2, barY, bw, bh, '#4a8ed6', '#ffffff');
-    this.button('clear', T('Clear', 'Leeg'), x0 + (bw + gap) * 3, barY, bw, bh, '#fff8ea', '#25506e');
+    this.button('clear', T('Clear', 'Leeg'), x0 + (bw + gap) * 3, barY, bw, bh, '#fff8ea', '#25506e', 'wipe');
 
     // one strip of text above the grid, always reserved, so nothing the game says ever lands on
     // top of a square a child is aiming at
@@ -1578,6 +1615,15 @@ export class Rhythm {
         this.hits.push({ id: `cell:${s},${p}`, x, y, w: cw, h: ch });
       }
     }
+    // an empty grid says nothing about what it is for: a hand taps one square until the first
+    // note is on it, and after that the play button takes over the beckoning
+    if (!this.madeSomething) {
+      const hx = gx + 2 * (cw + cg) + cw * 0.6, hy = gy + 4 * (ch + cg) + ch * 0.5;
+      ctx.save();
+      ctx.globalAlpha = 0.6 + breathe(this.t, 2.6) * 0.4;
+      handCursor(ctx, hx, hy, 16 * u, breathe(this.t, 2.6));
+      ctx.restore();
+    }
     // the bar line down the middle: eight steps is two bars of four
     ctx.strokeStyle = 'rgba(255, 246, 214, 0.35)';
     ctx.lineWidth = Math.max(1, 1.6 * u);
@@ -1625,14 +1671,33 @@ export class Rhythm {
     }
   }
 
-  private button(id: string, label: string, x: number, y: number, w: number, h: number, tone = '#fff8ea', ink = '#25506e'): void {
-    const ctx = this.ctx;
+  /**
+   * A button, and on the ones a child has to choose between, a picture of what it does.
+   *
+   * The games are quiet (rule 6), so a button that was only a word was a guess for anyone who
+   * cannot read it. A tall button carries its picture above the word; a low one beside it.
+   */
+  private button(id: string, label: string, x: number, y: number, w: number, h: number, tone = '#fff8ea', ink = '#25506e', icon?: Icon): void {
+    const ctx = this.ctx, u = this.u();
     const face = chunkyButton(ctx, x, y, w, h, { tone, pressed: this.held0 === id });
     ctx.fillStyle = ink;
-    ctx.font = this.font('900', h > 50 * this.u() ? 15 : 12.5);
+    ctx.font = this.font('900', h > 50 * u ? 15 : 12.5);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(label, x + w / 2, face.y + h * 0.63, w - 14);
+    if (!icon) {
+      ctx.fillText(label, x + w / 2, face.y + h * 0.63, w - 14);
+    } else if (h > 64 * u) {
+      drawIcon(ctx, icon, x + w / 2, face.y + h * 0.38, h * 0.4, ink);
+      ctx.fillStyle = ink;
+      ctx.fillText(label, x + w / 2, face.y + h * 0.86, w - 14);
+    } else {
+      const s = Math.min(h * 0.46, 20 * u);
+      const tw = Math.min(ctx.measureText(label).width, w - s - 22 * u);
+      const left = x + (w - (s + 6 * u + tw)) / 2;
+      drawIcon(ctx, icon, left + s / 2, face.y + h * 0.5, s, ink);
+      ctx.fillStyle = ink;
+      ctx.fillText(label, left + s + 6 * u + tw / 2, face.y + h * 0.63, tw);
+    }
     ctx.textAlign = 'left';
     this.hits.push({ id, x, y, w, h });
   }
@@ -1717,4 +1782,53 @@ export class Rhythm {
     }
     ctx.textAlign = 'left';
   }
+}
+
+type Icon = 'up' | 'down' | 'play' | 'stop' | 'again' | 'stairs' | 'note' | 'wipe';
+
+/** The small pictures on the buttons: drawn, like everything else, and in the button's own ink. */
+function drawIcon(ctx: CanvasRenderingContext2D, icon: Icon, cx: number, cy: number, s: number, ink: string): void {
+  const r = s / 2;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = ink; ctx.strokeStyle = ink;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(2, s * 0.16);
+  ctx.beginPath();
+  if (icon === 'up' || icon === 'down') {
+    // a fat arrow, the way a lift button has one
+    const k = icon === 'up' ? 1 : -1;
+    ctx.moveTo(0, -r * k); ctx.lineTo(r, 0); ctx.lineTo(r * 0.38, 0); ctx.lineTo(r * 0.38, r * k);
+    ctx.lineTo(-r * 0.38, r * k); ctx.lineTo(-r * 0.38, 0); ctx.lineTo(-r, 0); ctx.closePath();
+    ctx.fill();
+  } else if (icon === 'play') {
+    ctx.moveTo(-r * 0.6, -r * 0.85); ctx.lineTo(r * 0.85, 0); ctx.lineTo(-r * 0.6, r * 0.85); ctx.closePath();
+    ctx.fill();
+  } else if (icon === 'stop') {
+    ctx.roundRect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4, r * 0.2);
+    ctx.fill();
+  } else if (icon === 'again') {
+    ctx.arc(0, 0, r * 0.7, -Math.PI * 0.35, Math.PI * 1.25);
+    ctx.stroke();
+    const ax = Math.cos(-Math.PI * 0.35) * r * 0.7, ay = Math.sin(-Math.PI * 0.35) * r * 0.7;
+    ctx.beginPath();
+    ctx.moveTo(ax + r * 0.5, ay + r * 0.1); ctx.lineTo(ax - r * 0.4, ay + r * 0.2); ctx.lineTo(ax + r * 0.05, ay - r * 0.6); ctx.closePath();
+    ctx.fill();
+  } else if (icon === 'stairs') {
+    // three steps going up: the levels
+    for (let i = 0; i < 3; i++) ctx.rect(-r + i * r * 0.68, r - (i + 1) * r * 0.62, r * 0.6, (i + 1) * r * 0.62);
+    ctx.fill();
+  } else if (icon === 'note') {
+    ctx.ellipse(-r * 0.3, r * 0.55, r * 0.42, r * 0.32, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(r * 0.08, r * 0.5); ctx.lineTo(r * 0.08, -r * 0.85); ctx.lineTo(r * 0.75, -r * 0.5);
+    ctx.stroke();
+  } else {
+    // a cross: take everything off the grid
+    ctx.moveTo(-r * 0.6, -r * 0.6); ctx.lineTo(r * 0.6, r * 0.6);
+    ctx.moveTo(r * 0.6, -r * 0.6); ctx.lineTo(-r * 0.6, r * 0.6);
+    ctx.stroke();
+  }
+  ctx.restore();
 }

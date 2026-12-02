@@ -661,7 +661,7 @@ export function drawArray(
  * a box is something a number goes into.
  */
 export function drawSum(
-  ctx: Ctx, cx: number, cy: number, parts: Array<{ text: string; known: boolean; strong?: boolean }>,
+  ctx: Ctx, cx: number, cy: number, parts: Array<{ text: string; known: boolean; strong?: boolean; goal?: boolean }>,
   size: number, tone = INK,
 ): void {
   ctx.save();
@@ -687,6 +687,15 @@ export function drawSum(
       roundRectPath(ctx, x, cy - size * 0.58, w, size * 1.16, size * 0.2);
       ctx.stroke();
       ctx.setLineDash([]);
+      // a number still to be made with the things: written pale inside its box, so a child who does
+      // not read the sentence underneath can still see how far to slide, take or build
+      if (p.goal) {
+        let fs = size * 0.86;
+        ctx.font = `900 ${Math.round(fs)}px Nunito, system-ui, sans-serif`;
+        if (ctx.measureText(p.text).width > w * 0.86) { fs *= (w * 0.86) / ctx.measureText(p.text).width; ctx.font = `900 ${Math.round(fs)}px Nunito, system-ui, sans-serif`; }
+        ctx.fillStyle = hexA(INK, 0.5);
+        ctx.fillText(p.text, x + w / 2, cy);
+      }
     }
     x += w + gap;
   });

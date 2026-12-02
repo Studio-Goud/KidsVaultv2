@@ -397,6 +397,22 @@ export function teachHelp(q: Question, want: string, nl: boolean): string {
 /** The sound spelled out for a caption, which is the spelling itself between slashes. */
 export const sayLabel = (unit: string): string => `/${unit}/`;
 
+/**
+ * How far a finger has to travel from where it went down before a touch on a tile is a drag and
+ * not a tap, in pixels. A product decision: a little more than a resting finger wobbles.
+ */
+export const DRAG_SLOP = 6;
+
+/** Has the finger left the spot it went down on? Measured from that spot, never from the last frame. */
+export const movedFar = (x0: number, y0: number, x: number, y: number): boolean => Math.hypot(x - x0, y - y0) > DRAG_SLOP;
+
+/**
+ * Up to and including this age the word is written under the picture from the start. A product
+ * decision, not a research figure: at four and five most children match letter shapes long before
+ * they can spell a word they heard, and with the word in view the game is playable for them.
+ */
+export const SPELL_UPTO = 5;
+
 /** Stars are first-try only: a word that had to be shown is a word that was not read. */
 export function starsFor(firstTry: number, total: number): number {
   if (total <= 0) return 0;

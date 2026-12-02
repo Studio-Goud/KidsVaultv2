@@ -603,10 +603,11 @@ html.page canvas { touch-action: auto; }
 }
 .guidebtn:active { transform: scale(0.94); }
 .guidebtn canvas { width: 46px; height: 46px; display: block; }
-/* on a page that does not speak, a tap on him puts the line in a bubble beside him instead */
+/* on a page that does not speak, a tap on him puts the line in a bubble above him instead: above,
+   because beside him is where every game keeps its bottom row of buttons */
 .guidebubble {
-  position: fixed; left: calc(var(--sal) + 64px); bottom: calc(var(--sab) + 14px); z-index: 31;
-  max-width: min(300px, calc(100vw - var(--sal) - var(--sar) - 80px)); padding: 9px 13px;
+  position: fixed; left: calc(var(--sal) + 10px); bottom: calc(var(--sab) + 64px); z-index: 31;
+  max-width: min(300px, calc(100vw - var(--sal) - var(--sar) - 20px)); padding: 9px 13px;
   border-radius: 16px 16px 16px 4px; background: rgba(255,253,244,0.97); color: #2d3e2a;
   font-size: 14px; font-weight: 800; line-height: 1.3; box-shadow: 0 6px 16px rgba(10,30,60,0.22);
   opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;

@@ -20,8 +20,13 @@ import { safeArea, uiScale, GUIDE_KEEP } from '../../util/ui';
  * one stood hard against him.
  */
 const POT_KEEP = GUIDE_KEEP + 10;
+/** Product decision: the hand shows itself this soon on a page nobody has touched yet... */
+const HAND_AFTER = 0.8;
+/** ...and after this long on a sheet still empty with paint on the brush - the app's usual
+ *  "stuck" pause, the same nine seconds as `STUCK_SECONDS` in `src/platform/coach.ts`. */
+const STUCK_AFTER = 9;
 import { unlockAudio } from '../../util/audio';
-import { bleedEdges, chunkyButton, easeInCubic, easeOutBack, grainOver, outlinedText } from '../../render/look';
+import { bleedEdges, chunkyButton, easeInCubic, easeInOut, easeOutBack, grainOver, handCursor, outlinedText } from '../../render/look';
 import { NL, T } from '../../util/lang';
 import { speakLine } from '../../platform/voice';
 import { simpleNow } from '../../platform/who';
@@ -86,6 +91,15 @@ export class Vingerverf {
   private hits: Hit[] = [];
   private pressed: string | null = null;
   private againSaid = false;
+  /**
+   * Seconds since the child last touched anything. The game is quiet (rule 6), so what used to be
+   * "Tap a pot and paint with your finger" is a hand that does it: from a pot onto the sheet, with
+   * the paint following it. It shows at the start, when the sheet is touched with no paint, and
+   * after a quiet while with an untouched sheet; a child who is painting never sees it.
+   */
+  private idle = 0;
+  /** when the hand's loop started, so it always begins at the pot */
+  private demoT0 = 0;
   private frame = document.createElement('canvas');
 
   constructor(private canvas: HTMLCanvasElement) {
@@ -116,7 +130,11 @@ export class Vingerverf {
   canBack(): boolean { return this.phase === 'done'; }
   back(): void { if (this.phase === 'done') { this.phase = 'paint'; this.phaseT = 0; } }
 
-  spoken(): string { return this.note; }
+  /** On the klaar screen the last note may be the name of a colour; there he says what the screen says. */
+  spoken(): string {
+    if (this.phase === 'done') return line(this.againSaid ? LINES.again : LINES.done);
+    return this.note;
+  }
 
   private say(text: string): void {
     this.note = text;
@@ -249,7 +267,7 @@ export class Vingerverf {
   }
 
   private beginStroke(p: Vec): void {
-    if (!this.pot) { this.say(line(LINES.pickPot)); this.wobble = 1; return; }
+    if (!this.pot) { this.say(line(LINES.pickPot)); this.wobble = 1; this.showHand(); return; }
     if (this.load <= 0) { this.runDry(); return; }
     this.strokeId = this.strokeId >= 65534 ? 1 : this.strokeId + 1;
     if (this.strokeId === 1) this.sheet?.forgetStrokes();
@@ -312,8 +330,12 @@ export class Vingerverf {
     return null;
   }
 
+  /** Bring the hand on now, from the start of its loop. */
+  private showHand(): void { this.idle = HAND_AFTER; this.demoT0 = this.t; }
+
   private onDown(e: PointerEvent): void {
     unlockAudio();
+    this.idle = 0;
     // one finger paints; a second one resting on the screen is ignored, and a stale pointer never blocks a new one
     if (!e.isPrimary) return;
     const p = this.at(e);
@@ -367,7 +389,7 @@ export class Vingerverf {
       sfx.tap();
       this.newSheet(true);
     } else if (id === 'done') {
-      if (this.strokes === 0) { this.say(line(LINES.paintFirst)); this.wobble = 1; return; }
+      if (this.strokes === 0) { this.say(line(LINES.paintFirst)); this.wobble = 1; this.showHand(); return; }
       sfx.done();
       this.phase = 'done'; this.phaseT = 0; this.againSaid = false;
       this.frame.width = this.sheet!.w; this.frame.height = this.sheet!.h;
@@ -384,11 +406,19 @@ export class Vingerverf {
 
   private update(dt: number): void {
     this.phaseT += dt;
-    this.wobble = Math.max(0, this.wobble - dt * 2.2);
+    // slow enough to be seen: at 2.2 a second the hop was over before a child looked down
+    this.wobble = Math.max(0, this.wobble - dt * 1.1);
+    if (this.pointer < 0) {
+      const before = this.idle;
+      this.idle += dt;
+      if (before < HAND_AFTER && this.idle >= HAND_AFTER) this.demoT0 = this.t;
+    }
+    // an empty brush keeps its pot hopping, gently, for as long as it is empty
+    if (this.phase === 'paint' && this.pot && this.load <= 0 && this.pointer < 0) this.wobble = Math.max(this.wobble, 0.45);
     this.sheet?.flush();
     // a mixed colour is named once a fingertip of it exists, and not more often than Suri can say
     // it; one that has to wait stays in the tally and is said when it can be
-    if (this.t - this.lastName > NAME_GAP) {
+    if (this.phase === 'paint' && this.t - this.lastName > NAME_GAP) {
       for (const [id, row] of this.tally) {
         if (row.n < MIXED_PX || this.seen.has(id)) continue;
         this.seen.see(id);
@@ -409,17 +439,89 @@ export class Vingerverf {
     this.drawPaint();
   }
 
-  private label(text: string, r: Rect, tone: string, id: string): void {
-    const ctx = this.ctx;
+  /**
+   * A button with a picture and a word. The picture is for the child: a clean sheet, a tick, an
+   * arrow that goes round. The word stays for whoever is reading over a shoulder.
+   */
+  private label(text: string, r: Rect, tone: string, id: string, icon: 'sheet' | 'tick' | 'again'): void {
+    const ctx = this.ctx, u = this.u();
     const down = this.pressed === id;
     chunkyButton(ctx, r.x, r.y, r.w, r.h, { tone, pressed: down });
     ctx.save();
+    const dy = down ? 2 : 0;
+    const s = Math.min(r.h * 0.5, 24 * u), ix = r.x + 10 * u + s / 2, iy = r.y + r.h / 2 + dy;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (icon === 'sheet') {
+      // a white sheet with a corner folded over
+      const w = s * 0.8, h = s, f = s * 0.3;
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#3b2a18'; ctx.lineWidth = Math.max(1.5, 2 * u);
+      ctx.beginPath();
+      ctx.moveTo(ix - w / 2, iy - h / 2); ctx.lineTo(ix + w / 2 - f, iy - h / 2); ctx.lineTo(ix + w / 2, iy - h / 2 + f);
+      ctx.lineTo(ix + w / 2, iy + h / 2); ctx.lineTo(ix - w / 2, iy + h / 2); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ix + w / 2 - f, iy - h / 2); ctx.lineTo(ix + w / 2 - f, iy - h / 2 + f); ctx.lineTo(ix + w / 2, iy - h / 2 + f); ctx.stroke();
+    } else if (icon === 'tick') {
+      ctx.strokeStyle = '#1f6b2c'; ctx.lineWidth = Math.max(3, 4.5 * u);
+      ctx.beginPath(); ctx.moveTo(ix - s * 0.42, iy + s * 0.02); ctx.lineTo(ix - s * 0.1, iy + s * 0.34); ctx.lineTo(ix + s * 0.46, iy - s * 0.36); ctx.stroke();
+    } else {
+      // an arrow that goes round: once more
+      ctx.strokeStyle = '#3b2a18'; ctx.lineWidth = Math.max(2.5, 3.5 * u);
+      const rr = s * 0.4;
+      ctx.beginPath(); ctx.arc(ix, iy, rr, -Math.PI * 0.35, Math.PI * 1.25); ctx.stroke();
+      const ax = ix + Math.cos(-Math.PI * 0.35) * rr, ay = iy + Math.sin(-Math.PI * 0.35) * rr;
+      ctx.fillStyle = '#3b2a18';
+      ctx.beginPath(); ctx.moveTo(ax + s * 0.26, ay + s * 0.06); ctx.lineTo(ax - s * 0.2, ay + s * 0.1); ctx.lineTo(ax + s * 0.02, ay - s * 0.3); ctx.closePath(); ctx.fill();
+    }
+    const tx = r.x + 16 * u + s;
     ctx.font = this.font('900', 16);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#3b2a18';
-    ctx.fillText(text, r.x + r.w / 2, r.y + r.h / 2 + (down ? 2 : 0), r.w - 12);
+    ctx.fillText(text, tx + (r.x + r.w - 8 * u - tx) / 2, r.y + r.h / 2 + dy, r.x + r.w - 8 * u - tx);
     ctx.restore();
     this.hits.push({ id, ...r });
+  }
+
+  /**
+   * The hand that shows the one gesture: down on a pot, across onto the sheet, paint following.
+   * With an empty brush it only taps the pot, because that is all there is to do.
+   */
+  private drawHand(rects: Rect[]): void {
+    if (this.phase !== 'paint' || this.pointer >= 0 || this.painting) return;
+    const dry = this.pot !== null && this.load <= 0;
+    const fresh = this.strokes === 0;
+    // an empty brush is shown at once; otherwise only at the start or on an untouched sheet
+    const due = dry ? this.idle >= 0.7 : fresh && this.idle >= (this.pot ? STUCK_AFTER : HAND_AFTER);
+    if (!due) return;
+    const ctx = this.ctx, u = this.u();
+    const i = Math.max(0, this.pot ? this.pots.findIndex(q => q.id === this.pot!.id) : 0);
+    const r = rects[i], pot = this.pots[i];
+    const from = { x: r.x + r.w / 2, y: r.y + r.h * 0.3 };
+    const size = (this.easy ? 24 : 20) * u;
+    if (dry) {
+      handCursor(ctx, from.x + size * 0.3, from.y + size * 0.5, size, Math.abs(Math.sin(this.t * 4)));
+      return;
+    }
+    const p = this.paper;
+    const mid = { x: p.x + p.w * 0.5, y: p.y + p.h * 0.62 };
+    const end = { x: p.x + p.w * 0.72, y: p.y + p.h * 0.42 };
+    const k = ((this.t - this.demoT0) % 3.2) / 3.2;
+    // press on the pot, travel to the sheet, then a stroke across it
+    const travel = easeInOut(clamp((k - 0.18) / 0.3, 0, 1));
+    const stroke = easeInOut(clamp((k - 0.5) / 0.38, 0, 1));
+    const at = (q: number): Vec => ({ x: mid.x + (end.x - mid.x) * q, y: mid.y + (end.y - mid.y) * q - Math.sin(q * Math.PI) * p.h * 0.08 });
+    const hx = stroke > 0 ? at(stroke).x : from.x + (mid.x - from.x) * travel;
+    const hy = stroke > 0 ? at(stroke).y : from.y + (mid.y - from.y) * travel;
+    ctx.save();
+    ctx.globalAlpha = k > 0.92 ? (1 - k) / 0.08 : Math.min(1, k * 10);
+    if (stroke > 0) {
+      ctx.strokeStyle = `rgba(${pot.rgb[0]},${pot.rgb[1]},${pot.rgb[2]},0.8)`;
+      ctx.lineWidth = size * 0.9; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let j = 0; j <= 12; j++) { const q = at(stroke * j / 12); if (j) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); }
+      ctx.stroke();
+    }
+    handCursor(ctx, hx + size * 0.3, hy + size * 0.5, size, k < 0.18 ? Math.sin((k / 0.18) * Math.PI) : 0);
+    ctx.restore();
   }
 
   private drawPaint(): void {
@@ -443,15 +545,16 @@ export class Vingerverf {
     // buttons: top left, because the home and back buttons are on the right
     const free = this.w - 124 - 10;
     const bw = Math.min(132 * u, (free - 8) / 2), bh = 44 * u;
-    this.label(T('New sheet', 'Nieuw vel'), { x: 10, y: 8, w: bw, h: bh }, '#fff8ea', 'new');
-    this.label(T('Done', 'Klaar'), { x: 18 + bw, y: 8, w: bw, h: bh }, '#9bdc8c', 'done');
+    this.label(T('New sheet', 'Nieuw vel'), { x: 10, y: 8, w: bw, h: bh }, '#fff8ea', 'new', 'sheet');
+    this.label(T('Done', 'Klaar'), { x: 18 + bw, y: 8, w: bw, h: bh }, '#9bdc8c', 'done', 'tick');
     // pots
     const rects = this.potRects();
     this.pots.forEach((pot, i) => {
       const r = rects[i];
-      drawPot(ctx, pot, r.x, r.y, r.w, { selected: this.pot?.id === pot.id, wobble: this.pot?.id === pot.id ? this.wobble : (this.pot ? 0 : this.wobble * 0.6), t: this.t });
+      drawPot(ctx, pot, r.x, r.y, r.w, { selected: this.pot?.id === pot.id, wobble: this.pot?.id === pot.id ? this.wobble : (this.pot ? 0 : this.wobble), t: this.t });
       this.hits.push({ id: `pot:${pot.id}`, ...r });
     });
+    this.drawHand(rects);
   }
 
   private drawDone(): void {
@@ -483,7 +586,7 @@ export class Vingerverf {
     const again = land
       ? { x: this.w - 10 - bw, y: gy - 150 * u - bh - 16, w: bw, h: bh }
       : { x: GUIDE_KEEP + 8, y: this.h - bh - 12, w: bw, h: bh };
-    this.label(T('Once more', 'Nog een keer'), again, '#ffd870', 'again');
+    this.label(T('Once more', 'Nog een keer'), again, '#ffd870', 'again', 'again');
     ctx.save();
     ctx.textAlign = 'left';
     outlinedText(ctx, line(LINES.done), 12, 40, this.font('900', 17), '#5a3b1e', 'rgba(255,255,255,0.9)', 5);

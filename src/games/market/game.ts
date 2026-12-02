@@ -4,7 +4,8 @@
  * You keep a fruit stall. Customers come up one at a time with an order card: pictures and a
  * numeral, never a sum. You tap crates to fill the basket, take fruit out again if you overshoot,
  * and ring the bell when you think it is right. A wrong basket is not the end: the customer looks
- * puzzled and says what is off, and you get another go. Nobody is timed: a customer only walks
+ * puzzled, the basket shows what is off (a piece too many wobbles, a missing one is an empty
+ * outline), and you get another go. Nobody is timed: a customer only walks
  * off after two wrong baskets, never because a child counted slowly (rule 2 in CLAUDE.md).
  *
  * It practises counting out, keeping two counts at once, sharing equally, and how many more.
@@ -18,11 +19,12 @@ import { levelProgress, persist, recordLevelResult, save } from '../../util/stor
 import { market, Square } from './marketsfx';
 import {
   bleedEdges, breathe, chunkyButton, drawStar as drawStarGem, easeOutBack, easeOutCubic,
-  glassPanel, heading, outlinedText, Particles, vignette,
+  glassPanel, handCursor, heading, outlinedText, Particles, vignette,
 } from '../../render/look';
 import { paintBasket, paintBell, paintCrate, paintCustomer, paintFruit, paintSquare, paintStall, type Mood } from './paint';
 import {
-  check, crateRow, FRUITS, fruitName, GUIDE_BOX, LEVELS, makeOrder, rngFor, starsFor,
+  check, crateRow, FRUITS, fruitName, GUIDE_BOX, LEVELS, makeOrder, nextStep, offByBasket, rngFor, starsFor,
+  type Step,
   type Basket, type Customer, type Fruit, type Level, type Order,
 } from './model';
 import { NL, T } from '../../util/lang';
@@ -35,6 +37,16 @@ const nameOf = (l: Level): string => (NL() ? l.nameNl : l.name);
 const saveKey = (l: Level): string => `market:${l.id}`;
 
 const FRUIT_COLOUR: Record<Fruit, string> = { apple: '#e0574a', pear: '#9fc45a', strawberry: '#e04a6a', plum: '#7a5aa8', carrot: '#f08c3a' };
+
+/**
+ * Seconds of nobody touching the stall before the hand shows the next move. The same nine as
+ * `STUCK_SECONDS` in `src/platform/coach.ts`: a product decision, not research.
+ */
+const STUCK = 9;
+/** How long a right basket waits before the bell starts asking to be rung, after the first day. */
+const BELL_WAIT = 6;
+/** How long a wrong basket stays marked up: long enough to mend it piece by piece. A look, not a rule. */
+const FIX_SECS = 8;
 
 interface Hit { id: string; x: number; y: number; w: number; h: number }
 interface Pop { x: number; y: number; t0: number; text: string; good: boolean }
@@ -88,6 +100,22 @@ export class MarketDay {
   private ringT = 0;
   private mood: Mood = 'waiting';
   private cardPop = 0;
+  /**
+   * Showing instead of telling: the stall is played without a voice (rule 6 in CLAUDE.md), and the
+   * sentence that explained it - tap the crate, ring the bell - is no use to a child who cannot
+   * read. `idle` is how long nothing has been touched; `fixT` is how long the last wrong basket
+   * stays marked up (a piece too many wobbles in a red ring, a missing piece is an empty outline);
+   * `spots` is where the things a hand can point at were drawn this frame.
+   */
+  private idle = 0;
+  private fixT = 0;
+  /**
+   * When a locked card was last tapped. The answer is not a sentence but the card that IS open,
+   * which hops: this one first.
+   */
+  private nudgeAt = -1e9;
+
+  private spots = new Map<string, Vec>();
 
   constructor(private canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d', { alpha: false })!;
@@ -150,6 +178,14 @@ export class MarketDay {
 
   // ---------- levels ----------
 
+  /** The newest card that can be played: the one a tap on a locked card points at. */
+  private openIndex(): number { let k = 0; for (let i = 0; i < LEVELS.length; i++) if (this.unlocked(i)) k = i; return k; }
+  /** The hop of that card, as a scale. */
+  private nudge(i: number): number {
+    const s = (this.t - this.nudgeAt) / 0.8;
+    return i === this.openIndex() && s > 0 && s < 1 ? 1 + Math.sin(s * Math.PI * 3) * 0.07 * (1 - s) : 1;
+  }
+
   private unlocked(i: number): boolean { return i === 0 || levelProgress(saveKey(LEVELS[i - 1])).completed; }
 
   private start(i: number): void {
@@ -168,13 +204,17 @@ export class MarketDay {
   }
 
   /** The last thing the game said, so the guide in the corner can say it again. */
-  spoken(): string { return this.note; }
+  spoken(): string {
+    // on the list of days there is a line too, so Suri is there to be asked
+    if (this.phase === 'levels') return T('Pick a day. One with a lock opens after the one before it.', 'Kies een dag. Een met een slotje gaat open na die ervoor.');
+    return this.note;
+  }
 
   private say(text: string, secs = 3): void {
     this.note = text;
     this.noteT = secs;
-    // audio-first: the note is the game's instruction, so it is heard as well as read.
-    // Today that is the machine's own voice; a recording slots in without touching this.
+    // the stall is quiet (rule 6): the note is what Suri's bubble shows when a grown-up taps him.
+    // `speakLine` stays so a recording would play if this page were ever allowed to speak
     speakLine(text);
   }
 
@@ -189,6 +229,8 @@ export class MarketDay {
     this.arriveT = 0.6;
     this.leaveT = 0;
     this.verdictT = 0;
+    this.fixT = 0;
+    this.idle = 0;
     this.mood = 'waiting';
     market.arrives();
   }
@@ -210,6 +252,8 @@ export class MarketDay {
     this.phaseT += dt;
     this.noteT = Math.max(0, this.noteT - dt);
     this.verdictT = Math.max(0, this.verdictT - dt);
+    this.fixT = Math.max(0, this.fixT - dt);
+    this.idle += dt;
     this.arriveT = Math.max(0, this.arriveT - dt);
     this.pops = this.pops.filter(p => this.t - p.t0 < 1.1);
     this.ps.update(dt);
@@ -241,16 +285,20 @@ export class MarketDay {
 
   private onDown(e: PointerEvent): void {
     unlockAudio();
+    this.idle = 0;
     const p = this.at(e);
     const hit = this.hitAt(p);
     this.held0 = hit;
     setTimeout(() => { this.held0 = null; }, 130);
     if (!hit) return;
-    if (hit.startsWith('level:')) { const i = Number(hit.slice(6)); if (this.unlocked(i)) { market.tap(); this.start(i); } else market.puzzled(); return; }
+    if (hit.startsWith('level:')) { const i = Number(hit.slice(6)); if (this.unlocked(i)) { market.tap(); this.start(i); } else { market.puzzled(); this.nudgeAt = this.t; } return; }
     if (hit === 'levels') { this.phase = 'levels'; this.square.stop(); market.tap(); return; }
     if (hit === 'retry') { this.start(this.levelIndex); return; }
     if (hit === 'next') { this.start(Math.min(LEVELS.length - 1, this.levelIndex + 1)); return; }
-    if (this.phase !== 'play' || !this.order || this.leaveT > 0 || this.arriveT > 0) return;
+    // While the customer walks up the stall is already open: a child who starts on the crates half
+    // a second early used to have those taps swallowed without a sound. Only the bell waits for
+    // somebody to ring it for (it is drawn grey until then).
+    if (this.phase !== 'play' || !this.order || this.leaveT > 0) return;
 
     if (hit.startsWith('crate:')) {
       const f = hit.slice(6) as Fruit;
@@ -276,7 +324,7 @@ export class MarketDay {
       if ((b[fruit] ?? 0) > 0) { b[fruit] = (b[fruit] ?? 0) - 1; if (!b[fruit]) delete b[fruit]; market.take(); this.active = Number(bi); }
       return;
     }
-    if (hit === 'bell') this.ring();
+    if (hit === 'bell' && this.arriveT <= 0) this.ring();
   }
 
   private ring(): void {
@@ -315,7 +363,9 @@ export class MarketDay {
     }
     this.verdictText = parts.join(' · ');
     this.verdictT = 3.5;
-    // the correction is the one thing a child must get, so it is said, not only written in red
+    // and shown in the basket itself, for longer than the words: it stays true as the child mends it
+    this.fixT = FIX_SECS;
+    // the same in a sentence, for Suri's bubble
     const line = parts.join(', ') + '.';
     this.say(line.charAt(0).toUpperCase() + line.slice(1), 3.5);
     if (this.strikes >= 2) {
@@ -337,6 +387,7 @@ export class MarketDay {
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.translate(this.sl, this.st);
     this.hits = [];
+    this.spots.clear();
     if (this.phase === 'levels') { this.drawLevels(); return; }
     paintSquare(ctx, this.w, this.h, this.counterTop(), this.t, this.u());
     if (this.order) this.drawCustomer();
@@ -345,6 +396,7 @@ export class MarketDay {
     this.ps.draw(ctx);
     vignette(ctx, this.w, this.h, 0.2);
     this.drawChrome();
+    this.drawHand();
     if (this.phase === 'won' || this.phase === 'failed') this.drawEnd();
   }
 
@@ -374,7 +426,8 @@ export class MarketDay {
     const cardW = Math.min(this.w - cardX - 14 * u, 300 * u);
     const perRow = 5, rowH = 19 * u;
     const lineH = (f: Fruit): number => 34 * u + (Math.ceil((o.wants[f] ?? 0) / perRow) - 1) * rowH;
-    const cardH = 30 * u + items.reduce((h, f) => h + lineH(f), 0);
+    // a shared or a how-many-more order has a picture at its foot, and needs the room for it
+    const cardH = (o.kind === 'share' || o.kind === 'more' ? 40 : 30) * u + items.reduce((h, f) => h + lineH(f), 0);
     const cardY = Math.max(52 * u, cy - r - 16 * u);
     const tilt = -0.02;
 
@@ -417,14 +470,53 @@ export class MarketDay {
       }
       y += lineH(f);
     }
-    // what kind of order it is, in one line at the foot of the card
+    // What kind of order it is, at the foot of the card: as a picture first, because this line
+    // decides what the child has to do and used to be nine-point type and nothing else. Sharing is
+    // that many little baskets with an equals sign between them; "how many more" is a basket that
+    // already has the fruit in it, and a plus.
+    const fy = cardY + cardH - 13 * u;
+    let fx = cardX + 13 * u;
+    const mini = 9 * u;
+    ctx.fillStyle = '#2d1f10';
+    ctx.font = this.font('900', 13);
+    ctx.textAlign = 'center';
+    if (o.kind === 'share') {
+      for (let k = 0; k < o.between; k++) {
+        if (k > 0) { ctx.fillText('=', fx + 3 * u, fy + 4.5 * u); fx += 12 * u; }
+        this.miniBasket(fx + mini, fy, mini, null);
+        fx += mini * 2 + 6 * u;
+      }
+    } else if (o.kind === 'more') {
+      this.miniBasket(fx + mini, fy, mini, items[0] ?? null);
+      fx += mini * 2 + 8 * u;
+      ctx.fillText('+', fx, fy + 4.5 * u);
+      fx += 10 * u;
+    }
+    ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(45,31,16,0.6)';
     ctx.font = this.font('800', 9.5);
     const kindLine =
       o.kind === 'share' ? T(`shared fairly between ${o.between}`, `eerlijk verdeeld over ${o.between}`) :
       o.kind === 'more' ? T('some are already in the basket', 'er zit al wat in de mand') :
       o.kind === 'mixed' ? T('two kinds', 'twee soorten') : T('please', 'alsjeblieft');
-    ctx.fillText(kindLine, cardX + 13 * u, cardY + cardH - 9 * u, cardW - 26 * u);
+    ctx.fillText(kindLine, fx, cardY + cardH - 9 * u, Math.max(20, cardX + cardW - 13 * u - fx));
+    ctx.restore();
+  }
+
+  /** A basket the size of a letter, for the foot of the order card; `inside` puts one fruit in it. */
+  private miniBasket(cx: number, cy: number, r: number, inside: Fruit | null): void {
+    const ctx = this.ctx;
+    ctx.save();
+    if (inside) paintFruit(ctx, inside, cx, cy - r * 0.45, r * 0.5, false);
+    ctx.fillStyle = '#c79457';
+    ctx.strokeStyle = '#7a5226';
+    ctx.lineWidth = Math.max(1, r * 0.16);
+    ctx.beginPath();
+    ctx.moveTo(cx - r, cy - r * 0.25); ctx.lineTo(cx + r, cy - r * 0.25);
+    ctx.lineTo(cx + r * 0.72, cy + r * 0.8); ctx.lineTo(cx - r * 0.72, cy + r * 0.8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r * 0.85, cy + r * 0.25); ctx.lineTo(cx + r * 0.85, cy + r * 0.25); ctx.stroke();
     ctx.restore();
   }
 
@@ -471,20 +563,55 @@ export class MarketDay {
       let k = 0;
       const cols = Math.max(3, Math.floor((r.w - 30 * u) / (30 * u)));
       const fr = 13 * u;
+      const place = (n: number): Vec => ({
+        x: r.x + 26 * u + (n % cols) * ((r.w - 52 * u) / (cols - 1 || 1)),
+        y: r.y + r.h - 34 * u - Math.floor(n / cols) * 27 * u,
+      });
+      // after a wrong bell the basket itself says what is off, for as long as `fixT` runs
+      const off = this.fixT > 0 && this.order ? offByBasket(this.order, this.baskets)[i] : {};
+      const fade = clamp(this.fixT, 0, 1);
       for (const f of FRUITS) {
-        for (let q = 0; q < (b[f] ?? 0); q++) {
-          const col = k % cols, row = Math.floor(k / cols);
-          const x = r.x + 26 * u + col * ((r.w - 52 * u) / (cols - 1 || 1));
-          const y = r.y + r.h - 34 * u - row * 27 * u;
+        const have = b[f] ?? 0;
+        const over = Math.max(0, Math.round(off[f] ?? 0));
+        for (let q = 0; q < have; q++) {
+          const { x, y } = place(k);
           // a piece that has just gone in drops the last little way
           const age = this.bounce.get(`drop:${i}:${f}:${q}`) ?? 0;
           const fall = age > 0 ? -easeOutCubic(1 - age) * 26 * u : 0;
-          paintFruit(ctx, f, x, y + fall, fr);
+          // the pieces that are too many wobble in a red ring: these are the ones to tap away
+          const extra = q >= have - over;
+          const wob = extra ? Math.sin(this.t * 14 + q) * 2.2 * u * fade : 0;
+          paintFruit(ctx, f, x + wob, y + fall, fr);
+          if (extra) {
+            ctx.save();
+            ctx.globalAlpha = fade;
+            ctx.strokeStyle = '#e0574a'; ctx.lineWidth = 2.4 * u;
+            ctx.beginPath(); ctx.arc(x + wob, y + fall, fr * 1.25, 0, TAU); ctx.stroke();
+            ctx.restore();
+          }
           this.hits.push({ id: `take:${i}:${f}`, x: x - 16 * u, y: y - 16 * u + lift, w: 32 * u, h: 32 * u });
+          this.spots.set(`take:${i}:${f}`, { x, y: y - lift });
           k++;
         }
       }
+      // and what is still missing is an empty place with the fruit faint in it
+      let g = k;
+      for (const f of FRUITS) {
+        const short = Math.max(0, Math.round(-(off[f] ?? 0)));
+        for (let q = 0; q < short && g < 12; q++, g++) {
+          const { x, y } = place(g);
+          ctx.save();
+          ctx.globalAlpha = 0.34 * fade;
+          paintFruit(ctx, f, x, y, fr, false);
+          ctx.globalAlpha = 0.9 * fade;
+          ctx.setLineDash([4 * u, 3 * u]);
+          ctx.strokeStyle = '#fff6e0'; ctx.lineWidth = 2 * u;
+          ctx.beginPath(); ctx.arc(x, y, fr * 1.2, 0, TAU); ctx.stroke();
+          ctx.restore();
+        }
+      }
       ctx.restore();
+      this.spots.set(`basket:${i}`, { x: r.x + r.w / 2, y: r.y + r.h * 0.45 });
       if (this.baskets.length > 1) {
         ctx.textAlign = 'center';
         outlinedText(ctx, `${i + 1}`, r.x + r.w / 2, r.y + 6 * u, this.font('900', 13), '#3d2a14', 'rgba(255,255,255,0.9)', 4);
@@ -507,14 +634,71 @@ export class MarketDay {
       ctx.textAlign = 'center';
       outlinedText(ctx, fruitName(f, 2, NL()), x + cw / 2, y + ch - 7 * u, this.font('800', 9.5), '#fff6e6', 'rgba(60,36,14,0.85)', 3.5);
       this.hits.push({ id: `crate:${f}`, x, y, w: cw, h: ch });
+      this.spots.set(`crate:${f}`, { x: x + cw / 2, y: y + ch * 0.45 });
       x += cw + 8 * u;
     }
     const bx = this.w - 12 * u - bellW;
     const ready = !!this.order && this.leaveT === 0 && this.arriveT === 0;
+    // The bell asks to be rung when the basket is right: it rocks, and a ring breathes round it.
+    // On the first morning that happens at once, because there the lesson is that the bell exists;
+    // on every later day only after a quiet while, so the counting is still the child's own.
+    const right = ready && this.fixT <= 0 && check(this.order!, this.baskets).ok
+      && (this.levelIndex === 0 || this.idle > BELL_WAIT);
+    ctx.save();
+    if (right) {
+      ctx.translate(bx + bellW / 2, y + ch * 0.2);
+      ctx.rotate(Math.sin(this.t * 9) * 0.09);
+      ctx.translate(-(bx + bellW / 2), -(y + ch * 0.2));
+    }
     paintBell(ctx, bx, y, bellW, ch, u, ready, this.ringT);
+    ctx.restore();
+    if (right) {
+      const pulse = breathe(this.t, 3);
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 216, 107, ${0.55 + pulse * 0.4})`;
+      ctx.lineWidth = 3 * u;
+      ctx.beginPath(); ctx.roundRect(bx - 3 * u - pulse * 2 * u, y - 3 * u - pulse * 2 * u, bellW + 6 * u + pulse * 4 * u, ch + 6 * u + pulse * 4 * u, 14 * u); ctx.stroke();
+      ctx.restore();
+    }
+    this.spots.set('bell', { x: bx + bellW / 2, y: y + ch * 0.45 });
     ctx.textAlign = 'center';
     outlinedText(ctx, T('Ring', 'Bel'), bx + bellW / 2, y + ch - 7 * u, this.font('900', 10), '#fff6e6', 'rgba(60,36,14,0.85)', 3.5);
     this.hits.push({ id: 'bell', x: bx, y, w: bellW, h: ch });
+  }
+
+  /**
+   * The hand that does the next thing once, and keeps doing it until the child does.
+   *
+   * It comes at once for the very first customer (tap the crate, then tap the bell: the two things
+   * the opening sentence used to say), soon for the first order with more than one basket (tap the
+   * other basket: nothing on the stall said a basket can be chosen), and otherwise only when a
+   * child has plainly been stuck for a while. What it shows is `nextStep` in the model.
+   */
+  private drawHand(): void {
+    if (this.phase !== 'play' || !this.order || this.leaveT > 0 || this.arriveT > 0) return;
+    const firstEver = this.levelIndex === 0 && this.index === 0;
+    const firstShare = this.baskets.length > 1 && this.orders.findIndex(o => o.between > 1) === this.index;
+    const after = firstEver ? 1.2 : firstShare ? 2.5 : STUCK;
+    if (this.idle < after) return;
+    const step: Step = nextStep(this.order, this.baskets, this.active);
+    const id = step.act === 'bell' ? 'bell' : step.act === 'crate' ? `crate:${step.fruit}`
+      : step.act === 'basket' ? `basket:${step.basket}` : `take:${step.basket}:${step.fruit}`;
+    const at = this.spots.get(id);
+    if (!at) return;
+    const ctx = this.ctx, u = this.u();
+    const LOOP = 1.3;
+    const ph = ((this.idle - after) % LOOP) / LOOP;
+    // down, press, up: a tap, drawn slowly enough to be read as one
+    const press = ph > 0.35 && ph < 0.7 ? 1 : 0;
+    const hover = (1 - easeOutCubic(clamp(ph / 0.35, 0, 1))) * 22 * u;
+    ctx.save();
+    ctx.globalAlpha = clamp(Math.min(ph * 6, (1 - ph) * 6), 0, 1);
+    if (press) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2.6 * u;
+      ctx.beginPath(); ctx.arc(at.x, at.y, (14 + (ph - 0.35) * 40) * u, 0, TAU); ctx.stroke();
+    }
+    handCursor(ctx, at.x + 6 * u, at.y + 10 * u + hover, 19 * u, press);
+    ctx.restore();
   }
 
   private drawChrome(): void {
@@ -690,7 +874,7 @@ export class MarketDay {
       const x = x0 + col * (cw + pad), y = listTop + row * (chh + pad);
       const open = this.unlocked(i);
       const p = levelProgress(saveKey(L));
-      const appear = easeOutBack(clamp(this.cardPop * 1.5 - i * 0.05, 0, 1));
+      const appear = easeOutBack(clamp(this.cardPop * 1.5 - i * 0.05, 0, 1)) * this.nudge(i);
       ctx.save();
       ctx.translate(x + cw / 2, y + chh / 2);
       ctx.scale(appear, appear);

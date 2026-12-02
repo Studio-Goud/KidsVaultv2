@@ -30,48 +30,50 @@ export type Lang = 'nl' | 'en';
 export interface Word {
   /** Dutch word. In the English list this is left empty: those words are only ever said in English. */
   nl: string;
-  /** English name of the thing (in the Dutch list) or the English word itself (in the English list). */
+  /** The English word. In the Dutch list this is left empty, so the script records no English for it. */
   en: string;
   /** the icon paint.ts draws */
   icon: string;
 }
 
-const w = (nl: string, en: string, icon: string): Word => ({ nl, en, icon });
-const e = (en: string, icon: string): Word => ({ nl: '', en, icon });
-
+// Every row is written out as a plain `{ nl, en, icon }` object and not through a helper, because
+// scripts/voice.mjs finds a word to record by its `nl:` or `en:` field. The first version built
+// the rows with a helper call, the script never saw them, and thirty-one of the Dutch words and
+// thirty-one of the English ones were only ever said by the phone's own voice - so when that voice
+// went (2026-12-02) most questions fell silent.
 /** The Dutch list. Families of three or more that share a spelled ending, plus `kast` as a look-alike. */
 export const WORDS: Word[] = [
-  w('muis', 'mouse', 'mouse'), w('huis', 'house', 'house'), w('luis', 'louse', 'bug'), w('kruis', 'cross', 'cross'),
-  w('kat', 'cat', 'cat'), w('mat', 'mat', 'mat'), w('rat', 'rat', 'rat'), w('vat', 'barrel', 'barrel'),
-  w('boot', 'boat', 'boat'), w('noot', 'nut', 'nut'), w('sloot', 'ditch', 'ditch'),
-  w('bal', 'ball', 'ball'), w('stal', 'stable', 'stable'), w('kwal', 'jellyfish', 'jellyfish'),
-  w('sjaal', 'scarf', 'scarf'), w('paal', 'pole', 'pole'), w('schaal', 'bowl', 'bowl'),
-  w('tak', 'branch', 'branch'), w('dak', 'roof', 'roof'), w('zak', 'sack', 'sack'),
-  w('kam', 'comb', 'comb'), w('ram', 'ram', 'ram'), w('lam', 'lamb', 'lamb'), w('jam', 'jam', 'jar'),
-  w('rok', 'skirt', 'skirt'), w('bok', 'goat', 'goat'), w('sok', 'sock', 'sock'),
-  w('kip', 'chicken', 'chicken'), w('lip', 'lip', 'lips'), w('schip', 'ship', 'ship'),
-  w('hand', 'hand', 'hand'), w('tand', 'tooth', 'tooth'), w('mand', 'basket', 'basket'), w('zand', 'sand', 'sand'), w('wand', 'wall', 'wall'),
-  w('boek', 'book', 'book'), w('koek', 'biscuit', 'cookie'), w('broek', 'trousers', 'trousers'),
-  w('taart', 'cake', 'cake'), w('kaart', 'card', 'card'), w('staart', 'tail', 'tail'),
-  w('maan', 'moon', 'moon'), w('haan', 'rooster', 'rooster'), w('traan', 'tear', 'tear'),
-  w('pop', 'doll', 'doll'), w('kop', 'cup', 'cup'), w('dop', 'cap', 'cap'),
-  w('jas', 'coat', 'coat'), w('tas', 'bag', 'handbag'), w('glas', 'glass', 'glass'), w('gras', 'grass', 'grass'),
-  w('kast', 'cupboard', 'cupboard'),
+  { nl: 'muis', en: '', icon: 'mouse' }, { nl: 'huis', en: '', icon: 'house' }, { nl: 'luis', en: '', icon: 'bug' }, { nl: 'kruis', en: '', icon: 'cross' },
+  { nl: 'kat', en: '', icon: 'cat' }, { nl: 'mat', en: '', icon: 'mat' }, { nl: 'rat', en: '', icon: 'rat' }, { nl: 'vat', en: '', icon: 'barrel' },
+  { nl: 'boot', en: '', icon: 'boat' }, { nl: 'noot', en: '', icon: 'nut' }, { nl: 'sloot', en: '', icon: 'ditch' },
+  { nl: 'bal', en: '', icon: 'ball' }, { nl: 'stal', en: '', icon: 'stable' }, { nl: 'kwal', en: '', icon: 'jellyfish' },
+  { nl: 'sjaal', en: '', icon: 'scarf' }, { nl: 'paal', en: '', icon: 'pole' }, { nl: 'schaal', en: '', icon: 'bowl' },
+  { nl: 'tak', en: '', icon: 'branch' }, { nl: 'dak', en: '', icon: 'roof' }, { nl: 'zak', en: '', icon: 'sack' },
+  { nl: 'kam', en: '', icon: 'comb' }, { nl: 'ram', en: '', icon: 'ram' }, { nl: 'lam', en: '', icon: 'lamb' }, { nl: 'jam', en: '', icon: 'jar' },
+  { nl: 'rok', en: '', icon: 'skirt' }, { nl: 'bok', en: '', icon: 'goat' }, { nl: 'sok', en: '', icon: 'sock' },
+  { nl: 'kip', en: '', icon: 'chicken' }, { nl: 'lip', en: '', icon: 'lips' }, { nl: 'schip', en: '', icon: 'ship' },
+  { nl: 'hand', en: '', icon: 'hand' }, { nl: 'tand', en: '', icon: 'tooth' }, { nl: 'mand', en: '', icon: 'basket' }, { nl: 'zand', en: '', icon: 'sand' }, { nl: 'wand', en: '', icon: 'wall' },
+  { nl: 'boek', en: '', icon: 'book' }, { nl: 'koek', en: '', icon: 'cookie' }, { nl: 'broek', en: '', icon: 'trousers' },
+  { nl: 'taart', en: '', icon: 'cake' }, { nl: 'kaart', en: '', icon: 'card' }, { nl: 'staart', en: '', icon: 'tail' },
+  { nl: 'maan', en: '', icon: 'moon' }, { nl: 'haan', en: '', icon: 'rooster' }, { nl: 'traan', en: '', icon: 'tear' },
+  { nl: 'pop', en: '', icon: 'doll' }, { nl: 'kop', en: '', icon: 'cup' }, { nl: 'dop', en: '', icon: 'cap' },
+  { nl: 'jas', en: '', icon: 'coat' }, { nl: 'tas', en: '', icon: 'handbag' }, { nl: 'glas', en: '', icon: 'glass' }, { nl: 'gras', en: '', icon: 'grass' },
+  { nl: 'kast', en: '', icon: 'cupboard' },
 ];
 
 /** The English list: its own rhymes, its own words. Icons are shared with the Dutch list where the thing is the same. */
 export const WORDS_EN: Word[] = [
-  e('cat', 'cat'), e('hat', 'hat'), e('mat', 'mat'), e('rat', 'rat'),
-  e('boat', 'boat'), e('goat', 'goat'), e('coat', 'coat'),
-  e('cake', 'cake'), e('snake', 'snake'), e('lake', 'lake'),
-  e('sock', 'sock'), e('clock', 'clock'), e('rock', 'rock'),
-  e('tail', 'tail'), e('nail', 'nail'), e('snail', 'snail'), e('pail', 'pail'),
-  e('pig', 'pig'), e('wig', 'wig'), e('twig', 'branch'),
-  e('dog', 'dog'), e('log', 'log'), e('frog', 'frog'),
-  e('star', 'star'), e('car', 'car'), e('jar', 'jar'),
-  e('rug', 'rug'), e('bug', 'bug'), e('mug', 'cup'),
-  e('ring', 'ring'), e('king', 'king'), e('wing', 'wing'),
-  e('bell', 'bell'), e('well', 'well'), e('shell', 'shell'),
+  { nl: '', en: 'cat', icon: 'cat' }, { nl: '', en: 'hat', icon: 'hat' }, { nl: '', en: 'mat', icon: 'mat' }, { nl: '', en: 'rat', icon: 'rat' },
+  { nl: '', en: 'boat', icon: 'boat' }, { nl: '', en: 'goat', icon: 'goat' }, { nl: '', en: 'coat', icon: 'coat' },
+  { nl: '', en: 'cake', icon: 'cake' }, { nl: '', en: 'snake', icon: 'snake' }, { nl: '', en: 'lake', icon: 'lake' },
+  { nl: '', en: 'sock', icon: 'sock' }, { nl: '', en: 'clock', icon: 'clock' }, { nl: '', en: 'rock', icon: 'rock' },
+  { nl: '', en: 'tail', icon: 'tail' }, { nl: '', en: 'nail', icon: 'nail' }, { nl: '', en: 'snail', icon: 'snail' }, { nl: '', en: 'pail', icon: 'pail' },
+  { nl: '', en: 'pig', icon: 'pig' }, { nl: '', en: 'wig', icon: 'wig' }, { nl: '', en: 'twig', icon: 'branch' },
+  { nl: '', en: 'dog', icon: 'dog' }, { nl: '', en: 'log', icon: 'log' }, { nl: '', en: 'frog', icon: 'frog' },
+  { nl: '', en: 'star', icon: 'star' }, { nl: '', en: 'car', icon: 'car' }, { nl: '', en: 'jar', icon: 'jar' },
+  { nl: '', en: 'rug', icon: 'rug' }, { nl: '', en: 'bug', icon: 'bug' }, { nl: '', en: 'mug', icon: 'cup' },
+  { nl: '', en: 'ring', icon: 'ring' }, { nl: '', en: 'king', icon: 'king' }, { nl: '', en: 'wing', icon: 'wing' },
+  { nl: '', en: 'bell', icon: 'bell' }, { nl: '', en: 'well', icon: 'well' }, { nl: '', en: 'shell', icon: 'shell' },
 ];
 
 export const wordsFor = (lang: Lang): Word[] => (lang === 'nl' ? WORDS : WORDS_EN);

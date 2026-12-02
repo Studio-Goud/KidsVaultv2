@@ -26,7 +26,8 @@ import {
 import { ANIMALS, drawAnimal, drawCard, drawIcon, paintClearing } from './paint';
 import { drawGuide } from '../../platform/guide';
 import { NL, T } from '../../util/lang';
-import { say } from '../../platform/voice';
+import { hasVoice } from '../../platform/voice';
+import { loadHeard, sayHeard } from './heard';
 import { simpleNow } from '../../platform/who';
 
 type Ctx = CanvasRenderingContext2D;
@@ -98,6 +99,7 @@ export class Rijmbos {
     canvas.addEventListener('pointerup', () => { this.held0 = null; });
     canvas.addEventListener('pointercancel', () => { this.held0 = null; });
     (window as unknown as { __rijm?: Rijmbos }).__rijm = this;
+    loadHeard();
     const loop = (ms: number): void => {
       const now = ms / 1000;
       const dt = Math.min(0.05, now - this.t || 0);
@@ -234,9 +236,9 @@ export class Rijmbos {
   /** The last question said, so the guide in the corner can say it again. */
   spoken(): string { return this.qLine; }
 
+  /** Say a line: the sentences of it that have a recording (see `heard.ts`). */
   private speak(text: string): void {
-    this.speakT = 2.4;
-    say(null, text);
+    this.speakT = sayHeard(text) ? 2.4 : 0;
   }
 
   private wordOf(i: number): string { return this.q ? textOf(this.q.cards[i].word, this.q.lang) : ''; }
@@ -261,7 +263,9 @@ export class Rijmbos {
     this.phase = 'won'; this.cardPop = 0;
     this.q = null; this.found = []; this.shake = []; this.cheer = [];
     rijmSfx.complete();
-    this.speak(T('All done. Well done.', 'Klaar. Goed gedaan.'));
+    // the corner guide repeats the last line; on the end card that is the result, not question ten
+    this.qLine = T('All done. Well done.', 'Klaar. Goed gedaan.');
+    this.speak(this.qLine);
   }
 
   // ---------- input ----------
@@ -284,7 +288,9 @@ export class Rijmbos {
         // a locked card that only buzzes is a puzzle; the way in is said instead
         rijmSfx.wrong();
         const prev = nameOf(LEVELS[i - 1]);
-        this.qLine = T(`Play ${prev} first.`, `Speel eerst ${prev}.`);
+        // two sentences, each one a line the voice script can find: a name glued into a sentence
+        // at runtime has no recording of its own and would be silence
+        this.qLine = `${prev}. ${T('Play this one first.', 'Speel deze eerst.')}`;
         this.speak(this.qLine);
       }
     } else if (hit.startsWith('card:')) this.pickCard(Number(hit.slice(5)));
@@ -408,6 +414,9 @@ export class Rijmbos {
     const cap = this.caption || (q.mode === 'all' ? T('Tap every card that rhymes', 'Tik alle kaarten die rijmen') : q.mode === 'odd' ? T('Tap the odd one', 'Tik de vreemde eend') : T('Tap the card that rhymes', 'Tik de kaart die rijmt'));
     ctx.fillText(cap, tp.px + tp.pw / 2, tp.py + tp.ph - 10 * u, tp.pw - 14 * u);
     this.hits.push({ id: 'hear', x: tp.px, y: tp.py, w: tp.pw, h: tp.ph });
+    // the panel says the question again when tapped, and a small speaker says that it does - only
+    // where there is a voice to hear, because a speaker that says nothing is a button that lies
+    if (hasVoice()) this.speaker(tp.px + tp.pw - 20 * u, tp.py + 20 * u, 11 * u);
 
     // the animals and their cards
     const cells = this.cells();
@@ -431,6 +440,21 @@ export class Rijmbos {
     });
     this.ps.draw(ctx);
     ctx.textAlign = 'left';
+  }
+
+  private speaker(cx: number, cy: number, r: number): void {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.fillStyle = '#2f6d94'; ctx.strokeStyle = '#2f6d94';
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.7, cy - r * 0.3); ctx.lineTo(cx - r * 0.3, cy - r * 0.3);
+    ctx.lineTo(cx + r * 0.1, cy - r * 0.75); ctx.lineTo(cx + r * 0.1, cy + r * 0.75);
+    ctx.lineTo(cx - r * 0.3, cy + r * 0.3); ctx.lineTo(cx - r * 0.7, cy + r * 0.3);
+    ctx.closePath(); ctx.fill();
+    ctx.lineWidth = Math.max(1.4, r * 0.16); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(cx + r * 0.1, cy, r * 0.55, -0.9, 0.9); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + r * 0.1, cy, r * 0.9, -0.8, 0.8); ctx.stroke();
+    ctx.restore();
   }
 
   private button(id: string, label: string, x: number, y: number, bw: number, bh: number, tone = '#fdfbf6', ink = '#25506e'): void {

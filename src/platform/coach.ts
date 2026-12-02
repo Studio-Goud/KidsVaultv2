@@ -114,6 +114,13 @@ export class Coach {
     return false;
   }
 
+  /**
+   * The child is busy: drawing, dragging, trying things. That is the opposite of stuck, so the
+   * quiet-while count starts again. Without this the hand came back nine seconds into a child's
+   * own drawing in Stroomkring and took the next touch for itself.
+   */
+  played(): void { this.idle = 0; }
+
   /** Something went wrong, or nothing happened. Enough of either brings the hand back. */
   trouble(kind: 'wrong' | 'idle', dt = 0): void {
     if (this.busy) return;

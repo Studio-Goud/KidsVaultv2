@@ -41,6 +41,11 @@ type Tool = 'dig' | 'bank';
 
 /** How long the valley stays dry at the start, so there is time to look and to dig. */
 const PREP_SECONDS = 15;
+/** seconds of doing nothing before the hand shows the stroke: sooner on the first two valleys */
+const HAND_AFTER_EARLY = 1.1;
+const HAND_AFTER_LATE = 2.6;
+/** how long one pass of the hand takes, in seconds */
+const HAND_PASS = 3;
 
 const nameOf = (l: Level): string => (NL() ? l.nameNl : l.name);
 const saveKey = (l: Level): string => `mill:${l.id}`;
@@ -111,6 +116,12 @@ export class Millstream {
   private shake = new Shake();
   /** how long the player has gone without digging, which brings the pointing hand back */
   private idle = 0;
+  /** when the water button was pressed with no channel dug: it shakes its head, and the hand comes */
+  private notYetT = -9;
+  /** the ridge tool has been used in this valley, so the hand stops showing it */
+  private banked = false;
+  /** the locked valley that was tapped, and when: it shakes, and the valley to play first is ringed */
+  private lockTap: { i: number; t: number } | null = null;
   private cardPop = 0;
 
   constructor(private canvas: HTMLCanvasElement) {
@@ -202,6 +213,12 @@ export class Millstream {
 
   // ---------- levels ----------
 
+  /** The valley to play next: the first one not finished, which is the one a lock is waiting on. */
+  private firstUnfinished(): number {
+    const i = LEVELS.findIndex(l => !levelProgress(saveKey(l)).completed);
+    return i < 0 ? LEVELS.length - 1 : i;
+  }
+
   private unlocked(i: number): boolean {
     return i === 0 || levelProgress(saveKey(LEVELS[i - 1])).completed;
   }
@@ -227,6 +244,7 @@ export class Millstream {
     this.dryFor = 0;
     this.earned = 0;
     this.idle = 0;
+    this.banked = false;
     this.ps.clear();
     this.prep = PREP_SECONDS;
     this.phase = 'play'; this.phaseT = 0;
@@ -242,6 +260,24 @@ export class Millstream {
     if (this.digging && this.prep > 0) this.prep = PREP_SECONDS;
     this.digging = false;
     this.held = null;
+  }
+
+  /** Has any earth been moved in this valley yet? */
+  private dugAny(): boolean { return this.spade < this.level.spade; }
+
+  /**
+   * The big blue button, pressed.
+   *
+   * It is the brightest thing on the screen and a child presses it first. With nothing dug, that
+   * used to send the water straight over the edge and, half a minute later, show a card saying
+   * why in a sentence. Now the button shakes its head and the hand shows the stroke at once: the
+   * water waits until there is somewhere for it to go.
+   */
+  private pressGo(): void {
+    if (this.dugAny()) { this.openSpring(); mill.tap(); return; }
+    this.notYetT = this.t;
+    this.idle = Math.max(this.idle, HAND_AFTER_LATE);
+    mill.blocked();
   }
 
   /** Open the spring: either the quiet minute ran out, or the button was pressed. */
@@ -272,8 +308,8 @@ export class Millstream {
   private say(text: string, secs = 4): void {
     this.note = text;
     this.noteT = secs;
-    // audio-first: the note is the game's instruction, so it is heard as well as read.
-    // Today that is the machine's own voice; a recording slots in without touching this.
+    // the valley is played without a voice (rule 6): the note is for whoever reads, and for
+    // Suri's bubble. What a child has to do is shown by the hand in `drawHandHint`.
     speakLine(text);
   }
 
@@ -292,7 +328,9 @@ export class Millstream {
 
     // the quiet minute: dig all you like, nothing is flowing yet, and the clock waits for the finger
     if (this.prep > 0) {
-      if (!this.digging) this.prep = Math.max(0, this.prep - dt);
+      // and it does not start counting until there is a first spadeful: a child who is still
+      // looking is not a child who has had their turn
+      if (!this.digging && this.dugAny()) this.prep = Math.max(0, this.prep - dt);
       if (this.prep === 0) this.openSpring();
       this.stream.update(0);
       return;
@@ -446,12 +484,21 @@ export class Millstream {
   }
 
   private onHit(id: string): void {
-    if (id.startsWith('level:')) { const i = Number(id.slice(6)); if (this.unlocked(i)) { this.start(i); mill.tap(); } else mill.blocked(); return; }
+    if (id.startsWith('level:')) {
+      const i = Number(id.slice(6));
+      if (this.unlocked(i)) { this.start(i); mill.tap(); return; }
+      // a lock that only buzzed was a card that looked broken: it shakes, the valley that opens it
+      // is ringed, and the line is there for whoever reads Suri's bubble
+      mill.blocked();
+      this.lockTap = { i, t: this.t };
+      this.say(T(`Finish valley ${i} first, then this one opens.`, `Eerst vallei ${i} afmaken, dan gaat deze open.`));
+      return;
+    }
     if (id === 'levels') { this.phase = 'levels'; this.phaseT = 0; this.cardPop = 0; this.reshape(); mill.tap(); return; }
-    if (id === 'gonow') { this.openSpring(); mill.tap(); return; }
+    if (id === 'gonow') { this.pressGo(); return; }
     if (id === 'retry') { this.start(this.levelIndex); return; }
     if (id === 'next') { this.start(Math.min(LEVELS.length - 1, this.levelIndex + 1)); return; }
-    if (id === 'tool:dig' || id === 'tool:bank') { this.tool = id.slice(5) as Tool; mill.tap(); return; }
+    if (id === 'tool:dig' || id === 'tool:bank') { this.tool = id.slice(5) as Tool; this.idle = 0; mill.tap(); return; }
     if (id === 'village') {
       this.phase = 'village'; this.phaseT = 0; this.pickedPlot = null; this.villageNote = ''; mill.tap();
       this.say(blurbFor(null, NL()));
@@ -513,6 +560,7 @@ export class Millstream {
     const used = this.tool === 'dig' ? digAt(this.valley, cx, cy, 1.55) : bankAt(this.valley, cx, cy, 1.4);
     if (used > 0) this.art?.touch();   // the land changed, so the ground has to be drawn again
     if (used <= 0) return;
+    if (this.tool === 'bank') this.banked = true;
     this.spade = Math.max(0, this.spade - used);
     // earth flying off the spade, thrown the way the stroke is going
     const colour = this.tool === 'dig' ? 'rgba(126,92,58,0.95)' : 'rgba(168,146,108,0.95)';
@@ -545,6 +593,8 @@ export class Millstream {
     ctx.restore();
     vignette(ctx, this.w, this.h, 0.26);
     this.drawChrome();
+    // the hand goes over the buttons, because one of the things it shows is a button being pressed
+    if (this.phase === 'play') this.drawHandHint(this.grid());
     if (this.phase === 'won' || this.phase === 'failed') this.drawEnd();
   }
 
@@ -570,7 +620,7 @@ export class Millstream {
       art.paintSpring(ctx, g, v, sx, sy, this.prep <= 0 && this.springLeft > 0, this.t, this.ps);
     }
     art.paintSea(ctx, g, v, this.t);
-    if (this.phase === 'play') { this.drawWants(g); this.drawHandHint(g); }
+    if (this.phase === 'play') this.drawWants(g);
   }
 
   /**
@@ -629,35 +679,73 @@ export class Millstream {
 
   /**
    * When nothing has happened for a while, a hand comes in and shows the stroke: from the spring
-   * towards the first thing that still needs water. It is the only instruction a four year old
-   * needs, and it costs no words at all. On the first two valleys it comes almost at once,
-   * because there the child does not yet know there is a stroke to make.
+   * towards a thing that still needs water. It is the only instruction a four year old needs, and
+   * it costs no words at all. On the first two valleys it comes almost at once, because there the
+   * child does not yet know there is a stroke to make.
+   *
+   * Each pass shows a different stroke. It used to point at the first field every time, and a
+   * child who copied it in the valley with two fields watered one and lost. Where there are
+   * houses, one pass is the other tool: a tap on the ridge button and a ridge drawn above the
+   * houses, until the child has built one themselves.
    */
-  private drawHandHint(g: Grid): void {
-    const wait = this.levelIndex < 2 ? 1.1 : 2.6;
-    if (this.idle < wait || this.spade <= 0) return;
+  private handStrokes(g: Grid): Array<{ ax: number; ay: number; bx: number; by: number; bank: boolean }> {
     const L = this.level, v = this.valley;
-    const target = L.fields.find((_, i) => !this.done.fields[i]) ?? L.wheels.find((_, i) => !this.done.wheels[i]);
-    if (!target || !L.springs.length) return;
-    const [sx, sy] = L.springs[0];
-    const ax = g.x + (sx * (v.cols - 1) + 0.5) * g.cell, ay = g.y + (sy * (v.rows - 1) + 0.5) * g.cell;
-    const bx = g.x + (target.x * (v.cols - 1) + 0.5) * g.cell, by = g.y + (target.y * (v.rows - 1) + 0.5) * g.cell;
-    const cycle = ((this.t - wait) % 3) / 3;
-    const k = easeOutCubic(clamp(cycle * 1.5, 0, 1));
-    const fade = clamp(Math.sin(cycle * Math.PI) * 2.2, 0, 1) * clamp((this.idle - wait) / 0.6, 0, 1);
-    const ctx = this.ctx;
+    if (!L.springs.length) return [];
+    const px = (x: number): number => g.x + (x * (v.cols - 1) + 0.5) * g.cell;
+    const py = (y: number): number => g.y + (y * (v.rows - 1) + 0.5) * g.cell;
+    const todo = [
+      ...L.fields.filter((_, i) => !this.done.fields[i]),
+      ...L.wheels.filter((_, i) => !this.done.wheels[i]),
+    ];
+    const out = todo.map(tg => {
+      // from the spring nearest to it, so two springs each get a stroke of their own
+      const [sx, sy] = [...L.springs].sort((p, q) => Math.abs(p[0] - tg.x) - Math.abs(q[0] - tg.x))[0];
+      return { ax: px(sx), ay: py(sy), bx: px(tg.x), by: py(tg.y), bank: false };
+    });
+    if (L.houses.length && !this.banked) {
+      const xs = L.houses.map(h => h[0]), top = Math.min(...L.houses.map(h => h[1])) - 0.07;
+      out.push({ ax: px(Math.min(...xs) - 0.09), ay: py(top), bx: px(Math.max(...xs) + 0.09), by: py(top), bank: true });
+    }
+    return out;
+  }
+
+  private drawHandHint(g: Grid): void {
+    const wait = this.levelIndex < 2 ? HAND_AFTER_EARLY : HAND_AFTER_LATE;
+    if (this.idle < wait || this.spade <= 0) return;
+    const strokes = this.handStrokes(g);
+    if (!strokes.length) return;
+    const since = this.idle - wait;
+    const st = strokes[Math.floor(since / HAND_PASS) % strokes.length];
+    const cycle = (since % HAND_PASS) / HAND_PASS;
+    const ctx = this.ctx, u = this.u();
+    const size = Math.max(20 * u, g.cell * 2.2);
+    const fade = clamp(Math.sin(cycle * Math.PI) * 2.2, 0, 1) * clamp(since / 0.6, 0, 1);
     ctx.save();
-    ctx.globalAlpha = fade * 0.9;
-    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-    ctx.lineWidth = 3.4 * this.u();
+    ctx.globalAlpha = fade * 0.92;
+    // the other tool first: the hand presses its button, so it is plain which one draws a ridge
+    const btn = st.bank && this.tool !== 'bank' ? this.hits.find(h => h.id === 'tool:bank') : undefined;
+    const lead = btn ? 0.34 : 0;
+    if (btn && cycle < lead) {
+      const beat = 0.5 + 0.5 * Math.sin(this.t * 8);
+      ctx.strokeStyle = `rgba(255, 216, 107, ${0.6 + 0.4 * beat})`;
+      ctx.lineWidth = (3 + 2 * beat) * u;
+      ctx.beginPath(); ctx.roundRect(btn.x - 3 * u, btn.y - 3 * u, btn.w + 6 * u, btn.h + 6 * u, 16 * u); ctx.stroke();
+      handCursor(ctx, btn.x + btn.w * 0.62, btn.y + btn.h * 0.55, size, cycle > lead * 0.45 ? 1 : 0);
+      ctx.restore();
+      return;
+    }
+    const k = easeOutCubic(clamp(((cycle - lead) / (1 - lead)) * 1.5, 0, 1));
+    const hx = st.ax + (st.bx - st.ax) * k, hy = st.ay + (st.by - st.ay) * k;
+    ctx.strokeStyle = st.bank ? 'rgba(232, 205, 150, 0.95)' : 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = (st.bank ? 5 : 3.4) * u;
     ctx.lineCap = 'round';
-    ctx.setLineDash([2 * this.u(), 7 * this.u()]);
+    ctx.setLineDash([2 * u, 7 * u]);
     ctx.beginPath();
-    ctx.moveTo(ax, ay);
-    ctx.lineTo(ax + (bx - ax) * k, ay + (by - ay) * k);
+    ctx.moveTo(st.ax, st.ay);
+    ctx.lineTo(hx, hy);
     ctx.stroke();
     ctx.setLineDash([]);
-    handCursor(ctx, ax + (bx - ax) * k, ay + (by - ay) * k, 13 * this.u(), 1);
+    handCursor(ctx, hx, hy, size, 1);
     ctx.restore();
   }
 
@@ -815,8 +903,11 @@ export class Millstream {
 
     // and the button
     const bw = Math.min(250 * u, this.w - 48 * u), bh = 50 * u;
-    const bx = this.w / 2 - bw / 2, by = bottom - bh;
-    const face = chunkyButton(ctx, bx, by, bw, bh, { tone: '#5ab6ea', pressed: this.held === 'gonow' });
+    const no = this.t - this.notYetT;
+    const wag = no < 0.5 ? Math.sin(no * 42) * 6 * u * (1 - no / 0.5) : 0;
+    const bx = this.w / 2 - bw / 2 + wag, by = bottom - bh;
+    // until there is a channel the button is pale: it is not yet the thing to press
+    const face = chunkyButton(ctx, bx, by, bw, bh, { tone: this.dugAny() ? '#5ab6ea' : '#b9d6e6', pressed: this.held === 'gonow' });
     ctx.fillStyle = '#062338';
     ctx.font = this.font('900', 15);
     ctx.fillText(T(`Let the water go  ${left}`, `Laat het water lopen  ${left}`),
@@ -989,11 +1080,18 @@ export class Millstream {
     if (won && canAffordSomething()) {
       this.bigButton('village', T('To the village', 'Naar het dorp'), this.w / 2 - 88 * u, by - 56 * u, 176 * u, 44 * u, '#f3e6c7', '#4a6a2e');
     }
-    this.bigButton('retry', T('Again', 'Opnieuw'), this.w / 2 - bw - 7 * u, by, bw, bh, '#fdfbf6', '#25506e');
+    // the green button is the one a child presses, so it is the one that keeps them playing:
+    // the next valley after a win, the same valley again after a loss. It used to be "all
+    // valleys" on the loss card, which put a child who had just lost out of the valley.
     if (won && this.levelIndex + 1 < LEVELS.length) {
+      this.bigButton('retry', T('Again', 'Opnieuw'), this.w / 2 - bw - 7 * u, by, bw, bh, '#fdfbf6', '#25506e');
       this.bigButton('next', T('Next valley', 'Volgende vallei'), this.w / 2 + 7 * u, by, bw, bh, '#4fae6e', '#ffffff');
-    } else {
+    } else if (won) {
+      this.bigButton('retry', T('Again', 'Opnieuw'), this.w / 2 - bw - 7 * u, by, bw, bh, '#fdfbf6', '#25506e');
       this.bigButton('levels', T('All valleys', 'Alle valleien'), this.w / 2 + 7 * u, by, bw, bh, '#4fae6e', '#ffffff');
+    } else {
+      this.bigButton('levels', T('All valleys', 'Alle valleien'), this.w / 2 - bw - 7 * u, by, bw, bh, '#fdfbf6', '#25506e');
+      this.bigButton('retry', T('Again', 'Opnieuw'), this.w / 2 + 7 * u, by, bw, bh, '#4fae6e', '#ffffff');
     }
   }
 
@@ -1093,7 +1191,16 @@ export class Millstream {
       const open = this.unlocked(i);
       const p = levelProgress(saveKey(L));
       const appear = easeOutBack(clamp(this.cardPop * 1.5 - i * 0.05, 0, 1));
+      const since = this.lockTap ? this.t - this.lockTap.t : Infinity;
+      const wag = this.lockTap?.i === i && since < 0.5 ? Math.sin(since * 42) * 5 * u * (1 - since / 0.5) : 0;
       ctx.save();
+      ctx.translate(wag, 0);
+      if (this.lockTap && since < 2.4 && i === this.firstUnfinished()) {
+        const beat = 0.5 + 0.5 * Math.sin(since * 7);
+        ctx.strokeStyle = `rgba(255, 216, 107, ${0.55 + 0.4 * beat})`;
+        ctx.lineWidth = (3 + 2 * beat) * u;
+        ctx.beginPath(); ctx.roundRect(x - 4 * u, y - 4 * u, cw + 8 * u, chh + 8 * u, 21 * u); ctx.stroke();
+      }
       ctx.translate(x + cw / 2, y + chh / 2);
       ctx.scale(appear, appear);
       ctx.translate(-(x + cw / 2), -(y + chh / 2));

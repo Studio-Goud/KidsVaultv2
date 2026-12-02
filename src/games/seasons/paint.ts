@@ -169,3 +169,45 @@ export function drawLoco(ctx: Ctx, x: number, y: number, w: number, h: number, t
   void u;
   ctx.restore();
 }
+
+// ---------------------------------------------------------------- answer pictures
+
+/**
+ * A part of the day as a small square of sky, for an answer button: the sun low on the left in the
+ * morning, high at noon, low and red on the right in the evening, and a moon with stars at night.
+ * The same arc the child drags the sun along in the big picture, so the button is that picture
+ * made small rather than a symbol to be learnt.
+ */
+export function drawDaypartIcon(ctx: Ctx, x: number, y: number, s: number, part: number): void {
+  const SKY = [['#ffd9a8', '#bfe3f5'], ['#7cc4f2', '#cfeeff'], ['#f08a5c', '#f7c98a'], ['#16284a', '#33487a']][part] ?? ['#7cc4f2', '#cfeeff'];
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(x, y, s, s, s * 0.2); ctx.clip();
+  const g = ctx.createLinearGradient(0, y, 0, y + s);
+  g.addColorStop(0, SKY[0]); g.addColorStop(1, SKY[1]);
+  ctx.fillStyle = g; ctx.fillRect(x, y, s, s);
+  if (part === 3) {
+    ctx.fillStyle = '#fff6cf';
+    ctx.beginPath(); ctx.arc(x + s * 0.56, y + s * 0.42, s * 0.2, 0, TAU); ctx.fill();
+    ctx.fillStyle = SKY[0];
+    ctx.beginPath(); ctx.arc(x + s * 0.64, y + s * 0.36, s * 0.17, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#fff6cf';
+    for (const [sx, sy] of [[0.22, 0.24], [0.3, 0.58], [0.8, 0.66]]) { starPath(ctx, x + s * sx, y + s * sy, s * 0.06); ctx.fill(); }
+  } else {
+    const sx = x + s * [0.26, 0.5, 0.74][part], sy = y + s * [0.7, 0.34, 0.7][part];
+    const tone = ['#ffb347', '#ffd23f', '#e8502e'][part];
+    ctx.strokeStyle = tone; ctx.lineWidth = Math.max(1.2, s * 0.045); ctx.lineCap = 'round';
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU;
+      ctx.beginPath();
+      ctx.moveTo(sx + Math.cos(a) * s * 0.21, sy + Math.sin(a) * s * 0.21);
+      ctx.lineTo(sx + Math.cos(a) * s * 0.29, sy + Math.sin(a) * s * 0.29);
+      ctx.stroke();
+    }
+    ctx.fillStyle = tone;
+    ctx.beginPath(); ctx.arc(sx, sy, s * 0.16, 0, TAU); ctx.fill();
+  }
+  // the ground, which the low suns sit behind
+  ctx.fillStyle = part === 3 ? '#1f3a2a' : '#7fbf6a';
+  ctx.beginPath(); ctx.ellipse(x + s / 2, y + s * 1.08, s * 0.8, s * 0.36, 0, 0, TAU); ctx.fill();
+  ctx.restore();
+}

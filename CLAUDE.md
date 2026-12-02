@@ -28,12 +28,15 @@ is also the app. English and Dutch throughout, Dutch written first.
    `docs/claims.md` is the list of everything that would need checking.
 5. **Every number says where it comes from.** Where a figure is research, name the source; where
    it is a product decision, say so in the same breath. `src/platform/session.ts` is the model.
-6. **Games work without a voice; only the stories speak.** The owner's decision of 2026-12-02:
-   no device voice anywhere, and only the discovery journeys and the stories speak, in recorded
-   voices (`SPEAKING_PAGES` in `src/platform/voice.ts`). A game has to be playable by a child who
-   cannot read and hears nothing: show it with pictures, gestures and the hand from
-   `src/platform/coach.ts`, not with a sentence. Tapping Suri in the corner of a game shows the
-   line in a bubble.
+6. **Games work without a voice; the stories speak, and so do the five games about words.** The
+   owner's decisions of 2026-12-02: no device voice anywhere, and the discovery journeys and the
+   stories speak in recorded voices. After every quiet game was played as a child who cannot
+   read, five games were let back in because what they practise is a word or a sound: Rijmbos,
+   Letterbos, the Dierenboek, Het jaar rond and Klokkijken (`SPEAKING_GAMES` in
+   `src/platform/voice.ts`). Keep that list short. Every other game has to be playable by a child
+   who cannot read and hears nothing: show it with pictures, gestures and the hand from
+   `src/platform/coach.ts`, not with a sentence. Tapping Suri in the corner of a quiet game shows
+   the line in a bubble.
 7. **A setting a parent changes must change something.** A control that writes a value nothing
    reads is a lie on the screen, and this project has shipped two of those already.
 

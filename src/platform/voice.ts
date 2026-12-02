@@ -148,19 +148,35 @@ export const recorded = (which: 'nl' | 'en' = 'nl'): number => clips[which].leng
 // ---------------------------------------------------------------- who may speak
 
 /**
- * The pages that speak: the discovery journeys and the stories, and nothing else.
+ * The pages that speak: the discovery journeys, the stories, and the five games that are about
+ * words.
  *
  * The owner's decision of 2026-12-02 (`docs/decisions.md`): a game is played with eyes and hands,
  * and a voice belongs to Suri telling a story. Every other page - the games, the front page, the
- * parent screen - stays quiet, whatever it asks for. The list is the catalogue's `ontdekreis` and
- * `verhaal` rows; a test holds the two together, so a new story cannot be left out by accident.
+ * parent screen - stays quiet, whatever it asks for. `STORY_PAGES` is the catalogue's `ontdekreis`
+ * and `verhaal` rows; a test holds the two together, so a new story cannot be left out by accident.
  * It is kept here rather than read from the catalogue because the catalogue pulls in the store, and
  * every page loads this file.
+ *
+ * The same evening every quiet game was played as a child who cannot read, and five of them turned
+ * out to be about something that only exists as a sound or a word. The owner then said: let those
+ * speak. `SPEAKING_GAMES` is that list, and it is meant to stay short - a game belongs on it only
+ * when no picture and no gesture can carry what it practises:
+ *
+ *  - `rijmbos`: rhyme is heard; without the words it is guessing, or comparing spelling.
+ *  - `letters`: a child builds the word they heard; without it they do not know which word is meant.
+ *  - `animals`: the name of an animal is the one thing a picture book says that a photo cannot.
+ *  - `seasons`: the names of the days and the months are the whole subject, and they are words.
+ *  - `clock`: "kwart voor vier" is how a time is said; the Dutch way of saying it is what is practised.
+ *
+ * Every other game shows what to do with a picture, a gesture or the hand from `coach.ts`.
  */
-export const SPEAKING_PAGES: readonly string[] = [
+export const STORY_PAGES: readonly string[] = [
   'reis', 'diepzee', 'dino', 'lichaam',
   'tand', 'lichtje', 'satelliet', 'buikpijn', 'verkeer', 'donker', 'evolutie',
 ];
+export const SPEAKING_GAMES: readonly string[] = ['rijmbos', 'letters', 'animals', 'seasons', 'clock'];
+export const SPEAKING_PAGES: readonly string[] = [...STORY_PAGES, ...SPEAKING_GAMES];
 
 /** Which page this is: `tand` for `.../tand.html`, `index` for the front page. */
 export function pageId(path: string): string {

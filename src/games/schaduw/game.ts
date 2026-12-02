@@ -35,7 +35,15 @@ type Phase = 'levels' | 'play' | 'won';
 const nameOf = (l: Level): string => (NL() ? l.nameNl : l.name);
 const lineOf = (l: Level): string => (NL() ? l.lineNl : l.line);
 const saveKey = (l: Level): string => `schaduw:${l.id}`;
-const instruction = (): string => (NL() ? LINE_INSTRUCTION.nl : LINE_INSTRUCTION.en);
+/**
+ * What to do, for whoever reads the bubble: the plain line where there is only turning, and the
+ * level's own line where there is more to it. Level three used to repeat "turn it until it fits"
+ * while the thing also had to be tipped, which is the one thing that line leaves out.
+ */
+const instruction = (l: Level): string => (l.mirror || l.tilt ? lineOf(l) : NL() ? LINE_INSTRUCTION.nl : LINE_INSTRUCTION.en);
+/** how long a locked card shakes, and how long the card that opens it stays ringed, in seconds */
+const LOCK_SHAKE = 0.5;
+const LOCK_POINT = 2.4;
 
 /** seconds from the fit to the next thing: the click, "Ja, zo past hij.", the name, a breath */
 const SOLVED_HOLD = 3.0;
@@ -97,6 +105,8 @@ export class Schaduw {
   private nameSaid = false;
   private appear = 1;
   private touched = false;
+  /** the locked card that was tapped, and when: it shakes, and the card that opens it is ringed */
+  private lockTap: { i: number; t: number } | null = null;
   private dragging = false;
   private lastX = 0;
   private lastY = 0;
@@ -144,7 +154,7 @@ export class Schaduw {
   back(): void { if (this.easy) return; this.phase = 'levels'; this.cardPop = 0; this.dragging = false; }
 
   /** The last thing the game said, so the guide in the corner can say it again. */
-  spoken(): string { return this.note || instruction(); }
+  spoken(): string { return this.note || instruction(this.level); }
 
   private say(text: string, secs = 3): void {
     this.note = text;
@@ -213,6 +223,12 @@ export class Schaduw {
 
   // ---------- levels ----------
 
+  /** The level to play next: the first one not finished yet, which is the one a lock is waiting on. */
+  private firstUnfinished(): number {
+    const i = LEVELS.findIndex(l => !levelProgress(saveKey(l)).completed);
+    return i < 0 ? LEVELS.length - 1 : i;
+  }
+
   private unlocked(i: number): boolean { return i === 0 || levelProgress(saveKey(LEVELS[i - 1])).completed; }
 
   private start(i: number): void {
@@ -227,7 +243,7 @@ export class Schaduw {
     this.phase = 'play'; this.phaseT = 0;
     this.touched = false;
     this.loadObject();
-    this.say(instruction(), 5);
+    this.say(instruction(this.level), 5);
   }
 
   private roundRng: () => number = Math.random;
@@ -315,7 +331,7 @@ export class Schaduw {
     if (h > this.hints) {
       this.hints = h;
       sfx.hint();
-      this.say(instruction(), 3);
+      this.say(instruction(this.level), 3);
     }
   }
 
@@ -340,7 +356,7 @@ export class Schaduw {
       if (hit.startsWith('level:')) {
         const i = Number(hit.slice(6));
         if (this.unlocked(i)) this.start(i);
-        else { sfx.tap(); this.say(lockedLine(i, NL()), 4); }
+        else { sfx.tap(); this.lockTap = { i, t: this.t }; this.say(lockedLine(i, NL()), 4); }
       }
       else if (hit === 'levels') { this.phase = 'levels'; this.cardPop = 0; sfx.tap(); }
       else if (hit === 'retry') this.start(this.levelIndex);
@@ -418,11 +434,16 @@ export class Schaduw {
       const y = way === 'up' ? L.objY - L.k * 1.5 : L.tableY + L.tableRx * Math.sin(CAM) + s * 0.75;
       drawArrow(ctx, L.objX, y, s, way, 0.95, Math.sin(this.t * 4));
     } else if (!this.touched && this.objT > 1) {
-      // before the first touch, a hand shows the whole of the gesture and no word is needed
-      const hx = L.objX + Math.sin(this.t * 2.2) * L.k * 0.8;
+      // before the first touch, a hand shows the whole of the gesture and no word is needed:
+      // side to side, and where the thing can also be tipped, then up and down. The game is
+      // played without a voice, so the hand is the instruction, at a size a child sees (it was
+      // thirteen pixels and easy to miss).
+      const beat = this.t * 2.2;
+      const tip = this.level.tilt && Math.floor(beat / TAU) % 2 === 1;
+      const swing = Math.sin(beat) * L.k * 0.8;
       ctx.save();
-      ctx.globalAlpha = clamp((this.objT - 1) * 2, 0, 0.9);
-      handCursor(ctx, hx, L.objY + L.k * 0.2, 13 * u, 1);
+      ctx.globalAlpha = clamp((this.objT - 1) * 2, 0, 0.92);
+      handCursor(ctx, L.objX + (tip ? 0 : swing), L.objY + L.k * 0.2 + (tip ? swing * 0.75 : 0), Math.max(20 * u, L.k * 0.22), 1);
       ctx.restore();
     }
   }
@@ -569,7 +590,20 @@ export class Schaduw {
       const open = this.unlocked(i);
       const p = levelProgress(saveKey(L));
       const appear = easeOutBack(clamp(this.cardPop * 1.5 - i * 0.08, 0, 1));
+      // A tap on a locked card: the card shakes its head, and the one that has to be played first
+      // gets a ring. The sentence saying so is in Suri's bubble for whoever reads; this is the
+      // same answer for a child who does not.
+      const since = this.lockTap ? this.t - this.lockTap.t : Infinity;
+      const shake = this.lockTap?.i === i && since < LOCK_SHAKE ? Math.sin(since * 42) * 5 * u * (1 - since / LOCK_SHAKE) : 0;
+      const pointed = this.lockTap !== null && since < LOCK_POINT && i === this.firstUnfinished();
       ctx.save();
+      ctx.translate(shake, 0);
+      if (pointed) {
+        const beatK = 0.5 + 0.5 * Math.sin(since * 7);
+        ctx.strokeStyle = `rgba(255, 216, 107, ${0.55 + 0.4 * beatK})`;
+        ctx.lineWidth = (3 + 2 * beatK) * u;
+        ctx.beginPath(); ctx.roundRect(x - 4 * u, y - 4 * u, cw + 8 * u, chh + 8 * u, 21 * u); ctx.stroke();
+      }
       ctx.translate(x + cw / 2, y + chh / 2);
       ctx.scale(appear, appear);
       ctx.translate(-(x + cw / 2), -(y + chh / 2));

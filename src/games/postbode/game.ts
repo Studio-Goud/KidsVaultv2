@@ -10,8 +10,11 @@
  * The simple shape for two and three (`src/platform/who.ts`) is five houses on one screen, no
  * scrolling and no stars, and the right door glows softly after a few seconds.
  *
- * Dutch first. Everything that matters is said out loud with `say()`; the card at the top is what a
- * grown-up reads, and tapping it says the line again.
+ * Dutch first. The street is quiet (rule 6 in CLAUDE.md), so what matters is shown: the number on
+ * the envelope, a door that glows once a child has tried or waited, a hand that slides the street
+ * when the house is out of sight, and a question mark on a tree that hides a number. `say()` keeps
+ * the line for the card at the top, which a grown-up reads, and for Suri's bubble; tapping the card
+ * holds the envelope up big.
  */
 
 import { clamp, TAU } from '../../util/math';
@@ -27,7 +30,7 @@ import {
   geom, paintBag, paintChevron, paintHouse, paintLetter, paintPavement, paintRoad, paintSky,
 } from './paint';
 import {
-  bleedEdges, chunkyButton, drawStar as drawStarGem, easeInOut, easeOutBack, glassPanel, heading, Particles,
+  bleedEdges, chunkyButton, drawStar as drawStarGem, easeInOut, easeOutBack, glassPanel, handCursor, heading, Particles,
 } from '../../render/look';
 import { drawGuide } from '../../platform/guide';
 import { NL, T, lang } from '../../util/lang';
@@ -48,6 +51,16 @@ const GLIDE_DECAY = 4.5;
 const GLIDE_MAX_HOUSES = 1;
 /** How far a finger may wobble and still be a tap on a house; a tap with 16 px of wobble did nothing at 10. */
 const TAP_WOBBLE = 14;
+/**
+ * Seconds of nobody touching the street before the right door starts to glow in the full game.
+ * The same nine as `STUCK_SECONDS` in `src/platform/coach.ts`: a product decision, not research.
+ */
+const STUCK = 9;
+/** Seconds before the hand slides the street when the house is out of sight; sooner the first time in a round. */
+const SWIPE_AFTER = 3;
+const SWIPE_AFTER_FIRST = 1.2;
+/** How long the envelope is held up big after a tap on the card. A look, not a rule. */
+const SHOW_SECS = 1.4;
 const saveKey = (l: Level): string => `postbode:${l.id}`;
 
 interface Hit { id: string; x: number; y: number; w: number; h: number }
@@ -106,6 +119,17 @@ export class Postbode {
   private note = '';
   private noteT = 0;
   private cardRect = { x: 0, y: 0, w: 0, h: 0 };
+  /** how long nothing has been touched: what brings the hand and, in the full game, the glow */
+  private idle = 0;
+  /** has the hand slid the street once this round? After that it waits a little longer */
+  private swiped = false;
+  /** counts down while the envelope is held up big, after a tap on the card */
+  private showT = 0;
+  /**
+   * When a locked street was last tapped. The answer is not a sentence but the street that IS
+   * open, which hops: this one first.
+   */
+  private nudgeAt = -1e9;
   private easy = simpleNow();
 
   constructor(private canvas: HTMLCanvasElement) {
@@ -136,7 +160,11 @@ export class Postbode {
   back(): void { if (this.easy) return; this.phase = 'levels'; this.cardPop = 0; }
 
   /** The last thing said, so the guide button in the corner can say it again. */
-  spoken(): string { return this.note; }
+  spoken(): string {
+    // on the list of streets there is a line too, so Suri is there to be asked
+    if (this.phase === 'levels') return T('Pick a street. One with a lock opens after the one before it.', 'Kies een straat. Een met een slotje gaat open na die ervoor.');
+    return this.note;
+  }
 
   private say(text: string, secs = 4): void {
     this.note = text; this.noteT = secs;
@@ -234,6 +262,7 @@ export class Postbode {
     this.firstTry = 0; this.delivered = 0; this.wrongTaps = 0; this.earned = 0;
     this.anim = null; this.cam = 0; this.camGoal = null; this.vel = 0; this.shake = {};
     this.ps.clear();
+    this.idle = 0; this.swiped = false; this.showT = 0;
     this.phase = 'play'; this.phaseT = 0; this.cardPop = 0;
     // the rule of a level is said once, the first time it is played; after that the letter is enough
     const seen = !this.easy && levelProgress(saveKey(this.level)).completed;
@@ -244,7 +273,7 @@ export class Postbode {
   private pickLetter(): void {
     const l = nextLetter(this.level, this.rng, this.houses, this.used);
     this.used.push(l.n);
-    this.letter = l; this.step = 0; this.missedThis = false; this.glowT = 0;
+    this.letter = l; this.step = 0; this.missedThis = false; this.glowT = 0; this.idle = 0;
     this.say(askLine(l, lang()), 4);
   }
 
@@ -286,6 +315,8 @@ export class Postbode {
     this.walkT = Math.max(0, this.walkT - dt);
 
     if (this.letter) this.glowT += dt;
+    this.idle = this.drag ? 0 : this.idle + dt;
+    this.showT = Math.max(0, this.showT - dt);
     if (!this.letter && !this.anim && this.askIn > 0) {
       this.askIn -= dt;
       if (this.askIn <= 0) this.pickLetter();
@@ -330,15 +361,22 @@ export class Postbode {
 
   private onDown(e: PointerEvent): void {
     unlockAudio();
+    this.idle = 0;
     const p = this.at(e);
     const id = this.hitAt(p);
     if (id && !id.startsWith('house:') && id !== 'bell') {
       this.held0 = id;
-      if (id.startsWith('level:')) { const i = Number(id.slice(6)); if (this.unlocked(i)) this.start(i); else postSfx.knock(); }
+      if (id.startsWith('level:')) { const i = Number(id.slice(6)); if (this.unlocked(i)) this.start(i); else { postSfx.knock(); this.nudgeAt = this.t; } }
       else if (id === 'levels') { this.phase = 'levels'; this.cardPop = 0; postSfx.tap(); }
       else if (id === 'retry') this.start(this.levelIndex);
       else if (id === 'next') this.start(Math.min(LEVELS.length - 1, this.levelIndex + 1));
-      else if (id === 'letter') { postSfx.tap(); if (this.note) { this.noteT = 4; speakLine(this.note); } }
+      else if (id === 'letter') {
+        // The card used to say the line again. On a quiet page that was a button that did nothing
+        // (rule 7), so now it holds the envelope up big: the number is the question.
+        postSfx.tap();
+        if (this.letter) this.showT = SHOW_SECS;
+        if (this.note) this.noteT = 4;
+      }
       return;
     }
     if (this.phase !== 'play') return;
@@ -367,6 +405,7 @@ export class Postbode {
     this.drag = null;
     if (!d || this.phase !== 'play') return;
     if (d.moved) {
+      this.swiped = true;
       if (performance.now() - d.lastT > 90) this.vel = 0;
       const cap = this.lay().pitch * GLIDE_MAX_HOUSES * GLIDE_DECAY;
       this.vel = clamp(this.vel, -cap, cap);
@@ -448,12 +487,42 @@ export class Postbode {
         const bellStep = isTarget && L!.parcel && this.step === 1 && !a;
         let open = 0;
         if (a && a.n === hs.n && a.kind === 'open') open = a.t < 0.35 ? easeOutBack(a.t / 0.35) : a.t > a.dur - 0.4 ? clamp((a.dur - a.t) / 0.4, 0, 1) : 1;
-        const glow = this.easy && isTarget && !a && this.glowT > GLOW_AFTER ? clamp((this.glowT - GLOW_AFTER) / 1.2, 0, 1) : 0;
+        // The right door glows: in the simple shape after a few seconds, as it always did; in the
+        // full game only once a child has tried a wrong door (the first try is already spent, so the
+        // stars lose nothing) or has not touched the street for a long while.
+        const lit = this.easy || this.missedThis ? this.glowT > GLOW_AFTER : this.idle > STUCK;
+        const glow = isTarget && !a && !bellStep && lit
+          ? clamp(this.easy || this.missedThis ? (this.glowT - GLOW_AFTER) / 1.2 : (this.idle - STUCK) / 1.2, 0, 1) : 0;
         const draw = (): void => paintHouse(ctx, {
           x: hx, base, w: l.hw, h: l.hh, n: hs.n, hidden: hs.hidden && !(a && a.n === hs.n && a.kind === 'open'), open, resident: hs.resident,
           glow, bell: this.level.parcel, bellPulse: bellStep ? 1 : 0, shake: this.shake[hs.n] ?? 0, t: this.t,
         });
         draw();
+        if (glow > 0) {
+          // the soft light round the door could hardly be seen on a phone in daylight; a ring round
+          // the whole house, breathing, is what says "this one"
+          const pulse = 0.5 + 0.5 * Math.sin(this.t * 5);
+          ctx.save();
+          ctx.globalAlpha = glow;
+          ctx.strokeStyle = `rgba(255, 205, 60, ${0.6 + pulse * 0.4})`;
+          ctx.lineWidth = (3 + pulse * 2) * u;
+          ctx.beginPath(); ctx.roundRect(hx - 3 * u - pulse * 2 * u, base - l.hh * 0.78 - pulse * 2 * u, l.hw + 6 * u + pulse * 4 * u, l.hh * 0.78 + 3 * u + pulse * 4 * u, 10 * u); ctx.stroke();
+          ctx.restore();
+        }
+        if (hs.hidden && !(a && a.n === hs.n)) {
+          // a tree in front of a number: a question mark where the number would be says, without a
+          // word, that there is one and it has to be worked out from the neighbours
+          const g = geom(hx, base, l.hw, l.hh);
+          const qx = g.plate.x + g.plate.w / 2, qy = g.plate.y + g.plate.h / 2, qr = Math.max(9 * u, g.plate.h * 0.62);
+          const bobq = Math.sin(this.t * 2.4 + hs.n) * 1.5 * u;
+          ctx.save();
+          ctx.fillStyle = 'rgba(255,253,244,0.96)'; ctx.strokeStyle = '#25506e'; ctx.lineWidth = 2 * u;
+          ctx.beginPath(); ctx.arc(qx, qy + bobq, qr, 0, TAU); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#25506e'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = `900 ${Math.round(qr * 1.35)}px Nunito, system-ui, sans-serif`;
+          ctx.fillText('?', qx, qy + bobq + qr * 0.08);
+          ctx.restore();
+        }
         // tappable while it is at least a third in view
         const x0 = Math.max(0, hx), x1 = Math.min(w, hx + l.hw);
         if ((x1 - x0) / l.hw >= 0.35) {
@@ -498,12 +567,59 @@ export class Postbode {
       // on the pavement, where nothing else is, rather than over the numbers
       const my = l.pavY + l.pavH * 0.5;
       const al = 0.55 + 0.25 * Math.sin(this.t * 3);
-      if (this.cam > 4) paintChevron(ctx, 16 * u, my, 13 * u, -1, al);
-      if (this.cam < this.camMax(l) - 4) paintChevron(ctx, w - 16 * u, my, 13 * u, 1, al);
+      // the side the house is on, when it is out of sight, is bigger and beats: that way
+      const away = this.awayDir(l);
+      const big = (dir: -1 | 1): number => (away === dir ? (20 + 4 * Math.sin(this.t * 6)) * u : 13 * u);
+      if (this.cam > 4) paintChevron(ctx, 8 * u + big(-1), my, big(-1), -1, away === -1 ? 1 : al);
+      if (this.cam < this.camMax(l) - 4) paintChevron(ctx, w - 8 * u - big(1), my, big(1), 1, away === 1 ? 1 : al);
+      this.drawSwipe(l, away, my);
     }
   }
 
-  /** The card at the top: the letter that is waiting, and the line Suri just said. Tap to hear it again. */
+  /** Which way the house for this letter lies when it is out of sight: -1 left, 1 right, 0 in view. */
+  private awayDir(l: Lay): -1 | 0 | 1 {
+    const L = this.letter;
+    if (!L || this.anim || this.camMax(l) <= 0) return 0;
+    const hs = this.houses.find(k => k.n === L.n);
+    if (!hs) return 0;
+    const hx = this.houseX(l, hs.index);
+    const x0 = Math.max(0, hx), x1 = Math.min(this.w, hx + l.hw);
+    if ((x1 - x0) / l.hw >= 0.35) return 0;
+    return hx + l.hw / 2 > this.w / 2 ? 1 : -1;
+  }
+
+  /**
+   * The hand that slides the street. Nothing on the first street said it moves: the first letter
+   * was for number nine with one, two and three in view, and the sentence about sliding only came
+   * on street two. So when the house is out of sight and the street is left alone, a hand does the
+   * slide once and again, in the direction a finger has to go.
+   */
+  private drawSwipe(l: Lay, away: -1 | 0 | 1, y: number): void {
+    if (!away || this.drag || this.phase !== 'play') return;
+    const after = this.swiped ? SWIPE_AFTER : SWIPE_AFTER_FIRST;
+    if (this.idle < after) return;
+    const ctx = this.ctx, u = l.u, w = this.w;
+    const LOOP = 1.9;
+    const ph = ((this.idle - after) % LOOP) / LOOP;
+    // a finger goes the other way from the house: to bring the right-hand end here, pull left
+    const from = w / 2 + away * w * 0.24, to = w / 2 - away * w * 0.24;
+    const k = easeInOut(clamp((ph - 0.2) / 0.55, 0, 1));
+    const x = from + (to - from) * k;
+    const press = ph > 0.12 && ph < 0.82 ? 1 : 0;
+    ctx.save();
+    ctx.globalAlpha = clamp(Math.min(ph * 8, (1 - ph) * 8), 0, 1);
+    if (press) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 5 * u; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(from, y); ctx.lineTo(x, y); ctx.stroke();
+    }
+    handCursor(ctx, x + 6 * u, y + 6 * u, 20 * u, press);
+    ctx.restore();
+  }
+
+  /**
+   * The card at the top: the letter that is waiting, and the line for a grown-up. A tap on it holds
+   * the envelope up big for a moment, so the number can be looked at again.
+   */
   private drawCard(l: Lay): void {
     const ctx = this.ctx, u = l.u;
     const cw = Math.min(310 * u, this.w - 10 * u - 118), ch = 56 * u;
@@ -511,8 +627,15 @@ export class Postbode {
     this.cardRect = { x, y, w: cw, h: ch };
     glassPanel(ctx, x, y, cw, ch, 16 * u, 0.94);
     const a = this.anim;
+    let big: (() => void) | null = null;
     if (this.letter && !(a && (a.kind === 'fly' || (a.kind === 'bounce' && a.t > 0.05 && a.t < a.dur - 0.05)))) {
-      paintLetter(ctx, x + 8 * u, y + 7 * u, 64 * u, 42 * u, this.letter.n, this.letter.parcel);
+      // held up big after a tap on the card: it swells out of its corner and settles back
+      const k = this.showT > 0 ? Math.sin(clamp(1 - this.showT / SHOW_SECS, 0, 1) * Math.PI) : 0;
+      const sc = 1 + k * 1.5;
+      const n = this.letter.n, parcel = this.letter.parcel;
+      big = (): void => paintLetter(ctx, x + 8 * u, y + 7 * u + k * 30 * u, 64 * u * sc, 42 * u * sc, n, parcel, -k * 0.06);
+      // in its corner it is drawn now; grown, it is drawn last, over the words beside it
+      if (k === 0) { big(); big = null; }
     } else if (!this.letter) {
       ctx.fillStyle = 'rgba(18,48,71,0.12)'; ctx.beginPath(); ctx.roundRect(x + 8 * u, y + 7 * u, 64 * u, 42 * u, 5 * u); ctx.fill();
     }
@@ -530,6 +653,7 @@ export class Postbode {
     const shown = lines.slice(0, 3);
     const lh = 15 * u, y0 = y + ch / 2 - ((shown.length - 1) * lh) / 2 + 4.5 * u;
     shown.forEach((s, i) => ctx.fillText(s, x + 80 * u, y0 + i * lh, maxW));
+    if (big) big();
     this.hits.push({ id: 'letter', x, y, w: cw, h: ch });
   }
 
@@ -595,6 +719,12 @@ export class Postbode {
       const x = x0 + col * (cw + pad), y = listTop + row * (chh + pad);
       const open = this.unlocked(i);
       const p = levelProgress(saveKey(L));
+      // the newest open street hops when a locked one is tapped
+      const ns = (this.t - this.nudgeAt) / 0.8;
+      const hop = this.unlocked(i) && (i + 1 >= LEVELS.length || !this.unlocked(i + 1)) && ns > 0 && ns < 1
+        ? Math.sin(ns * Math.PI * 3) * 6 * u * (1 - ns) : 0;
+      ctx.save();
+      ctx.translate(0, -Math.abs(hop));
       ctx.save();
       ctx.shadowColor = 'rgba(12,40,60,0.28)'; ctx.shadowBlur = 14 * u; ctx.shadowOffsetY = 4 * u;
       ctx.fillStyle = open ? '#fffdf8' : '#e8eef0';
@@ -612,6 +742,7 @@ export class Postbode {
         ctx.fillStyle = 'rgba(18,48,71,0.55)'; ctx.font = this.font('700', 11);
         ctx.fillText(T('First the street before it', 'Eerst de vorige straat'), x + 62 * u + 70 * u, y + 55 * u, cw - 150 * u);
       }
+      ctx.restore();
       this.hits.push({
         id: `level:${i}`, x: this.w / 2 + (x - this.w / 2) * squeeze, y: listTop + (y - listTop) * squeeze, w: cw * squeeze, h: chh * squeeze,
       });

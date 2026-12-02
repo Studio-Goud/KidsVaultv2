@@ -31,7 +31,7 @@ import {
   spoken,
 } from './dutchtime';
 import {
-  askLine, correctionLine, isRight, LEVELS, makeQuestion, optionsFor, parMsFor, rngFor, starsFor,
+  askLine, askParts, correctionLine, correctionParts, isRight, LEVELS, makeQuestion, optionsFor, parMsFor, rngFor, starsFor,
   teachLine, type Level, type Question, type Time,
 } from './model';
 import {
@@ -41,7 +41,7 @@ import { masteryRing, nextRing } from '../../platform/progress';
 import { dialRadius, drawClockFace, drawDigital, drawRoom, HOUR_LEN, MINUTE_LEN } from './paint';
 import { clocksfx } from './clocksfx';
 import { NL, T } from '../../util/lang';
-import { forgetLine, sayRecorded, speakLine } from '../../platform/voice';
+import { forgetLine, noteMiss, sayRecorded, speakLine } from '../../platform/voice';
 
 type Ctx = CanvasRenderingContext2D;
 type Phase = 'levels' | 'play' | 'won';
@@ -70,9 +70,18 @@ interface Layout {
   wide: boolean;
 }
 
-/** How long the right and wrong answers stay on screen before the next question. */
+/**
+ * How long a right answer stays on screen before the next question. A wrong one stays until the
+ * child presses "Verder": the correction is the part that teaches, and it used to leave by itself
+ * after five and a half seconds, read or not. (Both are product decisions, not research.)
+ */
 const RIGHT_FOR = 1.25;
-const WRONG_FOR = 5.5;
+
+/** What the end card offers. While it is open nothing underneath it can be pressed. */
+const CARD_IDS = ['retry', 'next', 'levels'];
+
+/** One showing of the hand that drags the long hand round, in seconds. */
+const SHOW_LOOP = 2.4;
 
 export class Clock {
   private ctx: Ctx;
@@ -379,15 +388,30 @@ export class Clock {
   }
 
   /**
-   * Say the question out loud, since a four-year-old cannot read it: after the level's hint on the
-   * first round, on its own after that. Ruth's recordings are played back to back when she has
-   * them all; otherwise the device voice says the lines as one.
+   * Say the question out loud, since a five-year-old cannot read it: after the level's hint on the
+   * first round, on its own after that.
    */
   private ask(withHint: boolean): void {
     const q = askLine(this.q, this.level, NL());
-    const lines = withHint ? [this.banner, q] : [q];
-    this.note = lines.join(' ');
-    if (!sayRecorded(lines)) { forgetLine(); speakLine(this.note); }
+    this.note = withHint ? `${this.banner} ${q}` : q;
+    const parts = askParts(this.q, this.level, NL());
+    this.sayParts(withHint ? [[this.banner], ...parts] : parts);
+  }
+
+  /**
+   * Say a line from its recorded pieces, sentence by sentence.
+   *
+   * A sentence is said whole or not at all: "Zet de klok op" followed by silence where the time
+   * should be is worse than nothing. But one sentence without a recording does not silence the
+   * others - the hint is still heard when the time after it has not been recorded yet - and it is
+   * noted for `npm run voicecheck`, which is how a missing piece gets found.
+   */
+  private sayParts(sentences: string[][]): void {
+    let first = true;
+    for (const pieces of sentences) {
+      if (sayRecorded(pieces, !first)) first = false;
+      else noteMiss(pieces.join(' '));
+    }
   }
 
   /** The last thing the game said, so the guide in the corner can say it again. */
@@ -444,19 +468,17 @@ export class Clock {
       this.ps.spawn('ring', L.clock.cx, L.clock.cy, 2, { colour: 'rgba(120, 220, 160, 0.9)', speed: 0, size: L.clock.r * 0.5, max: 0.8 });
       // the figures were the answer; the words are the thing worth carrying away
       this.note = spoken(this.q.t.h, this.q.t.m, NL());
-      forgetLine();
-      speakLine(this.note);
+      this.sayParts([[this.note]]);
     } else {
       this.fb = 'wrong';
-      this.fbT = WRONG_FOR;
+      this.fbT = 0;
       this.wrongCount++;
       this.streak = 0;
       this.shake.add(0.5);
       clocksfx.wrong();
       // the correction is the only part of this game that teaches, so it is heard, not just read
       this.note = correctionLine(this.q.t, NL());
-      forgetLine();
-      speakLine(this.note);
+      this.sayParts(correctionParts(this.q.t, NL()));
     }
     this.noteAttempt(ok);
   }
@@ -502,7 +524,8 @@ export class Clock {
     this.shake.update(dt);
     this.cardPop = Math.min(1, this.cardPop + dt * 2.8);
     if (this.phase !== 'play') return;
-    if (this.fb !== 'none') {
+    // only a right answer moves on by itself; a wrong one waits for the "Verder" button
+    if (this.fb === 'right') {
       this.fbT -= dt;
       if (this.fbT <= 0) this.advance();
     }
@@ -516,8 +539,18 @@ export class Clock {
     return { x: e.clientX - r.left - this.sl, y: e.clientY - r.top - this.st };
   }
 
+  /**
+   * What is under the finger. The last thing drawn is the thing on top, so the list is read from
+   * the end; and while the end card is open it takes every tap. Level 8 ends on a "find the clock"
+   * question whose four faces lie under the card, and read from the front those faces won: "Next"
+   * and "Again" did nothing, and level 9 could not be reached from the card at all.
+   */
   private hitAt(p: Vec): string | null {
-    for (const h of this.hits) if (p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h) return h.id;
+    for (let i = this.hits.length - 1; i >= 0; i--) {
+      const h = this.hits[i];
+      if (this.phase === 'won' && !CARD_IDS.includes(h.id)) continue;
+      if (p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h) return h.id;
+    }
     return null;
   }
 
@@ -674,15 +707,36 @@ export class Clock {
         dragging: this.dragging,
         mood: this.fb,
       });
-      // a hand showing what to do, on the very first setting question of a level
+      // A hand that does it once, on the first setting question of a level: it takes the tip of
+      // the long hand and carries it round the rim to where it has to go, again and again until
+      // the child takes over. "Sleep de wijzers" is a sentence; this is the same thing shown.
       if (q.kind === 'set' && !this.moved && this.round === 0 && this.fb === 'none') {
         const a = handAngles(this.hands.h, this.hands.m);
+        const goal = handAngles(q.t.h, q.t.m).minute;
+        // the short way round, so the hand does not sweep three quarters of the dial for a quarter
+        let turn = (goal - a.minute) % TAU;
+        if (turn > Math.PI) turn -= TAU;
+        if (turn < -Math.PI) turn += TAU;
+        if (Math.abs(turn) < 0.05) turn = TAU;
+        const k = clamp(((this.t % SHOW_LOOP) / SHOW_LOOP - 0.25) / 0.55, 0, 1);
+        const ang = a.minute + turn * (k * k * (3 - 2 * k));
         const dr = dialRadius(L.clock.r);
-        const hx = L.clock.cx + Math.sin(a.minute) * dr * MINUTE_LEN;
-        const hy = L.clock.cy - Math.cos(a.minute) * dr * MINUTE_LEN;
+        const hx = L.clock.cx + Math.sin(ang) * dr * MINUTE_LEN;
+        const hy = L.clock.cy - Math.cos(ang) * dr * MINUTE_LEN;
         ctx.save();
-        ctx.globalAlpha = 0.55 + breathe(this.t, 3) * 0.35;
-        handCursor(ctx, hx + 10 * u, hy + 12 * u, 13 * u, breathe(this.t, 3));
+        if (k > 0 && k < 1) {
+          // the path it is taking, so the gesture reads as "round", not as "across"
+          ctx.strokeStyle = 'rgba(255, 196, 80, 0.75)';
+          ctx.lineWidth = 4 * u;
+          ctx.lineCap = 'round';
+          ctx.setLineDash([2 * u, 9 * u]);
+          ctx.beginPath();
+          const a0 = a.minute - Math.PI / 2, a1 = ang - Math.PI / 2;
+          ctx.arc(L.clock.cx, L.clock.cy, dr * MINUTE_LEN, a0, a1, turn < 0);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 0.95;
+        handCursor(ctx, hx + 6 * u, hy + 4 * u, 30 * u, k > 0 && k < 1 ? 1 : 0);
         ctx.restore();
       }
     }
@@ -766,7 +820,9 @@ export class Clock {
       ctx.fillText(T('Set the clock to', 'Zet de klok op'), cx, r.y + 22 * u, r.w - 24 * u);
       ctx.fillStyle = '#123047';
       ctx.font = this.font('900', 17);
-      ctx.fillText(spoken(q.t.h, q.t.m, nl), cx, r.y + 46 * u, r.w - 24 * u);
+      // the words and the figures side by side: "kwart voor vier" is what is said, and 3:45 is
+      // what a child who knows numbers but not yet the saying can still go by
+      ctx.fillText(`${spoken(q.t.h, q.t.m, nl)}  ·  ${digitalLabel(q.t.h, q.t.m, this.level.h24)}`, cx, r.y + 46 * u, r.w - 24 * u);
       return;
     }
     if (q.kind === 'match') {
@@ -840,8 +896,8 @@ export class Clock {
    * The moment after a wrong answer, which is the only part of this game that teaches.
    *
    * The face behind has already lit its hour hand and shaded the slice it is inside. This says in
-   * words what that means, gives the reading out loud, and offers a button to carry on - and
-   * carries on by itself after a few seconds if nobody presses it.
+   * words what that means, gives the reading out loud, and offers a button to carry on. It waits
+   * for that button: a child who is still looking at the hands is not hurried past them.
    */
   private drawTeach(L: Layout): void {
     const ctx = this.ctx, u = this.u();
@@ -860,7 +916,7 @@ export class Clock {
     ctx.fillStyle = 'rgba(18,48,71,0.78)';
     ctx.font = this.font('700', 11);
     this.wrapText(teachLine(t, nl), tx, b.y + 43 * u, textW, 13.5 * u, 2);
-    // the way on, always in the same place, and it presses itself after a few seconds
+    // the way on, always in the same place
     this.button('go', T('Next', 'Verder'), b.x + b.w - bw - 10 * u, b.y + (b.h - bh) / 2, bw, bh, '#4fae6e', '#ffffff');
   }
 

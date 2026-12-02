@@ -42,13 +42,23 @@ export function addGuideButton(opts: { line: () => string }): void {
   bubble.setAttribute('role', 'status');
   document.body.appendChild(bubble);
   let bubbleTimer = 0;
+  /** the line the bubble is showing, so it can go the moment the game moves on to another */
+  let shown = '';
+  const hide = (): void => { bubble.classList.remove('on'); clearTimeout(bubbleTimer); shown = ''; };
   const show = (line: string): void => {
     bubble.textContent = line;
     bubble.classList.add('on');
+    shown = line;
     clearTimeout(bubbleTimer);
     // long enough for a grown-up to read it out: about a third of a second a word, five at least
-    bubbleTimer = window.setTimeout(() => bubble.classList.remove('on'), Math.max(5000, line.split(' ').length * 330));
+    bubbleTimer = window.setTimeout(hide, Math.max(5000, line.split(' ').length * 330));
   };
+  // The bubble sits over the game, and the first version stayed there for its full five seconds:
+  // over the answer buttons in Klokkijken, over Launch in Moonshot, and with the old line still in
+  // it after the screen had changed. So it goes as soon as the child touches the game again.
+  window.addEventListener('pointerdown', e => {
+    if (shown && !b.contains(e.target as Node)) hide();
+  }, true);
 
   b.addEventListener('click', e => {
     e.preventDefault();
@@ -77,7 +87,12 @@ export function addGuideButton(opts: { line: () => string }): void {
   // the audit sees him always, because the corner he takes is the corner a game must keep free
   // whether or not he has anything to say yet: Stroomkring's undo sat under him for months
   const always = (window as unknown as { __guideAlways?: boolean }).__guideAlways === true;
-  const sync = (): void => { b.style.display = always || opts.line() ? 'grid' : 'none'; };
+  const sync = (): void => {
+    const line = opts.line();
+    b.style.display = always || line ? 'grid' : 'none';
+    // a bubble never outlives its line: what it says must be what the game is asking now
+    if (shown && line !== shown) hide();
+  };
   sync();
   setInterval(sync, 400);
 }

@@ -25,7 +25,7 @@ import { dig } from './digsfx';
 import { drawFossil, fossilPhoto, FOSSILS, loadAllFossils } from './fossilphoto';
 import { buildSite, MAX_DEPTH, progress, soften, starsFor, strike, TOOLS, toolById, unlockLine, type Site, type Tool } from './site';
 import {
-  bleedEdges, breathe, chunkyButton, drawStar as drawStarGem, easeOutBack, glassPanel, heading,
+  bleedEdges, breathe, chunkyButton, drawStar as drawStarGem, easeOutBack, glassPanel, handCursor, heading,
   outlinedText,
   Particles, vignette,
 } from '../../render/look';
@@ -98,6 +98,22 @@ export class DinoDig {
    * guide says whose it is, and you go again. One gesture, no rules, nothing to lose.
    */
   private easy = simpleNow();
+  /**
+   * Showing instead of saying, since the games went quiet on 2026-12-02 (rule 6).
+   *
+   * `idle` counts the seconds since the rock was last touched. A hand rubs across the slab until
+   * the first stroke of a site and comes back after a quiet while: the one gesture of the game,
+   * done once in front of a child who cannot read "rub the rock".
+   */
+  private idle = 0;
+  private touched = false;
+  /**
+   * The tool that would have moved the rock a stroke just bounced off, and for how long its button
+   * still beckons. "That rock is too hard for this tool" was a sentence; a child with the brush
+   * swept until the light went and never learnt there was a chisel.
+   */
+  private suggest: Tool['id'] | null = null;
+  private suggestT = 0;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d', { alpha: false })!;
@@ -235,6 +251,8 @@ export class DinoDig {
     this.wrongId = null;
     this.earned = 0;
     this.tool = TOOLS[0];
+    this.idle = 0; this.touched = false;
+    this.suggest = null; this.suggestT = 0;
     const rng = makeRng(500 + this.siteIndex * 31);
     const others = SITES.filter(d => d.id !== this.dino.id).sort(() => rng() - 0.5).slice(0, 2);
     this.options = [this.dino, ...others]
@@ -247,15 +265,54 @@ export class DinoDig {
         'Begin rustig. Zacht gesteente gaat er met een kwast af.'));
   }
 
-  /** The last thing the game said, so the guide in the corner can say it again. */
-  spoken(): string { return this.note; }
+  /**
+   * What the guide in the corner shows when he is tapped: the line that fits this moment.
+   *
+   * It used to be simply the last note, and a note outlives its moment: at "Which one is this?" he
+   * said "You broke a piece off", and after the right answer "Not that one". So a note counts only
+   * while it is still on the screen; after that he says what the screen is asking now.
+   */
+  spoken(): string {
+    switch (this.phase) {
+      case 'ask': return T('Which one is this?', 'Welke is dit?');
+      case 'wrong': return this.note;
+      case 'failed': return this.failAdvice();
+      case 'museum': return T('Everything you have dug up.', 'Alles wat je hebt opgegraven.');
+      case 'reveal': return this.easy ? this.note : nameOf(this.dino) + '. ' + factOf(this.dino);
+      default: return this.noteT > 0 ? this.note : this.standing();
+    }
+  }
+
+  /** The instruction that holds for the whole dig, when nothing more particular is being said. */
+  private standing(): string {
+    return this.easy
+      ? T('Rub the rock with your finger. Something is hiding underneath.',
+        'Wrijf over de steen met je vinger. Er zit iets onder.')
+      : T('Rub the rock away. Hard rock needs another tool.',
+        'Wrijf het gesteente weg. Hard gesteente vraagt ander gereedschap.');
+  }
+
+  /**
+   * Why the light ran out. It said "spend the brush where the rock is soft", which is what the
+   * child had just done until nothing more came off: what was missing was the other tool.
+   */
+  private failAdvice(): string {
+    return T('Too much is still buried. Hard rock comes away with the chisel.',
+      'Er zit nog te veel onder. Hard gesteente gaat er met de beitel af.');
+  }
 
   private say(text: string, secs = 4): void {
     this.note = text;
     this.noteT = secs;
-    // audio-first: the note is the game's instruction, so it is heard as well as read.
-    // Today that is the machine's own voice; a recording slots in without touching this.
+    // Opgraving is a quiet page (`SPEAKING_PAGES`), so this is read, not heard: the note on the
+    // screen and the bubble beside the guide. The call stays so a recording would play if the
+    // game were ever put on that list.
     speakLine(text);
+  }
+
+  /** The gentlest tool the child already has that moves rock this hard, or null if none does. */
+  private toolFor(hard: number): Tool | null {
+    return TOOLS.find(t => this.unlocked(t) && t.maxHard >= hard) ?? null;
   }
 
   private unlocked(t: Tool): boolean { return foundCount() >= t.unlockAt; }
@@ -266,6 +323,8 @@ export class DinoDig {
     this.shake = Math.max(0, this.shake - dt * 3);
     this.ps.update(dt);
     this.cardPop = Math.min(1, this.cardPop + dt * 2.6);
+    this.suggestT = Math.max(0, this.suggestT - dt);
+    if (this.phase === 'dig' && !this.digging) this.idle += dt;
     if (this.phase === 'wrong' && this.phaseT > 0.8) { this.wrongId = null; this.phase = 'ask'; }
     if (this.phase === 'dig' && this.site) {
       const p = progress(this.site);
@@ -279,10 +338,9 @@ export class DinoDig {
         this.phaseT = 0;
         if (this.phase === 'failed') {
           dig.tired();
-          // the heading and the advice are written down, but the last thing heard was still
-          // whatever the rock said a moment ago
-          this.say(T('The light went. Too much is still buried. Spend the brush where the rock is soft.',
-            'Het licht was op. Er zit nog te veel onder. Gebruik de kwast waar het gesteente zacht is.'), 6);
+          // the note still held whatever the rock said a moment ago; it becomes the advice, which
+          // is also what the guide's bubble shows
+          this.say(T('The light went. ', 'Het licht was op. ') + this.failAdvice(), 6);
         }
       } else if (p.exposed >= 0.985) {
         this.phase = 'ask'; this.phaseT = 0; dig.complete();
@@ -331,6 +389,7 @@ export class DinoDig {
         return;
       }
       this.tool = t; dig.tap();
+      if (this.suggest === t.id) { this.suggest = null; this.suggestT = 0; }
       return;
     }
     if (id === 'museum') { this.phase = this.phase === 'museum' ? 'dig' : 'museum'; this.phaseT = 0; dig.tap(); return; }
@@ -358,7 +417,7 @@ export class DinoDig {
     save.coins = Math.max(0, Math.round(save.coins + 20 + stars * 15)); persist();
     this.phase = 'reveal'; this.phaseT = 0; this.cardPop = 0;
     if (this.easy) {
-      // no card to read, so the whole reward is what is heard and what is seen moving
+      // no card to read, so the whole reward is the sound, the sparks and the animal's name
       dig.complete();
       const slab = this.slab();
       this.ps.spawn('spark', slab.x + slab.w / 2, slab.y + slab.h / 2, 26,
@@ -377,6 +436,7 @@ export class DinoDig {
     // one stroke per cell, so a slow drag is not punished and a fast one is not rewarded
     if (Math.abs(cx - this.lastCell.x) < 0.5 && Math.abs(cy - this.lastCell.y) < 0.5) return;
     this.lastCell = { x: cx, y: cy };
+    this.idle = 0; this.touched = true;
 
     const r = strike(this.site, this.tool, cx, cy, this.rng);
     if (r.removed > 0 || r.chipped) this.rockArt.touch();
@@ -389,9 +449,15 @@ export class DinoDig {
         this.ps.spawn('spark', p.x, p.y, 9, { colour: '#ff9a8a', speed: 160, size: c * 1.25, max: 0.6, spread: 6.28 });
         this.say(T('The bone is already bare there. Hitting it again breaks it.',
           'Daar ligt het bot al bloot. Er nog een keer op slaan breekt het.'), 2.6);
-      } else if (r.blocked && this.noteT <= 0) {
-        this.say(T('That rock is too hard for this tool.', 'Dat gesteente is te hard voor dit gereedschap.'));
-        dig.tap();
+      } else if (r.blocked) {
+        // show which tool does move it, on its own button, rather than only saying this one does not
+        const gx = clamp(Math.floor(cx), 0, this.site.cols - 1), gy = clamp(Math.floor(cy), 0, this.site.rows - 1);
+        const better = this.toolFor(this.site.hard[gy * this.site.cols + gx]);
+        if (better && better.id !== this.tool.id) { this.suggest = better.id; this.suggestT = 4; }
+        if (this.noteT <= 0) {
+          this.say(T('That rock is too hard for this tool.', 'Dat gesteente is te hard voor dit gereedschap.'));
+          dig.tap();
+        }
       }
       return;
     }
@@ -555,8 +621,7 @@ export class DinoDig {
     if (this.phase === 'reveal' && !this.easy) this.drawCard();
     if (this.phase === 'failed') {
       ctx.fillStyle = 'rgba(74,56,35,0.7)'; ctx.font = this.font('700', 12.5);
-      ctx.fillText(T('Too much is still buried. Spend the brush where the rock is soft.',
-        'Er zit nog te veel onder. Gebruik de kwast waar het gesteente zacht is.'),
+      ctx.fillText(this.failAdvice(),
         this.w / 2, this.headY() + 14 * u, this.w - 36 * u);
       this.button('retry', T('Dig again', 'Opnieuw graven'), this.w / 2, slab.y + slab.h + 46 * u, 210 * u, 48 * u, true);
     }
@@ -608,6 +673,7 @@ export class DinoDig {
     }
     // one tool means no belt to choose from, and the bottom of the screen stays empty
     if (this.phase === 'dig' && !this.easy) this.drawTools();
+    if (this.phase === 'dig') this.drawRubHand(slab);
 
     // a thumb-sized target: this is the button a small child presses to get out
     const mw = 94 * u, mh = 44 * u;
@@ -710,8 +776,44 @@ export class DinoDig {
         ctx.fillText(String(t.unlockAt), x + bw / 2, y + 40 * u);
       }
       this.hits.push({ id: 'tool:' + t.id, x, y, w: bw, h: bh });
+      if (this.suggest === t.id && this.suggestT > 0 && !on) {
+        // the tool that works here: a breathing gold ring and a hand tapping it
+        const beat = breathe(this.t, 5);
+        ctx.save();
+        ctx.globalAlpha = clamp(this.suggestT, 0, 1);
+        ctx.strokeStyle = '#ffc94d';
+        ctx.lineWidth = (3 + 2.5 * beat) * u;
+        ctx.beginPath(); ctx.roundRect(x - 3 * u, y - 3 * u, bw + 6 * u, bh + 6 * u, 17 * u); ctx.stroke();
+        handCursor(ctx, x + bw * 0.66, y + bh * 0.42, 14 * u, beat);
+        ctx.restore();
+      }
       x += bw + gap;
     }
+  }
+
+  /**
+   * A hand rubbing across the rock: before the first stroke of a site, and again after a quiet
+   * while. It follows a slow figure of eight so it reads as rubbing, not as pointing at one spot.
+   */
+  private drawRubHand(slab: { x: number; y: number; w: number; h: number }): void {
+    if (this.digging || this.suggestT > 0) return;
+    const waited = this.touched ? this.idle - 7 : this.idle - 0.8;
+    if (waited <= 0) return;
+    const ctx = this.ctx, u = this.u();
+    const a = this.t * 2.2;
+    const cx = slab.x + slab.w / 2, cy = slab.y + slab.h / 2;
+    const at = (k: number): Vec => ({ x: cx + Math.sin(k) * slab.w * 0.26, y: cy + Math.sin(k * 2) * slab.h * 0.12 });
+    ctx.save();
+    ctx.globalAlpha = clamp(waited * 2, 0, 1);
+    // the stretch it has just rubbed, as a pale smear, so the movement reads on a still frame too
+    ctx.strokeStyle = 'rgba(255, 244, 214, 0.55)';
+    ctx.lineWidth = 16 * u; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let i = 0; i <= 10; i++) { const q = at(a - 0.9 + i * 0.09); if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); }
+    ctx.stroke();
+    const h = at(a);
+    handCursor(ctx, h.x + 6 * u, h.y + 10 * u, 20 * u, 1);
+    ctx.restore();
   }
 
   /** After a correct answer: the era, the size next to a person, and the one true thing. */

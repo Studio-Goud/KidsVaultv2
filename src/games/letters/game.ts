@@ -8,10 +8,12 @@
  *
  * Three things it does deliberately:
  *
- *  - a child who cannot read yet can always hear their way forward. The picture says the word
- *    when you tap it, a tile says its sound when you pick it up, a slot says its sound again when
- *    you tap it, and the whole word is read back the moment it is finished. There is no screen in
- *    this game where the only way on is to already know something;
+ *  - a child who cannot read yet can hear their way forward. The game says the word when it
+ *    appears, the picture says it again when you tap it, so does a slot, and the whole word is
+ *    read back the moment it is finished - always the whole word, never a loose sound, and only
+ *    from a recording (there is no device voice since 2026-12-02; a word without a recording
+ *    shows no speaker). A child of five or younger also gets the word written under the picture,
+ *    so there is always a way on that does not need knowing it already;
  *  - a mistake is never a dead end. The tile bounces back, the slot it belongs in glows, the
  *    sound is said again slowly, and if it goes wrong twice the right tile lifts itself into
  *    place and the word is read out whole. The stars count what was built without help, so
@@ -32,7 +34,7 @@ import {
 } from '../../render/look';
 import { isVowelUnit, spellingName } from './phonics';
 import {
-  chooseLabel, firstEmpty, isSolved, levelsFor, makeQuestion, rngFor, sayLabel, starsFor, teachElsewhere,
+  chooseLabel, firstEmpty, isSolved, levelsFor, makeQuestion, movedFar, SPELL_UPTO, rngFor, sayLabel, starsFor, teachElsewhere,
   teachFor, teachHelp, tileFits,
   type Level, type Question,
 } from './model';
@@ -42,8 +44,9 @@ import {
 } from './photos';
 import { drawFrame, drawSlot, drawTile, drawWood, INK } from './paint';
 import { lettersfx } from './lettersfx';
-import { hasVoice, initVoice, say, sayWord, stopSpeaking } from './speech';
-import { speakLine } from '../../platform/voice';
+import { canSay, hasVoice, initVoice, say, sayWord, stopSpeaking } from './speech';
+import { yearsNow } from '../../platform/who';
+import { sayRecorded, speakLine } from '../../platform/voice';
 
 type Ctx = CanvasRenderingContext2D;
 type Phase = 'levels' | 'play' | 'won';
@@ -140,7 +143,14 @@ export class Letters {
   private winPop = 0;
 
   /** the tile under the finger, and where it is */
-  private held: { id: number; x: number; y: number; dx: number; dy: number; moved: boolean } | null = null;
+  /** `x0`,`y0` is where the finger went down: whether it is a drag is measured from there */
+  private held: { id: number; x: number; y: number; x0: number; y0: number; dx: number; dy: number; moved: boolean } | null = null;
+  /**
+   * The word written under the picture. On from the start for a child of five or younger
+   * (`SPELL_UPTO`), who then matches letters to letters, which is something a child who cannot
+   * read yet can do; the "abc" button turns it off and on, and what an older child chose is kept.
+   */
+  private spell = save.letters.spell || (yearsNow() ?? 99) <= SPELL_UPTO;
   /** the tile that has been tapped and is waiting for a slot */
   private picked = -1;
 
@@ -203,7 +213,7 @@ export class Letters {
       streak: this.streak,
       stars: this.earned,
       teach: this.teach,
-      voice: hasVoice(),
+      voice: hasVoice(), wordHeard: canSay(this.q.word),
       // the photographs: whether the data file arrived, how many pictures are held, and what this
       // word is actually looking at - so a test can prove the fallback rather than squint at it
       photos: photosState(),
@@ -211,7 +221,7 @@ export class Letters {
       art: this.q.kind !== 'sentence' && photoFor(this.q.pic) ? 'photo' : 'drawn',
       credit: photoFor(this.q.pic)?.credit ?? '',
       licence: photoFor(this.q.pic)?.licence ?? '',
-      spell: save.letters.spell,
+      spell: this.spell,
       picked: this.picked,
       frame: { x: Math.round(L.frame.x + L.frame.w / 2), y: Math.round(L.frame.y + L.frame.h / 2) },
       // centres and sizes both, so a test can drive a drag and check nothing runs off the screen
@@ -371,7 +381,12 @@ export class Letters {
     this.cardPop = 0;
     this.phase = 'play';
     this.nextQuestion();
-    this.say(NL() ? this.level.hintNl : this.level.hint, 6);
+    // The level's instruction, and then the first word once more. The instruction used to cut the
+    // word off the moment it started, so the one word a child never heard was the first: "listen
+    // to the word", and then silence. Where either has no recording the word is left playing.
+    this.note = NL() ? this.level.hintNl : this.level.hint;
+    this.noteT = 6;
+    sayRecorded([this.note, this.q.word]);
   }
 
   /** The last thing the game said, so the guide in the corner can say it again. */
@@ -380,8 +395,8 @@ export class Letters {
   private say(text: string, secs = 3.5): void {
     this.note = text;
     this.noteT = secs;
-    // audio-first: the note is the game's instruction, so it is heard as well as read.
-    // Today that is the machine's own voice; a recording slots in without touching this.
+    // the note is the game's instruction, so it is heard as well as read: Letterbos is one of the
+    // games that speak (`SPEAKING_GAMES`), in recordings only
     speakLine(text);
   }
 
@@ -420,7 +435,7 @@ export class Letters {
 
   /** What the picture says when it is tapped, which is always the whole thing at speaking speed. */
   private speakWhole(): void {
-    if (this.q.kind === 'sentence') say(this.q.word, 0.8);
+    if (this.q.kind === 'sentence') say(this.q.word);
     else sayWord(this.q.word);
   }
 
@@ -571,7 +586,7 @@ export class Letters {
       const tile = this.rack.find(x => x.id === id && !x.used);
       if (!tile || this.solved) return;
       this.picked = id;
-      this.held = { id, x: p.x, y: p.y, dx: p.x - (tile.r.x + tile.r.w / 2), dy: p.y - (tile.r.y + tile.r.h / 2), moved: false };
+      this.held = { id, x: p.x, y: p.y, x0: p.x, y0: p.y, dx: p.x - (tile.r.x + tile.r.w / 2), dy: p.y - (tile.r.y + tile.r.h / 2), moved: false };
       lettersfx.lift();
       return;
     }
@@ -588,10 +603,11 @@ export class Letters {
     if (id === 'retry') { lettersfx.tap(); this.start(this.levelIndex); return; }
     if (id === 'next') { lettersfx.tap(); this.start(Math.min(LEVELS.length - 1, this.levelIndex + 1)); return; }
     if (id === 'spell') {
-      save.letters.spell = !save.letters.spell;
+      this.spell = !this.spell;
+      save.letters.spell = this.spell;
       persist();
       lettersfx.tap();
-      this.say(save.letters.spell
+      this.say(this.spell
         ? T('The word is written under the picture now.', 'Het woord staat nu onder het plaatje.')
         : T('The word is hidden again.', 'Het woord staat er niet meer bij.'), 2.4);
       return;
@@ -655,7 +671,9 @@ export class Letters {
   private onMove(e: PointerEvent): void {
     if (!this.held) return;
     const p = this.at(e);
-    if (Math.hypot(p.x - this.held.x, p.y - this.held.y) > 6) this.held.moved = true;
+    // from where the finger went down, not from where it was a moment ago: a young child drags
+    // slowly, each step was under the threshold, and the whole drag was taken for a tap
+    if (movedFar(this.held.x0, this.held.y0, p.x, p.y)) this.held.moved = true;
     this.held.x = p.x;
     this.held.y = p.y;
   }
@@ -826,15 +844,15 @@ export class Letters {
     if (!NL() && this.q.book === 'nl') this.plate(this.q.en, r.x + r.w / 2, r.y + 20 * u, this.font('800', 12), 'rgba(45,62,42,0.85)', r.w);
     // the word itself: written once it has been built, and written all along for a child who has
     // the help switched on. Both live on the picture, where there is always room for them.
-    if (this.solved || (save.letters.spell && this.q.kind !== 'chop')) {
+    if (this.solved || (this.spell && this.q.kind !== 'chop')) {
       this.plate(this.q.word, r.x + r.w / 2, r.y + r.h - 16 * u, this.font('900', 17),
         this.solved ? '#2f7a4c' : 'rgba(45,62,42,0.8)', r.w);
     }
     this.hits.push({ id: 'frame', x: r.x, y: r.y, w: r.w, h: r.h });
     // the speaker, in the corner of the frame, because a picture that talks has to say so - and
-    // only where it does talk: since 2026-12-02 a game is quiet, and a speaker that never speaks
-    // is a button that lies (rule 7)
-    if (!hasVoice()) return;
+    // only on a word that has a recording: there is no device voice any more, and a speaker that
+    // says nothing is a button that lies (rule 7)
+    if (!canSay(this.q.word)) return;
     const s = 30 * u;
     const sx = r.x + r.w - s - 6 * u, sy = r.y + 6 * u;
     chunkyButton(ctx, sx, sy, s, s, { tone: '#fffdf4', radius: s * 0.5 });
@@ -987,8 +1005,8 @@ export class Letters {
 
   /** The one button that is always there while a word is open: hear the word again. */
   private drawHelpRow(b: Rect): void {
-    // nothing to hear on a quiet page, so no button promising it
-    if (!hasVoice()) return;
+    // nothing to hear for this word, so no button promising it
+    if (!canSay(this.q.word)) return;
     const u = this.u();
     const bw = Math.min(180 * u, b.w - 12 * u), bh = Math.min(b.h - 6 * u, 42 * u);
     const y = b.y + (b.h - bh) / 2;
@@ -1015,7 +1033,7 @@ export class Letters {
     if (this.phase !== 'play') return;
     this.button('levels', t('lettersLevels'), 14 * u, 10 * u, 92 * u, 42 * u);
     const nx = 14 * u + 100 * u;
-    const on = save.letters.spell;
+    const on = this.spell;
     const face = chunkyButton(ctx, nx, 10 * u, 56 * u, 42 * u, { tone: on ? '#f0b45e' : '#fffdf4', pressed: this.held0 === 'spell' });
     ctx.fillStyle = on ? '#4a2f10' : '#2f6d94';
     ctx.font = this.font('900', 14);

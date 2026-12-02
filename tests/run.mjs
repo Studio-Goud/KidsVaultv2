@@ -516,7 +516,7 @@ const group = name => console.log(`\n${name}`);
 // ---------------------------------------------------------------- Klokkijken: the ladder and its traps
 
 {
-  const { LEVELS, distractors, makeQuestion, isRight, starsFor, rngFor, askLine, correctionLine } =
+  const { LEVELS, distractors, makeQuestion, isRight, starsFor, rngFor, askLine, correctionLine, askParts, correctionParts, clockLines } =
     await bundle('src/games/clock/model.ts', 'clockmodel.mjs');
   const level = id => LEVELS.find(l => l.id === id);
 
@@ -614,6 +614,41 @@ const group = name => console.log(`\n${name}`);
     correctionLine({ h: 3, m: 30 }, true), 'Half vier. Korte wijzer tussen 3 en 4: het uur is 3.');
   is('test_clock_correction_in_english_too',
     correctionLine({ h: 6, m: 0 }, false), "Six o'clock. Short hand right on the 6.");
+
+  // Klokkijken speaks from recordings only, so a line is said as pieces that can each be recorded
+  is('test_clock_parts_setting_is_a_stem_and_a_time',
+    JSON.stringify(askParts({ kind: 'set', t: { h: 3, m: 30 }, options: [], answer: 0 }, level('setit'), true)),
+    JSON.stringify([['Zet de klok op', 'half vier']]));
+  is('test_clock_parts_elapsed_is_three_sentences',
+    JSON.stringify(askParts({ kind: 'elapsed', t: { h: 14, m: 45 }, from: { h: 14, m: 20 }, plus: 25, options: [], answer: 0 }, level('later'), false)),
+    JSON.stringify([['It is', 'twenty past two'], ['The bus goes in', '25 minutes'], ['What time is that?']]));
+  is('test_clock_parts_correction_is_the_reading_then_the_short_hand',
+    JSON.stringify(correctionParts({ h: 3, m: 30 }, true)),
+    JSON.stringify([['half vier'], ['Korte wijzer tussen 3 en 4: het uur is 3.']]));
+  {
+    // every piece any level can ask for has to be on the list the voice script records from;
+    // "Losse minuten" is the one level that needs the every-minute half of that list
+    const missing = [];
+    for (const nl of [true, false]) {
+      const fives = new Set(clockLines(nl)), every = new Set(clockLines(nl, true));
+      for (const l of LEVELS) {
+        const have = l.id === 'minutes' ? every : fives;
+        for (let attempt = 1; attempt <= 6; attempt++) {
+          const rng = rngFor(l, attempt);
+          const recent = [];
+          for (let round = 0; round < l.rounds; round++) {
+            const q = makeQuestion(l, rng, round, recent, l.options);
+            recent.push(q.t);
+            for (const piece of [...askParts(q, l, nl), ...correctionParts(q.t, nl)].flat()) {
+              if (!have.has(piece)) missing.push(`${l.id}: ${piece}`);
+            }
+          }
+        }
+      }
+    }
+    is('test_clock_lines_every_piece_a_level_says_is_on_the_recording_list', [...new Set(missing)].join(' | '), '');
+  }
+  is('test_clock_lines_the_fives_list_is_short_enough_to_record', clockLines(true).length < 200 && clockLines(false).length < 200, true);
 
   group('Klokkijken — stars for what was read first time');
   is('test_stars_all_read_first_time_is_three', starsFor(8, 8), 3);
@@ -1678,6 +1713,17 @@ const group = name => console.log(`\n${name}`);
   const { PICTURES, SCENES } = await bundle('src/games/letters/pictures.ts', 'pictures-en.mjs');
   const { WORDS_EN, LADDERS_EN, SENTENCES_EN, byWordIn, wordsInBook, stepBetween } = W;
   const inBand = b => wordsInBook('en', b);
+
+  {
+    group('Letterbos — a tile under a slow finger');
+    // Arrange: a tile dragged 94 pixels straight up in steps of 3, the way a four-year-old drags.
+    // Each step is under the threshold; the bug measured step by step and called it a tap.
+    let far = false;
+    for (let y = 600; y >= 506; y -= 3) far = far || M.movedFar(200, 600, 200, y);
+    is('test_letters_a_slow_drag_in_small_steps_is_a_drag', far, true);
+    is('test_letters_a_finger_that_only_wobbles_is_a_tap', M.movedFar(200, 600, 203, 604), false);
+    is('test_letters_the_word_is_written_out_up_to_five', M.SPELL_UPTO, 5);
+  }
 
   group('Letterbos — the American English word list');
   is('test_letters_en_every_breakdown_spells_its_own_word',
@@ -3130,6 +3176,20 @@ const group = name => console.log(`\n${name}`);
     is('test_swipe_the_second_tap_leaves_nothing_waiting', join.hand.anchor, null);
     is('test_swipe_the_second_tap_can_be_carried_straight_on_into_a_run', join.hand.path, [2]);
   }
+  {
+    // Arrange: tap, tap - a line from 0 to 2 - and the finger lifts again without moving
+    const second = lift(press(lift(press(EMPTY_HAND, 0, nothing).hand), 2, nothing).hand);
+    is('test_swipe_a_tap_that_closed_a_line_leaves_its_star_waiting', second.anchor, 2);
+    // Act: a third tap, on a third star
+    const third = press(second, 3, nothing);
+    is('test_swipe_a_third_tap_carries_on_from_the_second_star', [third.event, third.a, third.b], ['add', 2, 3]);
+  }
+  {
+    // a drag that took a line away is not a tap: it leaves nothing for a later tap to join to
+    const drawn = (a, b) => (a === 0 && b === 1) || (a === 1 && b === 0);
+    const over = move(press(EMPTY_HAND, 0, drawn).hand, 1, drawn);
+    is('test_swipe_a_drag_that_removed_a_line_leaves_nothing_waiting', lift(over.hand).anchor, null);
+  }
   is('test_swipe_lifting_after_a_line_leaves_nothing_waiting',
     lift({ path: [0, 1], links: 1, anchor: null }).anchor, null);
   is('test_swipe_a_press_on_empty_sky_lets_the_waiting_star_go',
@@ -3310,20 +3370,25 @@ const group = name => console.log(`\n${name}`);
 // ---------------------------------------------------------------- The voice
 
 {
-  const { cleanManifest, clipFor, clipsForLine, SPEAKING_PAGES, pageId, speaksHere } = await bundle('src/platform/voice.ts', 'voice.mjs');
+  const { cleanManifest, clipFor, clipsForLine, SPEAKING_PAGES, STORY_PAGES, SPEAKING_GAMES, pageId, speaksHere } = await bundle('src/platform/voice.ts', 'voice.mjs');
   const { CATALOG: catalogForVoice } = await bundle('src/platform/catalog.ts', 'catalog-voice.mjs');
   group('Platform — the voice');
 
-  // the owner's decision of 2026-12-02: only the discovery journeys and the stories speak
+  // the owner's decisions of 2026-12-02: the discovery journeys and the stories speak, and so do
+  // the five games that are about words; every other game is played without a voice
   const storyIds = catalogForVoice.filter(e => e.kind !== 'spel').map(e => e.id).sort();
-  is('test_voice_the_speaking_pages_are_the_journeys_and_stories', [...SPEAKING_PAGES].sort().join(','), storyIds.join(','));
-  is('test_voice_the_catalogue_says_only_journeys_and_stories_speak',
-    catalogForVoice.filter(e => e.speaks).map(e => e.id).sort().join(','), storyIds.join(','));
+  is('test_voice_the_story_pages_are_the_journeys_and_stories', [...STORY_PAGES].sort().join(','), storyIds.join(','));
+  is('test_voice_the_speaking_games_are_the_five_about_words', [...SPEAKING_GAMES].sort().join(','), 'animals,clock,letters,rijmbos,seasons');
+  is('test_voice_every_speaking_game_is_a_game_in_the_catalogue',
+    SPEAKING_GAMES.every(id => catalogForVoice.some(e => e.id === id && e.kind === 'spel')), true);
+  is('test_voice_the_catalogue_says_the_same_pages_speak',
+    catalogForVoice.filter(e => e.speaks).map(e => e.id).sort().join(','), [...SPEAKING_PAGES].sort().join(','));
   is('test_voice_a_page_id_is_the_file_name', pageId('/suri/tand.html'), 'tand');
   is('test_voice_the_front_page_is_index', pageId('/'), 'index');
   is('test_voice_a_query_does_not_change_the_page', pageId('/reis.html?x=1#y'), 'reis');
   is('test_voice_a_story_speaks', speaksHere('/tand.html'), true);
-  is('test_voice_a_game_is_quiet', speaksHere('/letters.html'), false);
+  is('test_voice_a_game_is_quiet', speaksHere('/market.html'), false);
+  is('test_voice_a_game_about_words_speaks', speaksHere('/letters.html'), true);
   is('test_voice_the_front_page_is_quiet', speaksHere('/index.html'), false);
   is('test_voice_the_parent_screen_is_quiet', speaksHere('/parents.html'), false);
 
@@ -3916,6 +3981,20 @@ const group = name => console.log(`\n${name}`);
   const unequal = m.check({ kind: 'share', who: 'fox', wants: { strawberry: 6 }, between: 2, already: {} }, [{ strawberry: 4 }, { strawberry: 2 }]);
   is('test_market_check_unequal_share_names_it', [unequal.ok, unequal.unequal], [false, true]);
   is('test_market_fruitname_plural_nl', [m.fruitName('apple', 1, true), m.fruitName('apple', 2, true)], ['appel', 'appels']);
+  // the stall shows what is off and the hand shows the next move, both from the model
+  const three = { kind: 'count', who: 'fox', wants: { apple: 3 }, between: 1, already: {} };
+  is('test_market_offbybasket_too_many_is_positive', m.offByBasket(three, [{ apple: 5 }])[0].apple, 2);
+  is('test_market_offbybasket_missing_is_negative', m.offByBasket(three, [{ apple: 1 }])[0].apple, -2);
+  is('test_market_offbybasket_right_basket_is_empty', Object.keys(m.offByBasket(three, [{ apple: 3 }])[0]).length, 0);
+  const shared = { kind: 'share', who: 'fox', wants: { plum: 6 }, between: 2, already: {} };
+  is('test_market_offbybasket_share_wants_half_in_each', m.offByBasket(shared, [{ plum: 4 }, { plum: 2 }]).map(o => o.plum), [1, -1]);
+  is('test_market_nextstep_empty_basket_taps_the_crate', m.nextStep(three, [{}], 0), { act: 'crate', fruit: 'apple' });
+  is('test_market_nextstep_right_basket_rings_the_bell', m.nextStep(three, [{ apple: 3 }], 0), { act: 'bell' });
+  is('test_market_nextstep_too_many_takes_one_out', m.nextStep(three, [{ apple: 4 }], 0), { act: 'take', basket: 0, fruit: 'apple' });
+  is('test_market_nextstep_wrong_fruit_is_taken_out_first', m.nextStep(three, [{ pear: 1 }], 0), { act: 'take', basket: 0, fruit: 'pear' });
+  is('test_market_nextstep_share_fills_the_basket_in_hand_first', m.nextStep(shared, [{ plum: 1 }, {}], 0), { act: 'crate', fruit: 'plum' });
+  is('test_market_nextstep_share_then_goes_to_the_other_basket', m.nextStep(shared, [{ plum: 3 }, {}], 0), { act: 'basket', basket: 1 });
+  is('test_market_nextstep_more_counts_what_is_already_there', m.nextStep({ kind: 'more', who: 'owl', wants: { pear: 5 }, between: 1, already: { pear: 2 } }, [{ pear: 5 }], 0), { act: 'bell' });
 }
 
 // ---------------------------------------------------------------- Trommelkring
@@ -4069,6 +4148,23 @@ const group = name => console.log(`\n${name}`);
   const { makeRng } = await bundle('src/util/rng.ts', 'rng2.mjs');
   group('Rijmbos - whole words that end the same way');
   is('test_rijmbos_muis_huis_rhyme', m.isRhyme('muis', 'huis'), true);
+  {
+    // Arrange: the source as scripts/voice.mjs reads it. A word is recorded only if it stands in
+    // the source as a plain `nl:` or `en:` field; rows built by a helper call were never found.
+    const src = readFileSync('src/games/rijmbos/model.ts', 'utf8');
+    is('test_rijmbos_every_dutch_word_is_a_field_the_voice_script_finds',
+      m.WORDS.filter(x => !src.includes(`nl: '${x.nl}'`)).map(x => x.nl), []);
+    is('test_rijmbos_every_english_word_is_a_field_the_voice_script_finds',
+      m.WORDS_EN.filter(x => !src.includes(`en: '${x.en}'`)).map(x => x.en), []);
+    is('test_rijmbos_the_dutch_list_asks_for_no_english_recording', m.WORDS.every(x => x.en === ''), true);
+    // Arrange: recordings of two of the three sentences of a question
+    const H = await bundle('src/games/rijmbos/heard.ts', 'rijmheard.mjs');
+    const { lineKey: key } = await bundle('src/platform/voicekey.ts', 'voicekey-rijm.mjs');
+    const some = { nl: [{ id: key('jam'), file: 'a.mp3', secs: 1 }, { id: key('Welk plaatje rijmt?'), file: 'b.mp3', secs: 1 }], en: [] };
+    is('test_rijmbos_a_card_without_a_recording_does_not_silence_the_question',
+      H.heardPart(some, 'nl', 'jam. Welk plaatje rijmt? ram. noot.'), 'jam. Welk plaatje rijmt?');
+    is('test_rijmbos_a_dutch_recording_is_never_played_in_the_english_game', H.heardPart(some, 'en', 'jam.'), '');
+  }
   is('test_rijmbos_kat_kast_do_not', m.isRhyme('kat', 'kast'), false);
   is('test_rijmbos_a_word_does_not_rhyme_with_itself', m.isRhyme('kat', 'kat'), false);
   is('test_rijmbos_enough_words_in_both_lists', [m.WORDS.length >= 40, m.WORDS_EN.length >= 30], [true, true]);
@@ -4400,6 +4496,33 @@ const group = name => console.log(`\n${name}`);
   // the end card's buttons must be the only live hits while it is up: the wagons under it used
   // to catch the tap on Volgende
   is('test_seasons_end_card_clears_the_hits_under_it', /this\.hits = \[\]; this\.drawEnd\(\)/.test(seasonsSrc), true);
+
+  // the wagon the question names is ringed on the train, so `about` has to be the day in the words
+  {
+    const dayIn = (q, i) => q.textNl.toLowerCase().includes(DAYS[i].nl.toLowerCase());
+    const dayOf = q => DAYS.findIndex(d => d.nl === q.options[q.answer].nl);
+    const week = LEVELS.find(l => l.id === 'week'), yest = LEVELS.find(l => l.id === 'yesterday');
+    let weekNamed = true, weekBefore = true, yestNamed = true, yestBeside = true;
+    for (let attempt = 1; attempt <= 6; attempt++) {
+      const rw = rngFor(week, attempt), ry = rngFor(yest, attempt);
+      for (let i = 0; i < 6; i++) {
+        const a = makeQuestion(week, rw).q, b = makeQuestion(yest, ry).q;
+        if (!dayIn(a, a.about)) weekNamed = false;
+        if (dayAfter(a.about) !== dayOf(a)) weekBefore = false;
+        if (!dayIn(b, b.about)) yestNamed = false;
+        if (dayOf(b) !== dayAfter(b.about) && dayOf(b) !== dayBefore(b.about)) yestBeside = false;
+      }
+    }
+    is('test_seasons_week_question_is_about_the_day_it_names', weekNamed, true);
+    is('test_seasons_week_answer_is_the_day_after_the_named_one', weekBefore, true);
+    is('test_seasons_yesterday_question_is_about_the_day_it_names', yestNamed, true);
+    is('test_seasons_yesterday_answer_is_one_day_from_the_named_one', yestBeside, true);
+    is('test_seasons_other_levels_name_no_wagon', makeQuestion(LEVELS.find(l => l.id === 'seasons'), rngFor(week, 1)).q.about, undefined);
+  }
+  // the voice script finds an English line by its Dutch twin (`text` beside `textNl`); as `textEn`
+  // none of the English questions was ever recorded
+  is('test_seasons_english_questions_are_named_so_the_voice_script_finds_them',
+    /\b(textEn|explainEn)\s*:/.test(readFileSync('src/games/seasons/model.ts', 'utf8')), false);
 }
 
 {

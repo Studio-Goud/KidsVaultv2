@@ -21,7 +21,7 @@ import {
 import { Sea, tide } from './tidesfx';
 import {
   bleedEdges, breathe, chunkyButton, drawStar as drawStarGem, easeOutBack, easeOutCubic,
-  glassPanel, heading, outlinedText, Particles, vignette,
+  glassPanel, handCursor, heading, hexA, outlinedText, Particles, vignette,
 } from '../../render/look';
 import { creatureShadow, paintCreature, ShoreArt } from './paint';
 import { NL, T } from '../../util/lang';
@@ -36,6 +36,12 @@ const saveKey = (l: Level): string => `tide:${l.id}`;
 
 /** where the water ends and the pools begin, as a fraction of the field height */
 const SHORE = 0.6;
+
+/**
+ * Seconds of nobody touching anything before the hand comes back in the simple tide. The same nine
+ * as `STUCK_SECONDS` in `src/platform/coach.ts`: a product decision, not research.
+ */
+const STUCK = 9;
 
 interface Hit { id: string; x: number; y: number; w: number; h: number }
 interface Splash { x: number; y: number; t0: number; good: boolean }
@@ -101,6 +107,20 @@ export class Tidepool {
    * question. Ten creatures, then "again". Its level is `SIMPLE_LEVEL` in the model.
    */
   private easy = simpleNow();
+  /**
+   * When a locked card was last tapped. The answer is not a sentence but the card that IS open,
+   * which hops: this one first.
+   */
+  private nudgeAt = -1e9;
+  /**
+   * Showing instead of telling, since the game is played without a voice (rule 6 in CLAUDE.md).
+   * `idle` is how long nobody has touched anything; `answer` is the pool that takes the creature
+   * that was just dropped in the wrong one, lit for a moment. Until the first creature of the first
+   * tide is home, a hand carries it to its pool over and over: dragging is the whole game, and
+   * nothing on the shore said so.
+   */
+  private idle = 0;
+  private answer: { pool: number; t: number } | null = null;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d', { alpha: false })!;
@@ -202,6 +222,14 @@ export class Tidepool {
 
   // ---------- levels ----------
 
+  /** The newest card that can be played: the one a tap on a locked card points at. */
+  private openIndex(): number { let k = 0; for (let i = 0; i < LEVELS.length; i++) if (this.unlocked(i)) k = i; return k; }
+  /** The hop of that card, as a scale. */
+  private nudge(i: number): number {
+    const s = (this.t - this.nudgeAt) / 0.8;
+    return i === this.openIndex() && s > 0 && s < 1 ? 1 + Math.sin(s * Math.PI * 3) * 0.07 * (1 - s) : 1;
+  }
+
   private unlocked(i: number): boolean { return i === 0 || levelProgress(saveKey(LEVELS[i - 1])).completed; }
 
   private start(i: number): void {
@@ -223,19 +251,24 @@ export class Tidepool {
     this.poolGlow = [];
     this.cardPop = 0;
     this.earned = 0;
+    this.idle = 0; this.answer = null;
     this.phase = 'play'; this.phaseT = 0;
     this.say(NL() ? this.level.hintNl : this.level.hint, 5);
     this.sea.start();
   }
 
   /** The last thing the game said, so the guide in the corner can say it again. */
-  spoken(): string { return this.note; }
+  spoken(): string {
+    // on the list of tides there is a line too, so Suri is there to be asked
+    if (this.phase === 'levels') return T('Pick a tide. One with a lock opens after the one before it.', 'Kies een getij. Een met een slotje gaat open na die ervoor.');
+    return this.note;
+  }
 
   private say(text: string, secs = 3): void {
     this.note = text;
     this.noteT = secs;
-    // audio-first: the note is the game's instruction, so it is heard as well as read.
-    // Today that is the machine's own voice; a recording slots in without touching this.
+    // the game is quiet (rule 6): the note is what Suri's bubble shows when a grown-up taps him.
+    // `speakLine` stays so a recording would play if this page were ever allowed to speak
     speakLine(text);
   }
 
@@ -257,6 +290,8 @@ export class Tidepool {
     this.cardPop = Math.min(1, this.cardPop + dt * 2.6);
     this.poolGlow = this.poolGlow.map(g => Math.max(0, g - dt * 1.6));
     if (this.phase !== 'play') return;
+    this.idle = this.held ? 0 : this.idle + dt;
+    if (this.answer && (this.answer.t -= dt) <= 0) this.answer = null;
 
     const L = this.level;
     // arrivals
@@ -277,7 +312,7 @@ export class Tidepool {
       const clear = (180 * this.u() + Math.min(this.w, this.h) * 0.074) / this.h;
       c.y = clamp(clear, 0.16, SHORE - 0.3);
       this.creatures.push(c);
-      // a toddler hears what matters about it, since the sign is words
+      // the line for Suri's bubble: what matters about this one, since the sign is words
       if (this.easy && this.spawned > 0) this.say(colourLine(c.colour, NL()), 2.5);
       this.spawned++;
       this.sinceSwitch++;
@@ -350,11 +385,12 @@ export class Tidepool {
 
   private onDown(e: PointerEvent): void {
     unlockAudio();
+    this.idle = 0;
     const p = this.at(e);
     const hit = this.hitAt(p);
     if (hit) {
       this.held0 = hit;
-      if (hit.startsWith('level:')) { const i = Number(hit.slice(6)); if (this.unlocked(i)) this.start(i); else tide.wrong(); }
+      if (hit.startsWith('level:')) { const i = Number(hit.slice(6)); if (this.unlocked(i)) this.start(i); else { tide.wrong(); this.nudgeAt = this.t; } }
       else if (hit === 'levels') { this.phase = 'levels'; this.sea.stop(); tide.tap(); }
       else if (hit === 'retry') this.start(this.levelIndex);
       else if (hit === 'next') this.start(Math.min(LEVELS.length - 1, this.levelIndex + 1));
@@ -408,6 +444,7 @@ export class Tidepool {
       const r = pools[over];
       this.splashes.push({ x: r.x + r.w / 2, y: r.y + r.h * 0.5, t0: this.t, good: true });
       this.poolGlow[over] = 1;
+      this.answer = null;
       this.ps.spawn('splash', r.x + r.w / 2, r.y + r.h * 0.5, 14, { colour: 'rgba(214,244,255,0.95)', speed: 150, size: r.w * 0.1, max: 0.7 });
       this.ps.spawn('spark', r.x + r.w / 2, r.y + r.h * 0.4, 8, { colour: '#bff5d4', speed: 130, size: r.w * 0.07, max: 0.8, spread: TAU });
     } else if (this.easy) {
@@ -415,6 +452,7 @@ export class Tidepool {
       tide.tap();
       c.y = Math.min(c.y, SHORE * 0.45);
       this.say(colourLine(c.colour, NL()), 2.5);
+      this.answer = { pool: want, t: 4 };
       return;
     } else {
       this.wrong++;
@@ -427,6 +465,9 @@ export class Tidepool {
       this.ps.spawn('splash', r.x + r.w / 2, r.y + r.h * 0.5, 10, { colour: 'rgba(255,214,206,0.95)', speed: 120, size: r.w * 0.09, max: 0.6 });
       // back onto the water, higher up, so there is time to think again
       c.y = Math.min(c.y, SHORE * 0.45);
+      // it cost a shell; in return the pool it belongs in lights up, which a sentence cannot do
+      // for a child who does not read
+      this.answer = { pool: want, t: 3 };
       this.say(T('Look at the sign: ' + dimLabel(this.rule.dim, false).toLowerCase(), 'Kijk naar het bord: ' + dimLabel(this.rule.dim, true).toLowerCase()), 2.5);
     }
   }
@@ -453,6 +494,7 @@ export class Tidepool {
     this.ps.draw(ctx);
     this.drawSplashes();
     if (this.held) this.drawCreature(this.held);
+    this.drawHand();
     vignette(ctx, this.w, this.h, 0.22);
     this.drawChrome();
     if (this.phase === 'won' || this.phase === 'failed') this.drawEnd();
@@ -463,7 +505,16 @@ export class Tidepool {
     const rects = this.poolRects();
     rects.forEach((r, i) => {
       const value = this.rule.values[i];
-      this.art.paintPool(ctx, r, this.t, i, this.poolGlow[i] ?? 0);
+      const lit = this.litPool() === i ? 0.55 + 0.45 * Math.sin(this.t * 6) : 0;
+      this.art.paintPool(ctx, r, this.t, i, Math.max(this.poolGlow[i] ?? 0, lit));
+      if (lit > 0) {
+        // the glow inside the water is soft; a ring round the rim is what a child sees from a metre off
+        ctx.save();
+        ctx.strokeStyle = hexA('#ffd86b', 0.45 + lit * 0.5);
+        ctx.lineWidth = Math.max(3, 4 * u);
+        ctx.beginPath(); ctx.ellipse(r.x + r.w / 2, r.y + r.h / 2, r.w * 0.52 + lit * 3 * u, r.h * 0.54 + lit * 3 * u, 0, 0, TAU); ctx.stroke();
+        ctx.restore();
+      }
       // what this pool takes, on a pebble sign at its edge
       const lr = Math.min(r.w, r.h) * 0.21;
       const ly = r.y + r.h * 0.38;
@@ -492,7 +543,7 @@ export class Tidepool {
       ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = Math.max(2, r * 0.14); ctx.stroke();
     } else if (dim === 'kind') {
       ctx.shadowBlur = 0;
-      paintCreature(ctx, value as Kind, cx, cy, r * 1.05, 'blue', 0, this.t, false, false);
+      paintCreature(ctx, value as Kind, cx, cy, r * 1.05, 'plain', 0, this.t, false, false);
     } else if (dim === 'size') {
       const big = value === 'big';
       const rr = big ? r * 1.1 : r * 0.55;
@@ -544,6 +595,64 @@ export class Tidepool {
     ctx.restore();
   }
 
+  /**
+   * The creature the hand is showing, or null.
+   *
+   * At the very start - the first creature of the simple tide and of the first tide - and, in the
+   * simple tide, whenever nothing has been touched for a while. In the real tides a creature left
+   * alone is carried off, which is its own answer, so the hand does not come back there.
+   */
+  private shown(): Creature | null {
+    if (this.phase !== 'play' || this.held) return null;
+    const first = this.correct === 0 && (this.easy || this.levelIndex === 0) && this.idle > 1.2;
+    const stuck = this.easy && this.idle > STUCK;
+    if (!first && !stuck) return null;
+    // the one nearest the shore: it is the one a child is looking at, and the one that runs out first
+    let pick: Creature | null = null;
+    for (const c of this.creatures) if (!c.gone && !c.landing && (!pick || c.y > pick.y)) pick = c;
+    return pick;
+  }
+
+  /** The pool to light: where the hand is going, or where the creature just dropped wrongly belongs. */
+  private litPool(): number {
+    if (this.answer) return this.answer.pool;
+    const c = this.shown();
+    return c ? poolFor(c, this.rule) : -1;
+  }
+
+  /** A hand that picks the creature up, carries it to its pool and lets go, again and again. */
+  private drawHand(): void {
+    const c = this.shown();
+    if (!c) return;
+    const pool = this.poolRects()[poolFor(c, this.rule)];
+    if (!pool) return;
+    const ctx = this.ctx, u = this.u();
+    const from = this.toScreen(c);
+    const to = { x: pool.x + pool.w / 2, y: pool.y + pool.h * 0.45 };
+    const LOOP = 2.2;
+    const ph = (this.idle % LOOP) / LOOP;
+    // arrive, press, carry, let go
+    const k = easeOutCubic(clamp((ph - 0.3) / 0.5, 0, 1));
+    const press = ph > 0.2 && ph < 0.85 ? 1 : 0;
+    const x = from.x + (to.x - from.x) * k, y = from.y + (to.y - from.y) * k;
+    ctx.save();
+    ctx.globalAlpha = clamp(Math.min(ph * 8, (1 - ph) * 8), 0, 1);
+    // the way it goes, as dots, so the gesture is still there in the half second the hand is away
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (let i = 1; i < 7; i++) {
+      const q = i / 7;
+      if (q > k) { ctx.beginPath(); ctx.arc(from.x + (to.x - from.x) * q, from.y + (to.y - from.y) * q, 2.6 * u, 0, TAU); ctx.fill(); }
+    }
+    if (press) {
+      // the creature goes along under the finger, as a ghost: the real one stays where it is
+      ctx.globalAlpha *= 0.55;
+      paintCreature(ctx, c.kind, x, y, this.radius(c), c.colour, c.spots, this.t, true);
+      ctx.globalAlpha /= 0.55;
+    }
+    handCursor(ctx, x + 6 * u, y + 8 * u, 17 * u, press);
+    ctx.restore();
+  }
+
   private drawSplashes(): void {
     const ctx = this.ctx;
     for (const sp of this.splashes) {
@@ -580,8 +689,12 @@ export class Tidepool {
 
     // how far through the tide you are, as a row of drops filling up
     const total = this.level.count;
-    const barW = Math.min(150 * u, this.w * 0.36), barH = 9 * u;
-    const bx = 14 * u, by = this.h - 28 * u;
+    // it starts to the right of Suri, who sits in this corner in every game (`src/hub/guidebtn.ts`,
+    // 46 px and a margin of 10) and used to stand on the first third of it; and it stops short of
+    // the middle, where the streak is written
+    const barH = 9 * u;
+    const bx = Math.max(14 * u, 66), by = this.h - 28 * u;
+    const barW = Math.max(40 * u, Math.min(150 * u, this.w * 0.36, this.w / 2 - bx - 40 * u));
     ctx.fillStyle = 'rgba(12,40,60,0.28)';
     ctx.beginPath(); ctx.roundRect(bx, by, barW, barH, barH / 2); ctx.fill();
     ctx.fillStyle = '#6fd0f0';
@@ -726,7 +839,7 @@ export class Tidepool {
       const x = x0 + col * (cw + pad), y = listTop + row * (chh + pad);
       const open = this.unlocked(i);
       const p = levelProgress(saveKey(L));
-      const appear = easeOutBack(clamp(this.cardPop * 1.5 - i * 0.05, 0, 1));
+      const appear = easeOutBack(clamp(this.cardPop * 1.5 - i * 0.05, 0, 1)) * this.nudge(i);
       ctx.save();
       ctx.translate(x + cw / 2, y + chh / 2);
       ctx.scale(appear, appear);

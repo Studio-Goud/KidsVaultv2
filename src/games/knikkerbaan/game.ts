@@ -4,8 +4,9 @@
  * A wooden pegboard wall. A marble waits in a hole at the top and a cup at the bottom. The child
  * drags planks from the tray onto the wall, drags them about, turns them by a handle in 15 degree
  * steps, and drags them back to the tray to take them off. "Laat los" drops the marble and the
- * physics in `model.ts` does the rest. A miss is not a failure: Suri says how to try again, the
- * marble comes back to the hole and the planks stay where the child left them.
+ * physics in `model.ts` does the rest. A miss is not a failure: the marble comes back to the hole
+ * and the planks stay where the child left them. The game is played without a voice (rule 6): a
+ * hand shows the first board, and after two misses one plank of a way that works shows faintly.
  *
  * It practises thinking ahead about where a rolling thing will go. Nothing is timed, nothing can be
  * lost, the number of drops is never shown, and a board that lands at all is finished.
@@ -25,7 +26,7 @@ import { knikkerbaanSfx as sfx } from './knikkersfx';
 import {
   WallArt, paintCupBack, paintCupFront, paintDropHole, paintHandle, paintMarble, paintMiniBoard, paintPeg, paintPlank, type View,
 } from './paint';
-import { bleedEdges, chunkyButton, drawStar as drawStarGem, easeOutBack, glassPanel, heading, Particles } from '../../render/look';
+import { bleedEdges, chunkyButton, drawStar as drawStarGem, easeInOut, easeOutBack, glassPanel, handCursor, heading, Particles } from '../../render/look';
 import { NL, T } from '../../util/lang';
 import { forgetLine, sayRecorded, speakLine } from '../../platform/voice';
 import { simpleNow } from '../../platform/who';
@@ -42,6 +43,10 @@ interface Lay { bx: number; by: number; s: number; colX: number; colY: number; c
 
 /** A drop is a drop whether it takes a second or ten; if the marble has not landed by then the board calls it stuck. */
 const GIVE_UP = 45;
+/** Seconds of an untouched, empty wall before the hand shows the first move again. Product decision, the same nine seconds as `STUCK_SECONDS` in `src/platform/coach.ts`. */
+const STUCK = 9;
+/** Misses before one plank of a way that works is drawn faintly on the wall. Product decision: two tries of one's own first. */
+const GHOST_AFTER = 2;
 const CONFETTI = ['#ffd84a', '#ff7a6b', '#6fd0f0', '#8fe08a', '#ffb3e0'];
 
 export class Knikkerbaan {
@@ -86,6 +91,16 @@ export class Knikkerbaan {
   private lay: Lay | null = null;
   /** Simplest shape for a child of two or three: straight onto board one, nothing recorded. */
   private easy = simpleNow();
+  /**
+   * The game is quiet (rule 6), so the first board is shown rather than told: a hand carries a plank
+   * from the tray to the wall, then turns it by its handle, then points at "Laat los". Each step
+   * stops the moment the child has done it once. `turned` and `shown` are what the child has done
+   * on this board; `idle` is how long nothing has been touched, which brings the hand back on any
+   * board that still has an empty wall.
+   */
+  private turned = false;
+  private shown = false;
+  private idle = 0;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d', { alpha: false })!;
@@ -126,6 +141,7 @@ export class Knikkerbaan {
       drop: { x: L.bx + this.level.drop.x * L.s, y: L.by + this.level.drop.y * L.s },
       /** safe-box coordinates, like `buttons`: add the insets to click */
       planks: this.placed.map(q => { const hp = this.handlePos(q.p); return { id: q.id, deg: q.p.deg, len: q.p.len, x: L.bx + q.p.x * L.s, y: L.by + q.p.y * L.s, hx: L.bx + hp.x * L.s, hy: L.by + hp.y * L.s }; }),
+      teach: this.teachStep(), ghost: this.ghostPlank(),
       tray: trayIds.map(i => ({ id: i, len: this.level.tray[i], x: L.slots[i].x + L.slots[i].w / 2, y: L.slots[i].y + L.slots[i].h / 2 })),
       buttons: this.hits.map(h => ({ id: h.id, x: Math.round(h.x + h.w / 2), y: Math.round(h.y + h.h / 2) })),
     };
@@ -190,6 +206,7 @@ export class Knikkerbaan {
     this.level = LEVELS[this.levelIndex];
     this.placed = []; this.drag = null;
     this.drops = 0; this.missCount = 0; this.earned = 0;
+    this.turned = false; this.idle = 0;
     this.world = makeWorld(this.level, []);
     this.ps.clear();
     this.cupGlow = 0; this.marblePop = 0;
@@ -225,6 +242,9 @@ export class Knikkerbaan {
   private missed(): void {
     this.missCount++;
     sfx.shrug();
+    // nothing on the wall yet: there is no plank to place differently, and the hand that carries
+    // one over from the tray comes back at once instead of a line about a plank that is not there
+    if (!this.placed.length) { this.idle = STUCK; this.say(T('Put a plank on the wall first.', 'Zet eerst een plank op het bord.'), 3.5); return; }
     // two lines in turn: the voice does not repeat a line it has only just said
     this.say(this.missCount % 2 === 1 ? T('Almost. Place the plank differently.', 'Bijna. Zet de plank anders.') : T('Not quite. Try the plank another way.', 'Net niet. Probeer de plank eens anders.'), 3.5);
   }
@@ -246,6 +266,7 @@ export class Knikkerbaan {
     this.cupGlow = Math.max(0, this.cupGlow - dt * 0.8);
     this.marblePop = Math.min(1, this.marblePop + dt * 3);
     this.ps.update(dt);
+    this.idle = this.phase === 'build' && !this.drag ? this.idle + dt : 0;
     if (this.phase !== 'rolling') return;
 
     // a fixed 1/120 s step, several per frame: the same planks always give the same roll
@@ -276,6 +297,7 @@ export class Knikkerbaan {
     // nothing is written down for a child of two or three: the board is done, and that is all
     if (!this.easy) recordLevelResult(saveKey(this.level), 1, this.earned, true);
     this.phase = 'won'; this.phaseT = 0; this.cardPop = 0;
+    if (this.levelIndex === 0) this.shown = true;
     sfx.jingle();
   }
 
@@ -374,7 +396,7 @@ export class Knikkerbaan {
       while (ang > 90) ang -= 180;
       while (ang <= -90) ang += 180;
       const deg = snapDeg(ang);
-      if (deg !== d.pose.deg) { d.pose.deg = deg; d.changed = true; sfx.turn(); }
+      if (deg !== d.pose.deg) { d.pose.deg = deg; d.changed = true; this.turned = true; sfx.turn(); }
     } else {
       d.pose.x = w.x + d.dx; d.pose.y = w.y + d.dy; d.changed = true;
     }
@@ -452,7 +474,82 @@ export class Knikkerbaan {
     this.ps.draw(ctx);
     this.drawTray(L);
     this.drawChrome(L);
+    this.drawTeach(L);
     if (this.phase === 'won') this.drawEnd();
+  }
+
+  /** Is board one still being shown? Until it has been solved once, in this visit or an earlier one. */
+  private firstTime(): boolean {
+    return this.levelIndex === 0 && !this.shown && !levelProgress(saveKey(this.level)).completed;
+  }
+
+  /** What the hand is showing right now, if anything. Exposed through `debugState()` for the tests in a browser. */
+  private teachStep(): 'place' | 'turn' | 'drop' | null {
+    if (this.phase !== 'build' || this.drag) return null;
+    if (!this.placed.length) return this.firstTime() || this.idle >= STUCK ? 'place' : null;
+    if (!this.firstTime()) return null;
+    return this.turned ? 'drop' : 'turn';
+  }
+
+  /** The solution plank the child has not built yet, shown faintly once the marble has missed a few times. */
+  private ghostPlank(): Plank | null {
+    if (this.phase !== 'build' || this.missCount < GHOST_AFTER) return null;
+    const built = (q: Plank): boolean => this.placed.some(o => Math.hypot(o.p.x - q.x, o.p.y - q.y) < 0.6 && o.p.deg === q.deg);
+    return this.level.solution.find(q => !built(q)) ?? null;
+  }
+
+  /**
+   * The hand, and the faint plank. No dimming and nothing to dismiss: it lies over the board while
+   * the child is not touching it and is gone the moment they are.
+   */
+  private drawTeach(L: Lay): void {
+    const ctx = this.ctx, u = this.u(), v = this.view(L);
+    const ghost = this.ghostPlank();
+    if (ghost && !this.drag) {
+      // wood on wood does not show, so the faint plank also gets a pale dashed edge that breathes
+      const [ga, gb] = plankEnds(ghost);
+      paintPlank(ctx, v, ghost, { alpha: 0.4 });
+      ctx.save();
+      ctx.globalAlpha = 0.55 + 0.35 * Math.sin(this.t * 3);
+      ctx.strokeStyle = '#fff8e2'; ctx.lineCap = 'round';
+      ctx.lineWidth = Math.max(2, 0.5 * L.s);
+      ctx.setLineDash([0.45 * L.s, 0.45 * L.s]);
+      ctx.beginPath();
+      ctx.moveTo(L.bx + ga.x * L.s, L.by + ga.y * L.s);
+      ctx.lineTo(L.bx + gb.x * L.s, L.by + gb.y * L.s);
+      ctx.stroke();
+      ctx.restore();
+    }
+    const stepNow = this.teachStep();
+    if (!stepNow) return;
+    const loop = (this.t % 2.6) / 2.6;
+    const hs = 20 * u;
+    if (stepNow === 'place') {
+      const i = this.level.tray.findIndex((_, k) => this.inTray(k));
+      if (i < 0) return;
+      const slot = L.slots[i], to = this.level.solution[0];
+      const fx = slot.x + slot.w / 2, fy = slot.y + slot.h / 2;
+      const tx = L.bx + to.x * L.s, ty = L.by + to.y * L.s;
+      const k = easeInOut(clamp((loop - 0.25) / 0.5, 0, 1));
+      const x = fx + (tx - fx) * k, y = fy + (ty - fy) * k;
+      // the plank goes with the hand, flat as it comes out of the tray, so it reads as "carry this"
+      if (k > 0) {
+        paintPlank(ctx, v, { x: (x - L.bx) / L.s, y: (y - L.by) / L.s, deg: 0, len: this.level.tray[i] }, { alpha: 0.55 * (1 - clamp((loop - 0.9) / 0.1, 0, 1)) });
+      }
+      handCursor(ctx, x, y + hs * 0.6, hs, loop > 0.15 && loop < 0.8 ? 1 : 0);
+      return;
+    }
+    if (stepNow === 'turn') {
+      // down a little and back: enough to see that the round handle is the thing to drag
+      const q = this.placed[this.placed.length - 1].p;
+      const swing = Math.sin(clamp((loop - 0.2) / 0.6, 0, 1) * Math.PI) * 22;
+      const hp = this.handlePos({ ...q, deg: clamp(q.deg + (this.handlePos(q).end === 'b' ? swing : -swing), -75, 75) });
+      handCursor(ctx, L.bx + hp.x * L.s, L.by + hp.y * L.s + hs * 0.6, hs, loop > 0.12 && loop < 0.85 ? 1 : 0);
+      return;
+    }
+    const b = L.btn;
+    const press = loop > 0.5 && loop < 0.7 ? 1 : 0;
+    handCursor(ctx, b.x + b.w * 0.5, b.y + b.h * 0.2 + hs * 0.6, hs, press);
   }
 
   private drawMarble(L: Lay): void {

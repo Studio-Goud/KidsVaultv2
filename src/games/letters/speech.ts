@@ -2,28 +2,54 @@
  * The voice, in Letterbos.
  *
  * Letterbos used to keep a device voice of its own for the words nobody had recorded. Since
- * 2026-12-02 the owner wants no device voice anywhere in the app, and only the stories and the
- * discovery journeys speak at all (`SPEAKING_PAGES` in `src/platform/voice.ts`), so Letterbos is
- * played with the picture and the tiles. These calls stay so the game reads the same and so a
- * recording would play if the owner ever puts the game back on that list; on this page they are
- * quiet. Nothing here is ever waited on and no state the game needs lives behind it.
+ * 2026-12-02 the owner wants no device voice anywhere in the app, so a word without a recording is
+ * silence. Letterbos is one of the five games that may speak (`SPEAKING_GAMES` in
+ * `src/platform/voice.ts`): a child builds the word they heard, and without hearing it they do
+ * not know which word is meant. Nothing here is ever waited on and no state the game needs lives
+ * behind it; where there is no recording the game offers no "hear it" button.
  */
 
-import { hasVoice as platformHasVoice, sayRecorded, stopSpeaking as stopRecorded } from '../../platform/voice';
+import {
+  cleanManifest, clipsForLine, hasVoice as platformHasVoice, say as platformSay, speaksHere,
+  stopSpeaking as stopRecorded, type Manifest,
+} from '../../platform/voice';
+import { lang } from '../../util/lang';
 
-/** Kept for the game's start-up; there is no device voice left to look for. */
-export function initVoice(): void { /* nothing to find */ }
+/**
+ * The list of recordings, read once more here so the game can ask about one word before offering
+ * to say it. The English book is new (2026-12-02) and its words are recorded later than they were
+ * written; until then a speaker on the picture would be a button that says nothing (rule 7). The
+ * platform keeps its own copy to play from and has no question to ask it with; the browser serves
+ * this second request from its cache.
+ */
+let own: Manifest | null = null;
 
-/** Can anything be heard here? On a quiet page, no, and the game offers no "hear it" button. */
+export function initVoice(): void {
+  if (own || !speaksHere() || typeof fetch !== 'function') return;
+  fetch('./voice/clips.json').then(r => (r.ok ? r.json() : null)).then(raw => { own = cleanManifest(raw); })
+    .catch(() => { /* no list: nothing is offered, and nothing is said */ });
+}
+
+/** Can anything be heard here at all? */
 export const hasVoice = (): boolean => platformHasVoice();
 
-/** Say something from the recordings, if this page may speak and the line was recorded. */
-export function say(text: string, _rate = 1, _pitch = 1, queue = false): void {
+/** Is there a recording of exactly this, in the language the game is played in? */
+export const canSay = (text: string): boolean => !!own && !!text && !!clipsForLine(own, lang(), text);
+
+/**
+ * Say something from the recordings, if this page may speak and the line was recorded.
+ *
+ * Through the platform's `say`, which looks in the app's own language only. The older call fell
+ * back to the Dutch recording of the same letters, which was right when the English game built
+ * Dutch words and is wrong now: "bus", "pen" and "rat" are English words too, and Ruth said them
+ * in Dutch.
+ */
+export function say(text: string): void {
   if (!text) return;
-  sayRecorded([text], queue);
+  platformSay(null, text);
 }
 
 export function stopSpeaking(): void { stopRecorded(); }
 
 /** The whole word. */
-export const sayWord = (word: string): void => say(word, 0.85);
+export const sayWord = (word: string): void => say(word);

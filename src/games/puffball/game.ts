@@ -142,6 +142,12 @@ export class Puffball {
   /** how long since the child last touched anything, and whether they have worked out the button */
   private idle = 0;
   private everDropped = false;
+  /**
+   * Has a mole been caught in a cloud yet? On the fourth night the goal changes from pots to the
+   * mole, and the only thing that said so was a sentence. Until the first mole is caught each one
+   * wears a ring, and the hand that shows the big button and the way out is back.
+   */
+  private moleCaught = levelProgress(saveKey(LEVELS[3])).completed;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d', { alpha: false })!;
@@ -407,6 +413,7 @@ export class Puffball {
         ? T('Oof. Count the squares before you stand still.', 'Oef. Tel de vakjes voor je stil gaat staan.')
         : T('That was the last one.', 'Dat was de laatste.'), 3);
     } else {
+      this.moleCaught = true;
       puff.mole();
     }
   }
@@ -672,6 +679,17 @@ export class Puffball {
     for (const m of this.moles) {
       if (!m.alive) continue;
       const p = this.drawPos(m);
+      if (!this.moleCaught && this.phase === 'play') {
+        // "this one": two rings that breathe round the mole, in the colour of the spore marks
+        const mx = g.x + (p.x + 0.5) * c, my = g.y + (p.y + 0.5) * c, beat = 0.5 + 0.5 * Math.sin(this.t * 4);
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 244, 214, ${0.55 + 0.4 * beat})`;
+        ctx.lineWidth = Math.max(2, c * 0.08);
+        ctx.beginPath(); ctx.arc(mx, my, c * (0.62 + 0.14 * beat), 0, TAU); ctx.stroke();
+        ctx.globalAlpha = 0.5 * (1 - beat);
+        ctx.beginPath(); ctx.arc(mx, my, c * (0.8 + 0.3 * beat), 0, TAU); ctx.stroke();
+        ctx.restore();
+      }
       paintMole(ctx, g.x + (p.x + 0.5) * c, g.y + (p.y + 0.5) * c, c * 0.44, m.facing, m.walk, m.dazed, this.t);
     }
     const mp = this.drawPos(this.me);
@@ -731,8 +749,11 @@ export class Puffball {
       }
     }
     ctx.restore();
+    // five clovers on the first nights ran in under the round back button on a narrow phone, so the
+    // row closes up to end before it
+    const lifeStep = Math.min(19 * u, (this.w - 128 * u - px0) / Math.max(1, this.maxLives - 1));
     for (let i = 0; i < this.maxLives; i++) {
-      const px = px0 + i * 19 * u;
+      const px = px0 + i * lifeStep;
       const on = i < this.lives;
       ctx.save();
       ctx.translate(px, dy + 11 * u);
@@ -769,10 +790,12 @@ export class Puffball {
    * The only instruction a four year old gets, and it has no words in it: when nothing has
    * happened for a while a hand comes in and presses the button they need. First the big button,
    * until they have put one down; after that, if they are standing in the cloud, the arrow that
-   * walks them out of it. It is only on the first two nights - after that they know.
+   * walks them out of it. It is on the first two nights, and again on a mole night until the first
+   * mole has been caught: the game is quiet, and that night's new rule was only ever a sentence.
    */
   private drawHandHint(): void {
-    if (this.levelIndex > 1 || this.me.dazed > 0) return;
+    const newRule = this.level.goal === 'moles' && !this.moleCaught;
+    if ((this.levelIndex > 1 && !newRule) || this.me.dazed > 0) return;
     const want = this.handWants();
     if (!want) return;
     const hit = this.hits.find(h => h.id === want);
@@ -891,7 +914,7 @@ export class Puffball {
     ctx.fillRect(x, y, cw, 92 * u);
     ctx.restore();
     ctx.textAlign = 'center';
-    heading(ctx, won ? T('The wood is quiet again', 'Het bos is weer stil') : T('All three naps used up', 'Alle drie de dutjes op'),
+    heading(ctx, won ? T('The wood is quiet again', 'Het bos is weer stil') : T('All the naps used up', 'Alle dutjes op'),
       this.w / 2, y + 50 * u, this.fontU('900', 19), '#123047');
     if (won) {
       for (let i = 0; i < 3; i++) {
@@ -911,8 +934,15 @@ export class Puffball {
     }
     ctx.restore();
     const bw = 138 * u, bh = 50 * u, by = y + ch - 78 * u;
+    // the green button is the one a child presses without reading. After a night that went wrong
+    // that has to be "again", not the way out to the list
+    if (!won) {
+      this.button('levels', T('All nights', 'Alle nachten'), this.w / 2 - bw - 7 * u, by, bw, bh);
+      this.button('retry', T('Again', 'Opnieuw'), this.w / 2 + 7 * u, by, bw, bh, '#4fae6e', '#ffffff');
+      return;
+    }
     this.button('retry', T('Again', 'Opnieuw'), this.w / 2 - bw - 7 * u, by, bw, bh);
-    if (won && this.levelIndex + 1 < LEVELS.length) {
+    if (this.levelIndex + 1 < LEVELS.length) {
       this.button('next', T('Next night', 'Volgende nacht'), this.w / 2 + 7 * u, by, bw, bh, '#4fae6e', '#ffffff');
     } else {
       this.button('levels', T('All nights', 'Alle nachten'), this.w / 2 + 7 * u, by, bw, bh, '#4fae6e', '#ffffff');

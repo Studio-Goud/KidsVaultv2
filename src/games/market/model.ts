@@ -132,6 +132,50 @@ export function check(order: Order, baskets: Basket[]): Verdict {
   return { ok, off, unequal };
 }
 
+/**
+ * What each basket holds too many or too few of: positive is too many, negative is still missing.
+ *
+ * `check` says whether the order is right; this says where it is wrong, basket by basket, so the
+ * stall can show it - a piece too many wobbles, a missing piece is an empty outline - instead of
+ * saying it in a sentence a four year old cannot read. A shared order wants the same in every
+ * basket, so each basket's share is the total divided by the number of baskets.
+ */
+export function offByBasket(order: Order, baskets: Basket[]): Array<Partial<Record<Fruit, number>>> {
+  return baskets.map(b => {
+    const off: Partial<Record<Fruit, number>> = {};
+    for (const f of FRUITS) {
+      const want = (order.wants[f] ?? 0) / Math.max(1, order.between);
+      const d = (b[f] ?? 0) - want;
+      if (d !== 0) off[f] = d;
+    }
+    return off;
+  });
+}
+
+/** The one thing to do next, for the hand that shows it. */
+export type Step =
+  | { act: 'bell' }
+  | { act: 'take'; basket: number; fruit: Fruit }
+  | { act: 'basket'; basket: number }
+  | { act: 'crate'; fruit: Fruit };
+
+/**
+ * The next move towards a right order: ring if it is right; otherwise take out what is too many;
+ * otherwise go to a basket that is short and fill it from the crate. The basket being filled is
+ * finished first, so the hand does not hop between baskets on every piece.
+ */
+export function nextStep(order: Order, baskets: Basket[], active: number): Step {
+  const off = offByBasket(order, baskets);
+  const order_ = [active, ...baskets.map((_, i) => i).filter(i => i !== active)].filter(i => i >= 0 && i < baskets.length);
+  for (const i of order_) for (const f of FRUITS) if ((off[i][f] ?? 0) > 0) return { act: 'take', basket: i, fruit: f };
+  for (const i of order_) {
+    for (const f of FRUITS) {
+      if ((off[i][f] ?? 0) < 0) return i === active ? { act: 'crate', fruit: f } : { act: 'basket', basket: i };
+    }
+  }
+  return { act: 'bell' };
+}
+
 export function fruitName(f: Fruit, count: number, nl: boolean): string {
   const [se, pe, sn, pn] = FRUIT_NAME[f];
   return nl ? (count === 1 ? sn : pn) : (count === 1 ? se : pe);

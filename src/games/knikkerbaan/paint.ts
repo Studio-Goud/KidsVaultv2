@@ -77,7 +77,7 @@ export interface View { ox: number; oy: number; s: number }
 const sx = (v: View, x: number): number => v.ox + x * v.s;
 const sy = (v: View, y: number): number => v.oy + y * v.s;
 
-export function paintPlank(ctx: Ctx, v: View, p: Plank, o: { fixed?: boolean; ghost?: boolean; bad?: boolean; lift?: number } = {}): void {
+export function paintPlank(ctx: Ctx, v: View, p: Plank, o: { fixed?: boolean; ghost?: boolean; bad?: boolean; lift?: number; alpha?: number } = {}): void {
   const [a, b] = plankEnds(p);
   const cx = sx(v, p.x), cy = sy(v, p.y);
   const len = p.len * v.s, th = PLANK_T * 2 * v.s * 1.15;
@@ -85,7 +85,7 @@ export function paintPlank(ctx: Ctx, v: View, p: Plank, o: { fixed?: boolean; gh
   ctx.save();
   ctx.translate(cx, cy - lift);
   ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
-  ctx.globalAlpha = o.ghost ? 0.85 : 1;
+  ctx.globalAlpha = o.alpha ?? (o.ghost ? 0.85 : 1);
   // shadow on the wall
   ctx.fillStyle = 'rgba(60,34,10,0.28)';
   roundRectPath(ctx, -len / 2 + 2, -th / 2 + 3 + lift, len, th, th * 0.4); ctx.fill();

@@ -224,7 +224,7 @@ function rollQuestion(level: Level, rng: () => number, index: number, count: num
   }
   if (kind === 'elapsed') {
     const from = someTime(level, rng);
-    const plus = pick(rng, [5, 10, 15, 20, 25, 30, 40, 45, 60, 90]);
+    const plus = pick(rng, WAITS);
     const t = plusMinutes(from.h, from.m, plus);
     const wrong = distractors(t, level, rng);
     // the mistake this question invites: counting the minutes as if they were hours, or landing
@@ -317,4 +317,64 @@ export function askLine(q: Question, level: Level, nl: boolean): string {
 export function correctionLine(t: Time, nl: boolean): string {
   const words = spoken(t.h, t.m, nl);
   return `${words[0].toUpperCase()}${words.slice(1)}. ${teachLine(t, nl)}`;
+}
+
+/**
+ * The same lines as `askLine` and `correctionLine`, cut into the pieces a recording exists for.
+ *
+ * Klokkijken is one of the games that speak (`SPEAKING_GAMES` in `src/platform/voice.ts`), because
+ * "kwart voor vier" is how a time is said and that saying is what is practised. But there is no
+ * device voice any more to read out a sentence put together at runtime, and "Zet de klok op tien
+ * voor half vier." is one of 144 sentences nobody is going to record one by one. So a line is said
+ * as a stem and a time: "Zet de klok op" and "tien voor half vier", each recorded once.
+ *
+ * The outer list is sentences, the inner one the pieces of a sentence. A sentence is said whole or
+ * not at all (see `sayParts` in the game), so a missing recording costs one sentence, not the line.
+ */
+export function askParts(q: Question, level: Level, nl: boolean): string[][] {
+  const t = q.t;
+  if (q.kind === 'set') return [[nl ? 'Zet de klok op' : 'Set the clock to', spoken(t.h, t.m, nl)]];
+  if (q.kind === 'match') return [[nl ? 'Welke klok zegt' : 'Which clock says', spoken(t.h, t.m, nl)]];
+  if (q.kind === 'elapsed') {
+    const from = q.from ?? t;
+    return [
+      [nl ? 'Het is' : 'It is', spoken(from.h, from.m, nl)],
+      [nl ? 'De bus gaat over' : 'The bus goes in', durationLabel(q.plus ?? 0, nl)],
+      [nl ? 'Hoe laat is dat?' : 'What time is that?'],
+    ];
+  }
+  if (level.h24) return [[nl ? 'Het is' : 'It is', dayPart(t.h, nl)], [nl ? 'Hoe laat is het?' : 'What time is it?']];
+  return [[nl ? 'Hoe laat is het?' : 'What time is it?']];
+}
+
+/** The correction after a wrong answer, in pieces: the reading, then what the short hand is doing. */
+export function correctionParts(t: Time, nl: boolean): string[][] {
+  return [[spoken(t.h, t.m, nl)], [teachLine(t, nl)]];
+}
+
+/** The waits the bus question can ask about; `makeQuestion` picks from this same list. */
+export const WAITS = [5, 10, 15, 20, 25, 30, 40, 45, 60, 90];
+
+/**
+ * Every piece Klokkijken can ask a recording for, for `scripts/voice.mjs` to render.
+ *
+ * None of these is a sentence in the source - they are put together from numbers - so the script's
+ * parser cannot find them and they are listed here instead, by the same functions the game speaks
+ * with. A test plays every level's questions against this list, so a new kind of question cannot
+ * ask for a piece that is not on it.
+ *
+ * The times on the fives come first: eight of the nine levels use nothing else. `everyMinute` adds
+ * the other 576 readings, which only the level "Losse minuten" asks for; whether those are worth
+ * recording is a question of money, and so the owner's.
+ */
+export function clockLines(nl: boolean, everyMinute = false): string[] {
+  const out: string[] = nl
+    ? ['Zet de klok op', 'Welke klok zegt', 'Het is', 'De bus gaat over', 'Hoe laat is dat?', 'Hoe laat is het?']
+    : ['Set the clock to', 'Which clock says', 'It is', 'The bus goes in', 'What time is that?', 'What time is it?'];
+  for (let h = 1; h <= 12; h++) for (const m of FIVES) out.push(spoken(h, m, nl));
+  for (const h of [3, 9, 15, 21]) out.push(dayPart(h, nl));
+  for (const w of WAITS) out.push(durationLabel(w, nl));
+  for (let h = 1; h <= 12; h++) { out.push(teachLine({ h, m: 0 }, nl)); out.push(teachLine({ h, m: 30 }, nl)); }
+  if (everyMinute) for (let h = 1; h <= 12; h++) for (const m of EVERY) if (m % 5) out.push(spoken(h, m, nl));
+  return [...new Set(out)];
 }

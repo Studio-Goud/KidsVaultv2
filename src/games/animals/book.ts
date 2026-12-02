@@ -24,7 +24,7 @@ import { SIZES, drawCover, onPhoto, photo, photoCount, photoUrl } from '../../pl
 import { worldMap } from './worldmap';
 import {
   CONTINENT_EN, CONTINENT_NL, GROUPS, STATUS_EN, STATUS_NL, STATUS_TONE,
-  clipBox, facts, groupById, joinNames, pageLine, search, shapeOf, shelf, sizeLabel,
+  clipBox, facts, groupById, joinNames, search, shapeOf, shelf, sizeLabel,
   type Animal, type GroupId,
 } from './rules';
 import { speakLine } from '../../platform/voice';
@@ -37,6 +37,12 @@ import type { SfxRow } from '../../platform/sfxspec';
 
 /** An animal's call: up to four seconds of it, a little under the house level. */
 const CALL: SfxRow = { prompt: '', secs: 4, max: 4, gain: 0.9 };
+
+/**
+ * How long after a page opens its animal's call is played: time for the name to be said first. A
+ * name is a second or so; this was 3.4 s when the length and the home were said after it.
+ */
+const CALL_AFTER_MS = 1800;
 
 type Ctx = CanvasRenderingContext2D;
 type View = 'loading' | 'shelves' | 'grid' | 'detail' | 'search';
@@ -285,12 +291,12 @@ export class AnimalBook {
       persist();
     }
     this.go('detail');
-    // its call, if it has one, after its name, length and home have been said - not on top of them
+    // its call, if it has one, after its name has been said - not on top of it
     if (a) {
       const which = a.i;
       setTimeout(() => {
         if (this.view === 'detail' && this.list[this.at]?.i === which) playOnce(`animal.${which}`, CALL);
-      }, 3400);
+      }, CALL_AFTER_MS);
     }
   }
 
@@ -474,9 +480,39 @@ export class AnimalBook {
     ctx.font = this.font('900', size);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(label, r.x + w / 2, r.y + h / 2 + 1);
+    if (id === 'surprise') {
+      // The one button in the book that was a word and nothing else. A die beside it says "you do
+      // not know what you will get" to a child who cannot read "Verras me"; the type gives way
+      // until die and words fit the button together.
+      const d = Math.min(h * 0.52, 26 * this.u()), gap = d * 0.35;
+      let fs = size;
+      while (fs > 9 && d + gap + ctx.measureText(label).width > w - 14 * this.u()) { fs -= 0.5; ctx.font = this.font('900', fs); }
+      const tw = ctx.measureText(label).width;
+      const x0 = r.x + (w - (d + gap + tw)) / 2;
+      this.die(x0, r.y + h / 2 - d / 2, d, tone);
+      ctx.fillStyle = ink;
+      ctx.fillText(label, x0 + d + gap + tw / 2, r.y + h / 2 + 1);
+    } else ctx.fillText(label, r.x + w / 2, r.y + h / 2 + 1);
     ctx.textBaseline = 'alphabetic';
     this.hits.push({ id, x, y, w, h: h * 1.15 });
+  }
+
+  /** A die showing five, tilted a little: the picture on the surprise button. */
+  private die(x: number, y: number, d: number, pip: string): void {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(x + d / 2, y + d / 2);
+    ctx.rotate(-0.14);
+    ctx.fillStyle = '#ffffff';
+    roundRectPath(ctx, -d / 2, -d / 2, d, d, d * 0.22);
+    ctx.fill();
+    ctx.fillStyle = shade(pip, -0.25);
+    for (const [px, py] of [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]]) {
+      ctx.beginPath();
+      ctx.arc(px * d * 0.25, py * d * 0.25, d * 0.085, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   private wrap(text: string, font: string, maxW: number, maxLines = 99): string[] {
@@ -555,8 +591,10 @@ export class AnimalBook {
   /** The strip along the top of every screen: where you are, and how much of the book you have seen. */
   private header(title: string, sub: string, spoken = title): number {
     // The strip says where you are, which is the only instruction this book has. It is spoken the
-    // first time it appears, so a child who cannot read still knows which shelf they are on. An
-    // animal's page says more than its title: the name, and then the two things under it.
+    // first time it appears, so a child who cannot read still knows which shelf they are on, and
+    // on an animal's page hears what the animal is called. The Animal Book is one of the five games
+    // that speak (`SPEAKING_GAMES` in `src/platform/voice.ts`): a name is the one thing a picture
+    // book says that a photograph cannot.
     this.said = spoken;
     speakLine(spoken);
     const ctx = this.ctx;
@@ -628,7 +666,8 @@ export class AnimalBook {
     const ctx = this.ctx;
     const u = this.u();
     const pad = 14 * u;
-    const top = this.header(t('animalsTitle'), this.collectionLine());
+    // on the shelves Suri says what the book is, not only what it is called: both were recorded
+    const top = this.header(t('animalsTitle'), this.collectionLine(), `${t('animalsTitle')}. ${t('animalsTag')}`);
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, top, this.w, this.h - top);
@@ -860,7 +899,13 @@ export class AnimalBook {
     const u = this.u();
     const pad = 16 * u;
     const inner = this.w - pad * 2;
-    const top = this.header(nameOf(a), otherName(a), pageLine(a, NL(), US()));
+    // The page says the animal's name and nothing more. A line is said only when all of it was
+    // recorded (`clipsForLine` in `src/platform/voice.ts`), and "about six feet long, lives in ..."
+    // is put together for each animal and was never recorded - it used to be left to the device's
+    // voice, which is gone since 2026-12-02. With those two sentences on the end, nothing was said
+    // at all. They are written under the photograph; `pageLine` in rules.ts still builds them for
+    // the day somebody records them.
+    const top = this.header(nameOf(a), otherName(a));
 
     // Turned sideways there is twice the width and half the height, so the photograph and the
     // names take one column and the cards take the other. One page down the middle of a laptop

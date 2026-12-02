@@ -59,6 +59,8 @@ export interface Hand {
   links: number;
   /** a star left waiting by a finger that lifted without going anywhere */
   anchor: number | null;
+  /** this press closed a line from a waiting star, so it is a tap in a row of taps, not a drag */
+  tapped?: boolean;
 }
 
 export const EMPTY_HAND: Hand = { path: [], links: 0, anchor: null };
@@ -85,7 +87,7 @@ export function press(h: Hand, hit: number | null, has: (a: number, b: number) =
   if (h.anchor !== null && h.anchor !== hit) {
     const a = h.anchor;
     const was = has(a, hit);
-    return { hand: { path: [hit], links: 1, anchor: null }, event: was ? 'remove' : 'add', a, b: hit };
+    return { hand: { path: [hit], links: 1, anchor: null, tapped: true }, event: was ? 'remove' : 'add', a, b: hit };
   }
   return { hand: { path: [hit], links: 0, anchor: null }, event: 'start', a: hit };
 }
@@ -123,10 +125,13 @@ export function move(h: Hand, hit: number | null, has: (a: number, b: number) =>
  * A finger lifting.
  *
  * A press that touched one star and changed nothing leaves that star waiting, so the next tap
- * anywhere finishes the line. Anything else is a finished stroke and leaves nothing behind.
+ * anywhere finishes the line. So does a tap that closed a line and went no further: a child who
+ * taps their way round a figure - star, star, star - is drawing one shape, and used to have to tap
+ * every corner twice because each line ended the run. Anything else is a finished stroke and
+ * leaves nothing behind.
  */
 export function lift(h: Hand): Hand {
-  const anchor = h.path.length === 1 && h.links === 0 ? h.path[0] : null;
+  const anchor = h.path.length === 1 && (h.links === 0 || h.tapped) ? h.path[0] : null;
   return { path: [], links: 0, anchor };
 }
 

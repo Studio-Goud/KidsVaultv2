@@ -113,9 +113,15 @@ export interface DrumLook {
   single?: boolean;
   /** dim the whole drum: it is not your turn */
   dim?: number;
-  /** show the names of the halves */
-  labels?: [string, string];
-  labelFont?: string;
+  /**
+   * Mark the halves with the shapes the pattern uses: a big dark circle on the low half, a small
+   * light one on the high half. The halves used to carry the words "boem" and "tik", which a
+   * child who cannot read matched to nothing; the row of circles above the drum is drawn with
+   * exactly these two shapes, so now the pattern can be matched to the skin by eye.
+   */
+  marks?: boolean;
+  /** 0..1, a ring of light round the rim: it is your turn */
+  beckon?: number;
 }
 
 /**
@@ -182,10 +188,20 @@ export function paintDrum(ctx: Ctx, cx: number, cy: number, rx: number, ry: numb
   }
   ctx.strokeStyle = hexA('#7a4420', 0.7); ctx.lineWidth = Math.max(1.5, rx * 0.012);
   ctx.beginPath(); ctx.ellipse(cx, cy, ix, iy, 0, 0, TAU); ctx.stroke();
-  if (look.labels && look.labelFont) {
-    ctx.font = look.labelFont; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(90,40,20,0.7)';
-    ctx.fillText(look.labels[0], cx - ix * 0.5, cy + iy * 0.12);
-    ctx.fillText(look.labels[1], cx + ix * 0.5, cy + iy * 0.12);
+  if (look.marks) {
+    const r = Math.min(ix * 0.2, iy * 0.42);
+    const mark = (x: number, rr: number, fill: string): void => {
+      ctx.fillStyle = mix(fill, '#6a4a5a', dim);
+      ctx.beginPath(); ctx.ellipse(x, cy + iy * 0.04, rr, rr * (iy / ix) * 1.5, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = `rgba(255,255,255,${0.85 * (1 - dim * 0.6)})`; ctx.lineWidth = Math.max(2, rx * 0.012); ctx.stroke();
+    };
+    mark(cx - ix * 0.5, r, SIDE_L);
+    mark(cx + ix * 0.5, r * 0.74, SIDE_R);
+  }
+  if (look.beckon && look.beckon > 0) {
+    ctx.strokeStyle = `rgba(255, 226, 138, ${0.35 + 0.6 * look.beckon})`;
+    ctx.lineWidth = Math.max(3, rx * (0.025 + 0.03 * look.beckon));
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx * 1.02, ry * 1.04, 0, 0, TAU); ctx.stroke();
   }
   ctx.restore();
 }

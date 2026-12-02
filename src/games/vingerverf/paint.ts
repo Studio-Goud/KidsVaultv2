@@ -234,8 +234,11 @@ export interface PotLook { selected: boolean; wobble: number; t: number }
 
 /** A jar of paint in a square `size`, its top edge at `y`. The selected one is lifted and ringed. */
 export function drawPot(ctx: Ctx, pot: Pot, x: number, y: number, size: number, look: PotLook): void {
-  const lift = look.selected ? size * 0.1 : 0;
-  const sway = Math.sin(look.t * 26) * look.wobble * size * 0.04;
+  // A pot that wants attention hops as well as sways. The sway alone was a pixel or two on a
+  // phone, and it is the only thing that says "dip here" now that nothing is said out loud.
+  const hop = Math.abs(Math.sin(look.t * 9)) * look.wobble * size * 0.16;
+  const lift = (look.selected ? size * 0.1 : 0) + hop;
+  const sway = Math.sin(look.t * 18) * look.wobble * size * 0.07;
   const cx = x + size / 2 + sway, base = y + size - size * 0.04 - lift;
   const bw = size * 0.86, bh = size * 0.62;
   ctx.save();

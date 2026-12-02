@@ -17,9 +17,10 @@ import { owned } from './store';
  * honest kind of metadata: `reads` says the thing still cannot be played without reading, and
  * `speaks` says it talks. Keeping them in the catalogue means nobody has to take my word for it.
  *
- * `speaks` is true for the discovery journeys and the stories only, since the owner's decision of
- * 2026-12-02: a game is played without a voice, and `SPEAKING_PAGES` in `src/platform/voice.ts`
- * keeps every game quiet whatever it asks for. A test holds that list and these flags together.
+ * `speaks` is true for the discovery journeys, the stories and the five games about words (rhyme,
+ * letters, the animal book, the year, the clock), since the owner's decisions of 2026-12-02: every
+ * other game is played without a voice, and `SPEAKING_PAGES` in `src/platform/voice.ts` keeps it
+ * quiet whatever it asks for. A test holds that list and these flags together.
  *
  * **`reads` has not been re-checked since they started speaking**, and today it is probably
  * pessimistic: a game that says its instruction out loud may no longer need to be read at all.
@@ -111,7 +112,7 @@ export const CATALOG: Entry[] = [
     practises: 'Looking closely, comparing sizes, sorting into groups, looking something up',
     practisesNl: 'Goed kijken, groottes vergelijken, in groepen indelen, iets opzoeken',
     from: 2, to: 8, domains: ['dieren', 'natuur'], nature: 'leren', minutes: [2, 15],
-    reads: true, speaks: false, free: false,
+    reads: true, speaks: true, free: false,
   },
   {
     id: 'kiekeboe', kind: 'spel', title: 'Peekaboo', titleNl: 'Kiekeboe',
@@ -183,7 +184,7 @@ export const CATALOG: Entry[] = [
     practises: 'Hearing that two whole words end the same way',
     practisesNl: 'Horen dat twee hele woorden op hetzelfde eindigen',
     from: 4, to: 7, domains: ['taal'], nature: 'beide', minutes: [4, 8],
-    reads: false, speaks: false, free: false,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'schaduw', kind: 'spel', title: 'Shadow Play', titleNl: 'Schaduwspel',
@@ -210,7 +211,7 @@ export const CATALOG: Entry[] = [
     practises: 'Building a word from a word you hear, letters that go together, ei and ij, au and ou',
     practisesNl: 'Een gehoord woord bouwen, letters die samen horen, ei en ij, au en ou',
     from: 4, to: 7, domains: ['taal'], nature: 'leren', minutes: [4, 8],
-    reads: false, speaks: false, free: false,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'reis', kind: 'ontdekreis', title: 'The Big Journey', titleNl: 'De grote reis',
@@ -320,7 +321,7 @@ export const CATALOG: Entry[] = [
     practises: 'The days and months in order, yesterday and tomorrow, the seasons, the parts of the day',
     practisesNl: 'De dagen en maanden op volgorde, gisteren en morgen, de seizoenen, de delen van de dag',
     from: 4, to: 8, domains: ['tijd', 'natuur'], nature: 'beide', minutes: [4, 10],
-    reads: false, speaks: false, free: false,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'evolutie', kind: 'verhaal', title: 'From Cell to Human', titleNl: 'Van cel tot mens',
@@ -365,7 +366,7 @@ export const CATALOG: Entry[] = [
     practises: 'Reading both clocks, saying the time in Dutch, counting on in minutes',
     practisesNl: 'De analoge en digitale klok lezen, de tijd in het Nederlands zeggen, minuten doortellen',
     from: 5, to: 8, domains: ['tijd'], nature: 'leren', minutes: [4, 10],
-    reads: true, speaks: false, free: true,
+    reads: true, speaks: true, free: true,
   },
   {
     id: 'circuit', kind: 'spel', title: 'Circuit', titleNl: 'Stroomkring',

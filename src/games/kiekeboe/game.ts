@@ -2,12 +2,13 @@
  * Kiekeboe - peek-a-boo, the first thing in Suri made for a child of two.
  *
  * A meadow, or the farm at night, with eight places an animal can hide. Tap one and it opens, the
- * animal looks out, makes its own sound, and Suri says its name. Tap again and it hides. That is the
+ * animal looks out, makes its own sound, and its name shows in the panel. Tap again and it hides. That is the
  * whole game: one gesture, nothing to get wrong, no score and no stars (the simplest shape of a game
  * and the full game are the same here, see `src/platform/who.ts`). A round ends when every place has
  * been opened once; Suri says so, and "Nog een keer" deals the animals to new places.
  *
- * For four and up there is one gentle extra: Suri asks "Waar is de koe?", and after a few seconds of
+ * For four and up there is one gentle extra: Suri asks "Waar is de koe?" - since the games went quiet
+ * on 2026-12-02 with the cow drawn in a thought bubble, not out loud - and after a few seconds of
  * nothing the right place wiggles. There is no wrong answer; any other place just shows its animal.
  * It practises looking for a named thing among several places, not more.
  *
@@ -205,7 +206,7 @@ export class Kiekeboe {
     const pos = layoutFor(this.w, this.h)[i], r = spotRadius(this.w, this.h);
     const d = DUST[HIDES[i]];
     this.ps.spawn(d.kind, pos.x * this.w, pos.y * this.h - r * 0.2, 10, { colour: d.colour, speed: 120 * this.u(), size: 6 * this.u() });
-    // the animal answers first, then Suri names it: said on top of each other neither is heard
+    // the animal's own sound first, then its name in the panel, so the two do not arrive at once
     this.later(0.3, () => callOf(a.id));
     this.later(1.1, () => this.say(NL() ? a.lineNl : a.line));
     if (res.complete) {
@@ -350,7 +351,41 @@ export class Kiekeboe {
     ctx.font = this.font('800', 12.5);
     ctx.fillText(this.note, 20 * u, 30 * u, pw - 20 * u);
     for (let i = 0; i < HIDES.length; i++) foundDot(ctx, 24 * u + i * ((pw - 28 * u) / 7.5), 49 * u, 6 * u, this.round.found[i]);
+    this.drawWanted();
     void horizonOf; void TAU;
+  }
+
+  /**
+   * Who Suri is asking for, as a picture.
+   *
+   * "Where is the cow?" was said out loud until the games went quiet on 2026-12-02; after that it
+   * was only the sentence in the panel, and a child of four did not notice anything was being
+   * asked. So the animal itself hangs under the panel in a thought bubble with a question mark, for
+   * as long as the question stands. It is the same drawing that will come out of the hiding place.
+   */
+  private drawWanted(): void {
+    if (this.phase !== 'play' || !this.ask || this.target < 0 || this.round.open[this.target]) return;
+    const ctx = this.ctx, u = this.u();
+    const r = 32 * u, cx = 10 * u + r + 4 * u, cy = 66 * u + r + 6 * u;
+    const bob = Math.sin(this.t * 2.4) * 2 * u;
+    ctx.save();
+    ctx.translate(0, bob);
+    ctx.shadowColor = 'rgba(12,40,60,0.28)'; ctx.shadowBlur = 10 * u; ctx.shadowOffsetY = 3 * u;
+    ctx.fillStyle = 'rgba(255,253,248,0.96)';
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+    // the two small circles that make a bubble a thought, leading up to the panel Suri speaks in
+    ctx.beginPath(); ctx.arc(cx - r * 0.55, cy - r * 1.02, r * 0.2, 0, TAU); ctx.fill();
+    ctx.shadowColor = 'transparent';
+    paintAnimal(ctx, this.round.at[this.target], cx, cy + r * 0.38, r * 0.5, this.t, this.target);
+    // the question mark, on a badge of its own so it reads against any animal
+    ctx.fillStyle = '#f2a23a';
+    ctx.beginPath(); ctx.arc(cx + r * 0.78, cy - r * 0.62, r * 0.36, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = this.font('900', 15);
+    ctx.textAlign = 'center';
+    ctx.fillText('?', cx + r * 0.78, cy - r * 0.62 + 5.5 * u);
+    ctx.restore();
+    ctx.textAlign = 'left';
   }
 
   private button(id: string, label: string, x: number, y: number, bw: number, bh: number, tone = '#4fae6e', ink = '#ffffff'): void {

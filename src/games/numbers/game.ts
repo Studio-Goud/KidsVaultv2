@@ -558,16 +558,17 @@ export class Numbers {
     this.note = text;
     this.banner = text;
     this.noteT = secs;
-    // audio-first: the note is the game's instruction, so it is heard as well as read. A line that
-    // comes round twice is said twice: these are answers to a tap, not a hint to be kept quiet.
+    // The note is what Suri's bubble shows on a tap. Rekenrijk is a quiet game since 2026-12-02
+    // (`SPEAKING_PAGES`), so `speakLine` does nothing here; the call stays so the line would be
+    // heard again if the owner ever lets this page speak.
     forgetLine();
     speakLine(text);
   }
 
   /**
-   * Say the question out loud, since a four-year-old cannot read it: after the level's hint on the
-   * first round, on its own after that. Ruth's recordings are played back to back when she has
-   * them all; otherwise the device voice says the lines as one.
+   * The question as a line: after the level's hint on the first round, on its own after that. On
+   * this quiet page nobody says it; the card shows the sum with the number to make in it, and a
+   * hand lies on the thing to move, so the line is for whoever taps Suri and reads his bubble.
    */
   private ask(withHint: boolean): void {
     const q = askLine(this.q, NL());
@@ -766,7 +767,7 @@ export class Numbers {
       persist();
       numbersfx.tap();
       this.say(save.numbers.countOn
-        ? T('Counting on. Every object says its number.', 'Meetellen aan. Elk ding zegt zijn getal.')
+        ? T('Counting on. Every object shows its number.', 'Meetellen aan. Op elk ding staat zijn getal.')
         : T('Counting off.', 'Meetellen uit.'), 2.2);
       return;
     }
@@ -1361,20 +1362,29 @@ export class Numbers {
     drawSum(ctx, cx, mid, this.sumParts(done), size);
   }
 
-  /** The sum as the objects have it at this moment. */
-  private sumParts(done: boolean): Array<{ text: string; known: boolean; strong?: boolean }> {
+  /**
+   * The sum as the objects have it at this moment.
+   *
+   * The number the child has to make with the things - how far the divider goes, how many apples
+   * come out, how many rows - used to be an empty box until it was made, and the only place it was
+   * written was the sentence in the strip below. The game is quiet now (rule 6), so the box shows
+   * that number pale from the start (`goal`) and it turns solid when the things agree with it.
+   */
+  private sumParts(done: boolean): Array<{ text: string; known: boolean; strong?: boolean; goal?: boolean }> {
     const q = this.q;
     const tail = { text: String(q.answer), known: done, strong: done };
+    const made = (target: number, now: number): { text: string; known: boolean; goal: boolean } =>
+      ({ text: String(target), known: done || now === target, goal: true });
     switch (q.op) {
       case 'split':
         return [
           { text: String(q.a), known: true }, { text: '=', known: true },
-          { text: String(this.split), known: this.touched }, { text: '+', known: true }, tail,
+          made(q.b, this.touched ? this.split : -1), { text: '+', known: true }, tail,
         ];
       case 'sub':
         return [
           { text: String(q.a), known: true }, { text: '−', known: true },
-          { text: String(this.taken), known: this.taken > 0 }, { text: '=', known: true }, tail,
+          made(q.b, this.taken), { text: '=', known: true }, tail,
         ];
       case 'diff':
         return [
@@ -1383,20 +1393,20 @@ export class Numbers {
         ];
       case 'times':
         return [
-          { text: String(this.rows), known: this.rows > 1 || this.ready() }, { text: '×', known: true },
-          { text: String(this.cols), known: this.cols > 1 || this.ready() }, { text: '=', known: true }, tail,
+          made(q.a, this.rows), { text: '×', known: true },
+          made(q.b, this.cols), { text: '=', known: true }, tail,
         ];
       case 'tens': {
         const placed = this.placedRods * 10 + this.placedCubes;
         return [
           { text: String(q.a), known: true }, { text: '+', known: true },
-          { text: String(placed), known: placed > 0 }, { text: '=', known: true }, tail,
+          made(q.b, placed), { text: '=', known: true }, tail,
         ];
       }
       default:
         return [
           { text: String(q.a), known: true }, { text: '+', known: true },
-          { text: String(q.b), known: this.mergeT > 0.5 || this.ready() }, { text: '=', known: true }, tail,
+          made(q.b, this.mergeT > 0.5 || this.ready() ? q.b : -1), { text: '=', known: true }, tail,
         ];
     }
   }
@@ -1480,9 +1490,32 @@ export class Numbers {
     ctx.fillStyle = '#1d4763';
     ctx.font = this.font('900', 13);
     this.fitText(this.todo(), r.x + r.w / 2, r.y + 46 * u, r.w - 30 * u);
+    this.drawStageHand();
+  }
+
+  /**
+   * A hand on the thing that has to be moved, until it has been moved once.
+   *
+   * It used to sit in this panel under the sentence, pointing at nothing, and on the narrow levels
+   * it lay over the words. The number line and the rows already put theirs on the peg and the
+   * knob; this does the same for the divider, the apples and the blocks, by looking up where the
+   * stage said they can be grabbed.
+   */
+  private drawStageHand(): void {
+    const q = this.q, u = this.u();
+    if (this.fb !== 'none' || this.drag) return;
+    let id = '';
+    if (q.stage === 'rack' && !this.touched) id = 'divider';
+    else if (q.stage === 'crates' && q.op === 'sub' && this.taken === 0) id = 'crateapple';
+    else if (q.stage === 'crates' && q.op !== 'sub' && this.mergeGoal === 0 && this.mergeT === 0) id = 'crate';
+    else if (q.stage === 'frame' && this.inFrame === 0) id = 'loose';
+    else if (q.stage === 'blocks' && this.placedRods + this.placedCubes === 0) id = piecesOf(q.b).rods > 0 ? 'shelfrod' : 'shelfcube';
+    const g = id ? this.grabs.find(x => x.id.startsWith(id)) : null;
+    if (!g) return;
+    const ctx = this.ctx;
     ctx.save();
-    ctx.globalAlpha = 0.5 + breathe(this.t, 3) * 0.35;
-    handCursor(ctx, r.x + r.w / 2, r.y + r.h - 26 * u, 12 * u, breathe(this.t, 3));
+    ctx.globalAlpha = 0.6 + breathe(this.t, 3) * 0.35;
+    handCursor(ctx, g.x + 8 * u, g.y + 8 * u, 13 * u, breathe(this.t, 3));
     ctx.restore();
   }
 
