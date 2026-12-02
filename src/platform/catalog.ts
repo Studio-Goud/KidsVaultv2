@@ -1,4 +1,5 @@
 import { allows, type Child } from './session';
+import { owned } from './store';
 
 /**
  * Every experience in Suri, as data rather than as prose.
@@ -67,6 +68,12 @@ export interface Entry {
   reads: boolean;
   /** speaks its instructions aloud */
   speaks: boolean;
+  /**
+   * Open without the one purchase. Six of them, the owner's choice of 2026-12-02: Kiekeboe,
+   * Vingerverf, Opgraving, Marktdag, Klokkijken and Suri en de reuzentand, so that every age from
+   * two to eight has something that is always open. See `open()` and `docs/decisions.md`.
+   */
+  free: boolean;
 }
 
 export const CATALOG: Entry[] = [
@@ -77,7 +84,7 @@ export const CATALOG: Entry[] = [
     practises: 'Patience, recognizing a whole from its parts',
     practisesNl: 'Geduld, het geheel herkennen aan de delen',
     from: 2, to: 8, domains: ['dinos', 'natuur'], nature: 'beide', minutes: [2, 6],
-    reads: true, speaks: true,
+    reads: true, speaks: true, free: true,
   },
   {
     id: 'rhythm', kind: 'spel', title: 'Chime House', titleNl: 'Klankhuis',
@@ -86,7 +93,7 @@ export const CATALOG: Entry[] = [
     practises: 'Holding a beat, long against short, hearing high from low',
     practisesNl: 'De tel vasthouden, lang tegen kort, hoog van laag horen',
     from: 2, to: 8, domains: ['muziek'], nature: 'beide', minutes: [2, 8],
-    reads: true, speaks: true,
+    reads: true, speaks: true, free: false,
   },
   {
     id: 'tidepool', kind: 'spel', title: 'Tide Pool', titleNl: 'Getijdenpoel',
@@ -95,7 +102,7 @@ export const CATALOG: Entry[] = [
     practises: 'Thinking flexibly, switching rule',
     practisesNl: 'Denkflexibiliteit, van regel wisselen',
     from: 2, to: 7, domains: ['vormen', 'natuur'], nature: 'beide', minutes: [3, 6],
-    reads: true, speaks: true,
+    reads: true, speaks: true, free: false,
   },
   {
     id: 'animals', kind: 'spel', title: 'Animal Book', titleNl: 'Dierenboek',
@@ -104,7 +111,7 @@ export const CATALOG: Entry[] = [
     practises: 'Looking closely, comparing sizes, sorting into groups, looking something up',
     practisesNl: 'Goed kijken, groottes vergelijken, in groepen indelen, iets opzoeken',
     from: 2, to: 8, domains: ['dieren', 'natuur'], nature: 'leren', minutes: [2, 15],
-    reads: true, speaks: true,
+    reads: true, speaks: true, free: false,
   },
   {
     id: 'kiekeboe', kind: 'spel', title: 'Peekaboo', titleNl: 'Kiekeboe',
@@ -113,7 +120,7 @@ export const CATALOG: Entry[] = [
     practises: 'Pointing and tapping, recognizing animals and their sounds, looking for a named animal',
     practisesNl: 'Aanwijzen en tikken, dieren en hun geluid herkennen, een genoemd dier zoeken',
     from: 2, to: 5, domains: ['dieren', 'spel'], nature: 'spelen', minutes: [2, 5],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: true,
   },
   {
     id: 'vingerverf', kind: 'spel', title: 'Finger Paint', titleNl: 'Vingerverf',
@@ -122,7 +129,7 @@ export const CATALOG: Entry[] = [
     practises: 'Making marks with a finger, trying colors against each other',
     practisesNl: 'Strepen zetten met je vinger, kleuren naast elkaar uitproberen',
     from: 2, to: 6, domains: ['spel', 'vormen'], nature: 'spelen', minutes: [3, 10],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: true,
   },
   {
     id: 'trommel', kind: 'spel', title: 'Drum Circle', titleNl: 'Trommelkring',
@@ -131,7 +138,7 @@ export const CATALOG: Entry[] = [
     practises: 'Listening to a short rhythm and playing it back, low and high',
     practisesNl: 'Luisteren naar een kort ritme en het naspelen, laag en hoog',
     from: 2, to: 7, domains: ['muziek', 'spel'], nature: 'beide', minutes: [3, 8],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'liedje', kind: 'spel', title: 'Song Maker', titleNl: 'Liedjesmaker',
@@ -140,7 +147,7 @@ export const CATALOG: Entry[] = [
     practises: 'Listening to a row of notes and putting things in an order',
     practisesNl: 'Luisteren naar een rij tonen en dingen op volgorde zetten',
     from: 2, to: 8, domains: ['muziek', 'spel'], nature: 'spelen', minutes: [3, 10],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'market', kind: 'spel', title: 'Market Day', titleNl: 'Marktdag',
@@ -149,7 +156,7 @@ export const CATALOG: Entry[] = [
     practises: 'Counting out, sharing fairly, how many more',
     practisesNl: 'Uittellen, eerlijk delen, hoeveel erbij',
     from: 3, to: 7, domains: ['rekenen'], nature: 'beide', minutes: [3, 7],
-    reads: true, speaks: true,
+    reads: true, speaks: true, free: true,
   },
   {
     id: 'nightwatch', kind: 'spel', title: 'Night Watch', titleNl: 'Nachtwacht',
@@ -158,7 +165,7 @@ export const CATALOG: Entry[] = [
     practises: 'Visual working memory',
     practisesNl: 'Visueel werkgeheugen',
     from: 3, to: 8, domains: ['ruimte', 'vormen'], nature: 'beide', minutes: [3, 8],
-    reads: true, speaks: true,
+    reads: true, speaks: true, free: false,
   },
   {
     id: 'postbode', kind: 'spel', title: 'Postman Suri', titleNl: 'Postbode Suri',
@@ -167,7 +174,7 @@ export const CATALOG: Entry[] = [
     practises: 'Reading numbers on doors, the order of numbers along a street, odd and even sides, counting on from a neighbor',
     practisesNl: 'Nummers lezen op deuren, de volgorde van nummers in een straat, even en oneven kant, doortellen vanaf de buren',
     from: 3, to: 7, domains: ['rekenen', 'taal'], nature: 'beide', minutes: [3, 6],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'rijmbos', kind: 'spel', title: 'Rhyme Wood', titleNl: 'Rijmbos',
@@ -176,7 +183,7 @@ export const CATALOG: Entry[] = [
     practises: 'Hearing that two whole words end the same way',
     practisesNl: 'Horen dat twee hele woorden op hetzelfde eindigen',
     from: 4, to: 7, domains: ['taal'], nature: 'beide', minutes: [4, 8],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'schaduw', kind: 'spel', title: 'Shadow Play', titleNl: 'Schaduwspel',
@@ -185,7 +192,7 @@ export const CATALOG: Entry[] = [
     practises: 'Recognizing a shape from its outline, turning a thing in the mind',
     practisesNl: 'Een vorm herkennen aan zijn omtrek, een ding in gedachten draaien',
     from: 4, to: 8, domains: ['vormen', 'ruimte'], nature: 'beide', minutes: [3, 8],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'mill', kind: 'spel', title: 'Water Mill', titleNl: 'Watermolen',
@@ -194,7 +201,7 @@ export const CATALOG: Entry[] = [
     practises: 'Spatial reasoning, thinking ahead, cause and effect, saving up',
     practisesNl: 'Ruimtelijk inzicht, vooruitdenken, oorzaak en gevolg, sparen',
     from: 4, to: 8, domains: ['techniek', 'natuur'], nature: 'beide', minutes: [4, 10],
-    reads: true, speaks: true,
+    reads: true, speaks: true, free: false,
   },
   {
     id: 'letters', kind: 'spel', title: 'Letter Wood', titleNl: 'Letterbos',
@@ -203,7 +210,7 @@ export const CATALOG: Entry[] = [
     practises: 'Building a word from a word you hear, letters that go together, ei and ij, au and ou',
     practisesNl: 'Een gehoord woord bouwen, letters die samen horen, ei en ij, au en ou',
     from: 4, to: 7, domains: ['taal'], nature: 'leren', minutes: [4, 8],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'reis', kind: 'ontdekreis', title: 'The Big Journey', titleNl: 'De grote reis',
@@ -212,7 +219,7 @@ export const CATALOG: Entry[] = [
     practises: 'Being read to, how far apart things are, the order of the planets',
     practisesNl: 'Luisteren naar een verhaal, hoe ver dingen uit elkaar liggen, de volgorde van de planeten',
     from: 4, to: 8, domains: ['ruimte'], nature: 'leren', minutes: [5, 12],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'diepzee', kind: 'ontdekreis', title: 'The Deep Sea', titleNl: 'De diepzee',
@@ -221,7 +228,7 @@ export const CATALOG: Entry[] = [
     practises: 'Being read to, how deep is deep, what lives where',
     practisesNl: 'Luisteren naar een verhaal, hoe diep diep is, wat waar leeft',
     from: 4, to: 8, domains: ['dieren', 'natuur'], nature: 'leren', minutes: [5, 12],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'tand', kind: 'verhaal', title: 'Suri and the Giant Tooth', titleNl: 'Suri en de reuzentand',
@@ -230,7 +237,7 @@ export const CATALOG: Entry[] = [
     practises: 'Listening to a story, looking and comparing, older is deeper',
     practisesNl: 'Luisteren naar een verhaal, goed kijken en vergelijken, ouder is dieper',
     from: 4, to: 8, domains: ['dinos', 'natuur'], nature: 'beide', minutes: [8, 15],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: true,
   },
   {
     id: 'lichtje', kind: 'verhaal', title: 'Suri and the Light in the Deep', titleNl: 'Suri en het lichtje in de diepte',
@@ -239,7 +246,7 @@ export const CATALOG: Entry[] = [
     practises: 'Listening to a story, looking carefully, how deep is deep',
     practisesNl: 'Luisteren naar een verhaal, goed kijken, hoe diep diep is',
     from: 4, to: 8, domains: ['dieren', 'natuur'], nature: 'beide', minutes: [8, 15],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'satelliet', kind: 'verhaal', title: 'Suri and the Lost Satellite', titleNl: 'Suri en de verloren satelliet',
@@ -248,7 +255,7 @@ export const CATALOG: Entry[] = [
     practises: 'Listening to a story, steering, the order of the planets',
     practisesNl: 'Luisteren naar een verhaal, sturen, de volgorde van de planeten',
     from: 4, to: 8, domains: ['ruimte', 'techniek'], nature: 'beide', minutes: [8, 15],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'buikpijn', kind: 'verhaal', title: 'Suri Has a Tummy Ache', titleNl: 'Suri heeft buikpijn',
@@ -257,7 +264,7 @@ export const CATALOG: Entry[] = [
     practises: 'Listening to a story, where food goes in your own body',
     practisesNl: 'Luisteren naar een verhaal, waar het eten in je eigen lijf naartoe gaat',
     from: 4, to: 8, domains: ['natuur'], nature: 'beide', minutes: [8, 15],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'verkeer', kind: 'verhaal', title: 'Suri and the Bike Ride', titleNl: 'Suri en de fietstocht',
@@ -266,7 +273,7 @@ export const CATALOG: Entry[] = [
     practises: 'Listening to a story, looking before you cross, what the signs and the lights say',
     practisesNl: 'Luisteren naar een verhaal, kijken voor je oversteekt, wat de borden en de lichten zeggen',
     from: 4, to: 8, domains: ['natuur', 'techniek'], nature: 'beide', minutes: [8, 15],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'donker', kind: 'verhaal', title: 'Suri and the Dark', titleNl: 'Suri en het donker',
@@ -275,7 +282,7 @@ export const CATALOG: Entry[] = [
     practises: 'Listening to a story, giving a feeling a name, what helps when you are scared',
     practisesNl: 'Luisteren naar een verhaal, een gevoel een naam geven, wat helpt als je bang bent',
     from: 4, to: 8, domains: ['natuur'], nature: 'beide', minutes: [8, 15],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'dino', kind: 'ontdekreis', title: 'The Time of the Dinosaurs', titleNl: 'De tijd van de dino’s',
@@ -284,7 +291,7 @@ export const CATALOG: Entry[] = [
     practises: 'Being read to, how long ago long ago is, deeper ground is older ground',
     practisesNl: 'Luisteren naar een verhaal, hoe lang geleden lang geleden is, diepere grond is oudere grond',
     from: 4, to: 8, domains: ['dinos', 'natuur'], nature: 'leren', minutes: [5, 12],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'lichaam', kind: 'ontdekreis', title: 'The Human Body', titleNl: 'Het menselijk lichaam',
@@ -293,7 +300,7 @@ export const CATALOG: Entry[] = [
     practises: 'Being read to, where things are in your own body, what they are for',
     practisesNl: 'Luisteren naar een verhaal, waar alles in je eigen lijf zit, en waar het voor is',
     from: 4, to: 8, domains: ['natuur'], nature: 'leren', minutes: [5, 12],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'orbit', kind: 'spel', title: 'Planetarium', titleNl: 'Planetarium',
@@ -302,7 +309,7 @@ export const CATALOG: Entry[] = [
     practises: 'Ordering, comparing sizes, predicting motion, knowing the solar system',
     practisesNl: 'Ordenen, groottes vergelijken, beweging voorspellen, het zonnestelsel kennen',
     from: 4, to: 8, domains: ['ruimte'], nature: 'leren', minutes: [4, 12],
-    reads: true, speaks: true,
+    reads: true, speaks: true, free: false,
   },
   {
     // asked for by the owner: the calendar a child lives in, with a tree that changes under their
@@ -313,7 +320,7 @@ export const CATALOG: Entry[] = [
     practises: 'The days and months in order, yesterday and tomorrow, the seasons, the parts of the day',
     practisesNl: 'De dagen en maanden op volgorde, gisteren en morgen, de seizoenen, de delen van de dag',
     from: 4, to: 8, domains: ['tijd', 'natuur'], nature: 'beide', minutes: [4, 10],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'evolutie', kind: 'verhaal', title: 'From Cell to Human', titleNl: 'Van cel tot mens',
@@ -322,7 +329,7 @@ export const CATALOG: Entry[] = [
     practises: 'Listening to a story, looking carefully, how change adds up over a long time',
     practisesNl: 'Luisteren naar een verhaal, goed kijken, hoe kleine veranderingen over heel lange tijd optellen',
     from: 5, to: 8, domains: ['dieren', 'natuur'], nature: 'beide', minutes: [10, 20],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'knikkerbaan', kind: 'spel', title: 'Marble Run', titleNl: 'Knikkerbaan',
@@ -331,7 +338,7 @@ export const CATALOG: Entry[] = [
     practises: 'Thinking ahead about where a rolling thing will go',
     practisesNl: 'Vooruitdenken over waar iets dat rolt heen gaat',
     from: 5, to: 8, domains: ['techniek', 'vormen', 'spel'], nature: 'beide', minutes: [5, 15],
-    reads: false, speaks: true,
+    reads: false, speaks: true, free: false,
   },
   {
     id: 'puffball', kind: 'spel', title: 'Puffball', titleNl: 'Stuifzwam',
@@ -340,7 +347,7 @@ export const CATALOG: Entry[] = [
     practises: 'Counting squares, comparing two numbers, planning a way out',
     practisesNl: 'Vakjes tellen, twee getallen vergelijken, een uitweg plannen',
     from: 5, to: 8, domains: ['rekenen', 'spel'], nature: 'beide', minutes: [3, 8],
-    reads: true, speaks: true,
+    reads: true, speaks: true, free: false,
   },
   {
     id: 'numbers', kind: 'spel', title: 'Number Land', titleNl: 'Rekenrijk',
@@ -349,7 +356,7 @@ export const CATALOG: Entry[] = [
     practises: 'Splitting to ten, adding and taking away, over the ten, the tables',
     practisesNl: 'Splitsen tot 10, erbij en eraf, over het tiental, tientallen, de tafels',
     from: 5, to: 8, domains: ['rekenen'], nature: 'leren', minutes: [4, 10],
-    reads: true, speaks: true,
+    reads: true, speaks: true, free: false,
   },
   {
     id: 'clock', kind: 'spel', title: 'Telling Time', titleNl: 'Klokkijken',
@@ -358,7 +365,7 @@ export const CATALOG: Entry[] = [
     practises: 'Reading both clocks, saying the time in Dutch, counting on in minutes',
     practisesNl: 'De analoge en digitale klok lezen, de tijd in het Nederlands zeggen, minuten doortellen',
     from: 5, to: 8, domains: ['tijd'], nature: 'leren', minutes: [4, 10],
-    reads: true, speaks: true,
+    reads: true, speaks: true, free: true,
   },
   {
     id: 'circuit', kind: 'spel', title: 'Circuit', titleNl: 'Stroomkring',
@@ -367,7 +374,7 @@ export const CATALOG: Entry[] = [
     practises: 'Cause and effect, reading a circuit, series against parallel, finding your own mistake',
     practisesNl: 'Oorzaak en gevolg, een schakeling lezen, serie tegen parallel, je eigen fout vinden',
     from: 6, to: 8, domains: ['techniek'], nature: 'leren', minutes: [5, 15],
-    reads: true, speaks: true,
+    reads: true, speaks: true, free: false,
   },
   {
     id: 'moonshot', kind: 'spel', title: 'Moonshot', titleNl: 'Moonshot',
@@ -376,7 +383,7 @@ export const CATALOG: Entry[] = [
     practises: 'Weighing things up, cause and effect, shape against speed',
     practisesNl: 'Afwegen, oorzaak en gevolg, vorm tegen snelheid',
     from: 6, to: 8, domains: ['ruimte', 'techniek'], nature: 'beide', minutes: [5, 20],
-    reads: true, speaks: true,
+    reads: true, speaks: true, free: false,
   },
   {
     id: 'atlas', kind: 'spel', title: 'World Atlas', titleNl: 'Wereldatlas',
@@ -385,7 +392,7 @@ export const CATALOG: Entry[] = [
     practises: 'Where things are, reading a map, the Netherlands, Europe and the world',
     practisesNl: 'Waar dingen liggen, kaartlezen, Nederland, Europa en de wereld',
     from: 6, to: 8, domains: ['aardrijkskunde'], nature: 'leren', minutes: [5, 12],
-    reads: true, speaks: true,
+    reads: true, speaks: true, free: false,
   },
   {
     id: 'cloudhopper', kind: 'spel', title: 'Cloudhopper', titleNl: 'Cloudhopper',
@@ -394,11 +401,18 @@ export const CATALOG: Entry[] = [
     practises: 'Dividing attention, planning ahead, holding back',
     practisesNl: 'Aandacht verdelen, vooruit plannen, impuls remmen',
     from: 7, to: 8, domains: ['techniek', 'spel'], nature: 'beide', minutes: [5, 20],
-    reads: true, speaks: true,    // the briefing is spoken since 2026-11-08; the shift itself is the tower's radio
+    reads: true, speaks: true, free: false,    // the briefing is spoken since 2026-11-08; the shift itself is the tower's radio
   },
 ];
 
 export const byId = (id: string): Entry | undefined => CATALOG.find(e => e.id === id);
+
+/**
+ * Whether a child may go in: one of the six that are always free, or everything once the one
+ * purchase is made. Where there is no shop to buy from (the browser, Android for now) everything is
+ * open; `src/platform/store.ts` says why.
+ */
+export const open = (e: Entry): boolean => e.free || owned();
 
 /** Everything a child of this age has something to do with. */
 export const forAge = (years: number): Entry[] =>
@@ -432,8 +446,9 @@ export const coverage = (years: number): number => forAge(years).length;
  * The age does not put anything away. A thing that is still too old goes into `later` - "hier
  * groei je nog naartoe" - and a thing the child has outgrown goes into `earlier`, below it. A
  * shelf that loses eight cards on a tenth birthday feels like a punishment, and a card a
- * five-year-old can see but not yet quite play is a reason to come back, not a wall. Nothing is
- * locked either way: every card still opens.
+ * five-year-old can see but not yet quite play is a reason to come back, not a wall. The age locks
+ * nothing either way. What can be locked is set by the purchase, not the age (`open()`), and a
+ * closed card stays on the shelf where it was.
  *
  * No profile means everything, in `now`, in catalogue order. Someone who opens the app cold is
  * shown the whole of it.

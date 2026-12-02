@@ -84,6 +84,13 @@ export interface SaveData {
    * thing a child asks of it: "which ones have I not had yet".
    */
   journeys: Record<string, string[]>;
+  /**
+   * The one purchase (`src/platform/store.ts`), as it was last heard from the App Store. Kept here
+   * so that a phone without internet still opens everything after it has been bought; the store
+   * corrects it at every start. Only a real `true` counts: anything else in the file is "not
+   * bought", because a value nobody wrote must not open the app.
+   */
+  full?: boolean;
 }
 
 const KEY = 'cloudhopper.save.v1';
@@ -182,6 +189,7 @@ export function loadSave(): SaveData {
       rhythm: { ...d.rhythm, ...(got.rhythm ?? {}) },
       circuit: circuitSlice(d.circuit, got.circuit),
       journeys: journeySlice(got.journeys),
+      full: got.full === true,
     };
   } catch { return defaults(); }
 }

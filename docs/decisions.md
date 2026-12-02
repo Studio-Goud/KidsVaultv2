@@ -1131,3 +1131,51 @@ dezelfde zes pagina's in beide talen zonder fout (één keer brak het script zel
 op een kaart de pagina verliet terwijl het las; dat is het script, niet de app); de voorpagina
 zelf gedreven op vier maten; elk van de vijf punten door de helper in een browser nagespeeld.
 Niet nagekeken: een echte telefoon, en niemand heeft de nieuwe regels gehoord.
+
+## 2026-12-02 — Eén aankoop van €4,99 in plaats van een abonnement
+
+De eigenaar koos, na een vergelijking, voor één aankoop: **€4,99 / $4.99, één keer, alles open,
+voor altijd**, met Family Sharing voor het hele gezin. Het besluit van 2026-11-04 (€3,99 per jaar,
+drie dagen gratis) vervalt. Zes dingen blijven altijd gratis: Kiekeboe, Vingerverf, Opgraving,
+Marktdag, Klokkijken en Suri en de reuzentand, zodat elke leeftijd van twee tot acht er minstens
+één heeft (een test houdt dat vast).
+
+**Waarom.** Drie redenen, alle drie van de eigenaar. Het abonnement levert bijna niets op: van
+€3,99 per jaar blijft na 21% btw €3,30 over en na de 15% van Apple (het Small Business Program)
+zo'n €2,80 per jaar. Ouders van jonge kinderen haken af op abonnementen; dat is een indruk van de
+eigenaar, niet gemeten. En eenmalig past bij regel 2: niets dat elk jaar terugkomt, niets om op te
+zeggen, niets dat dichtgaat als een betaling mislukt. Van €4,99 blijft op dezelfde manier €3,51
+over, één keer.
+
+**Wat er gebouwd is.** Een eigen Capacitor-plug-in, `native/suri-store/`, StoreKit 2 en verder
+niets: geen RevenueCat, geen server, Apple controleert en de telefoon leest het (regel 1). Hij is
+als npm-pakket gekoppeld (`file:native/suri-store`), zodat `npx cap sync ios` hem zelf in de
+Podfile zet en registreert; een proef in een kopie van het project gaf precies `pod 'SuriStore'`
+en `SuriStorePlugin` in `packageClassList`. iOS 15 is nu het minimum, want daar begint StoreKit 2.
+`src/platform/store.ts` is het enige bestand dat van de aankoop weet; de catalogus heeft een veld
+`free` en `open(e)`; het save-object onthoudt de laatst bekende stand (`full`), zodat een gekochte
+app zonder internet open is, en de App Store corrigeert hem bij elke start.
+
+Voor het kind: een dicht kaartje blijft op de plank, iets gedempt, met een slotje, en zegt bij een
+tik "Deze staat nog dicht. Kies er een zonder slotje." Niets meer: geen prijs, geen knop naar de
+winkel, geen "vraag het papa of mama". Een kind dat op een ouder wordt afgestuurd om iets te laten
+kopen is precies wat regel 2 verbiedt, en Apple verbiedt het in kinderapps (richtlijn 1.3). Een
+dichte pagina die toch direct geopend wordt gaat terug naar de voorpagina, op één plek:
+`startClock()`, omdat elke pagina die aanroept. Voor de ouder: op het ouderscherm, achter de code,
+een knop met de prijs zoals de App Store hem geeft, in de munt van het land, en *Aankoop
+herstellen*.
+
+**In de browser en op Android staat alles open, met opzet.** De webversie is de ontwikkel- en
+auditversie, en op Android is er nog geen Google Play Billing; een slot zonder sleutel is erger
+dan geen slot. `window.__locked = true` laat de browser zich gedragen als een iPhone zonder
+aankoop, voor de audit en voor wie het wil zien.
+
+Nagekeken: tsc; de tests (zestien nieuw: precies zes gratis, elke leeftijd iets gratis, open en
+dicht met de debug-haak, de opschoner van `full`); in een browser met `__locked` de voorpagina met
+slotjes, een tik op een dicht kaartje (de zin, geen pagina), drie dichte pagina's direct geopend
+(terug naar de voorpagina), een gratis pagina direct geopend (blijft), het ouderscherm zonder
+koopknop in beide talen; zonder `__locked` alles open; en met een nagebootste plug-in de koopknop
+in beide talen, de bedankregel, de voorpagina zonder slotjes erna en een terugbetaling die ze
+terugzet. **Niet nagekeken: de Swift is nooit gecompileerd**, want hier is geen Mac; dat gebeurt pas
+op GitHub Actions. Ook niet: een echte aankoop in de sandbox, en niemand heeft de nieuwe zin
+gehoord (hij valt op de telefoonstem tot `npm run voice` hem opneemt).

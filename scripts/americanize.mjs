@@ -36,7 +36,9 @@ const PAIRS = [
 const re = new RegExp(`\\b(${PAIRS.map(p => p[0]).join('|')})\\b`, 'gi');
 const map = new Map(PAIRS);
 const keep = (from, to) => from[0] === from[0].toUpperCase() ? to[0].toUpperCase() + to.slice(1) : to;
-const fix = text => text.replace(re, m => keep(m, map.get(m.toLowerCase())));
+// Markup inside a template literal (class="practises") is code, not text: words directly after an
+// attribute's opening quote are left alone, which is how a CSS class lost its style on 2026-12-02.
+const fix = text => text.replace(re, (m, _w, at, all) => (/[a-z-]+="[^"]*$/.test(all.slice(0, at)) ? m : keep(m, map.get(m.toLowerCase()))));
 const isText = t => /\s/.test(t) || /^[A-Z]/.test(t);
 const files = [];
 const walk = d => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (p.endsWith('.ts')) files.push(p); } };

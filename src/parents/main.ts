@@ -14,6 +14,7 @@ import { phoneLocales, unitsFor } from '../util/units';
 import { persist, save } from '../util/storage';
 import { uiSound } from '../platform/uisfx';
 import { forgetLine, speakLine } from '../platform/voice';
+import { buy, canBuy, owned, price, refresh, restore, whenOwnedChanges } from '../platform/store';
 
 // the file says `lang="nl"`; the app may be speaking English, and a screen reader goes by this
 document.documentElement.lang = NL() ? 'nl' : 'en';
@@ -25,7 +26,7 @@ document.documentElement.lang = NL() ? 'nl' : 'en';
  * So it is a plain page rather than a canvas: big rows, real form controls, no animation, and
  * nothing that has to be learnt. The child's half is the one that gets the craft.
  *
- * It is also the half that earns the subscription. A parent does not pay for sixteen games; they
+ * It is also the half that earns the purchase. A parent does not pay for sixteen games; they
  * pay to be able to hand over a phone without thinking about it. So the three things on this
  * page are the three things that buys: how long, what is on offer, and what happened.
  */
@@ -247,7 +248,7 @@ function overview(): void {
     panel(T('Who plays here', 'Wie spelen hier'), kids,
       button(T('Add a child', 'Kind toevoegen'), 'mint', () => addChild())),
     promisePanel(),
-    subscriptionPanel(),
+    purchasePanel(),
     pickerPanel(),
     feelPanel(),
     langPanel(),
@@ -559,15 +560,77 @@ function promisePanel(): HTMLElement {
   return panel(T('What we promise', 'Wat we beloven'), ul, policy);
 }
 
-function subscriptionPanel(): HTMLElement {
-  return panel(T('Subscription', 'Abonnement'),
+/**
+ * The one purchase (`src/platform/store.ts`), and the only place in Suri where anything can be bought.
+ *
+ * It is behind the code, which is the parental gate Apple asks of a children's app (guideline
+ * 1.3); the child's half has a padlock on some cards and nothing else. The price on the button is
+ * the App Store's own, in the parent's own currency, never a number typed in here. Where there is
+ * no shop (a browser, Android until Google Play Billing is built) the panel explains and says where
+ * buying is possible, and everything is open meanwhile.
+ */
+function purchasePanel(): HTMLElement {
+  const box = el('div');
+  const p = panel(T('Everything in Suri', 'Alles in Suri'),
     el('p', 'note', T(
-      'Suri costs €3.99 a year. The first three days are free, with a small choice of things to try; after that, everything for that one sum a year. It pays for the making of it, and it is why there is nothing to sell your child inside it.',
-      'Suri kost €3,99 per jaar. De eerste drie dagen zijn gratis, met een kleine keuze om te proberen; daarna alles voor dat ene bedrag per jaar. Daarvan wordt het gemaakt, en daarom valt er binnen de app niets aan je kind te verkopen.')),
-    el('p', 'note quiet', T(
-      'Billing is not built yet. When it is, it runs through the App Store or Google Play, so cancelling is where you cancel everything else.',
-      'Het afrekenen is nog niet gebouwd. Straks loopt het via de App Store of Google Play, zodat opzeggen gaat waar je alles opzegt.')));
+      'Suri costs $4.99 (€4.99), once. Six things are always free; one purchase opens everything, for good, for the whole family.',
+      'Suri kost €4,99, één keer. Zes dingen zijn altijd gratis; met één aankoop gaat alles open, voor altijd, voor het hele gezin.')),
+    box);
+  p.classList.add('purchase');
+
+  /** a line under the buttons, for what just happened */
+  let said = '';
+  let busy = false;
+  // undefined while the App Store is still being asked, null when it gave no price
+  const fill = (shown: string | null | undefined): void => {
+    box.replaceChildren();
+    if (!canBuy()) {
+      box.appendChild(el('p', 'note quiet', T(
+        'You can buy it in the app on an iPhone or iPad.',
+        'Kopen kan in de app op een iPhone of iPad.')));
+      return;
+    }
+    if (owned()) {
+      box.appendChild(el('p', 'note', `<b>${T('Everything is open. Thank you.', 'Alles is open. Dank je wel.')}</b>`));
+      return;
+    }
+    const act = async (job: () => Promise<string>): Promise<void> => {
+      if (busy) return;
+      busy = true;
+      for (const b of box.querySelectorAll('button')) b.disabled = true;
+      said = await job();
+      busy = false;
+      fill(shown);
+    };
+    if (shown) {
+      box.appendChild(button(T(`Open everything for ${shown}`, `Alles openen voor ${shown}`), 'gold', () => void act(async () => {
+        const r = await buy();
+        if (r === 'pending') return T('Waiting for approval. Once it is given, everything opens by itself.', 'Wacht op goedkeuring. Zodra die er is, gaat alles vanzelf open.');
+        if (r === 'failed') return T('That did not work. Please try again later.', 'Dat lukte niet. Probeer het later nog eens.');
+        return '';
+      })));
+    } else if (shown === null) {
+      box.appendChild(el('p', 'note quiet', T(
+        'The App Store cannot be reached just now. Please try again later.',
+        'De App Store is nu niet te bereiken. Probeer het later nog eens.')));
+    }
+    box.appendChild(button(T('Restore purchase', 'Aankoop herstellen'), 'secondary', () => void act(async () =>
+      (await restore()) ? '' : T('No purchase was found for this Apple ID.', 'Op deze Apple ID is geen aankoop gevonden.'))));
+    if (said) box.appendChild(el('p', 'note quiet', said));
+  };
+
+  fill(undefined);
+  if (canBuy()) {
+    let shown: string | null | undefined;
+    void price().then(pr => { shown = pr; if (!busy) fill(shown); });
+    redrawPurchase = () => { if (!busy && p.isConnected) fill(shown); };
+  }
+  return p;
 }
+
+/** The purchase panel on the screen now; this screen is rebuilt often, the listener is added once. */
+let redrawPurchase: (() => void) | null = null;
+whenOwnedChanges(() => redrawPurchase?.());
 
 /**
  * The questions page.
@@ -634,3 +697,4 @@ function homeLink(): HTMLElement {
 // ---------------------------------------------------------------- go
 
 if (needsSetup(gate())) chooseCode(); else askForCode();
+void refresh();

@@ -42,7 +42,7 @@ internet, met eigen tekeningen en geluid; er wordt geen website getoond.
 
 | Wat | Waar |
 |---|---|
-| App-ID `com.studiogoud.suri`, naam Suri, iOS 14 of hoger | `ios/App/App.xcodeproj`, `capacitor.config.ts` |
+| App-ID `com.studiogoud.suri`, naam Suri, iOS 15 of hoger (StoreKit 2) | `ios/App/App.xcodeproj`, `capacitor.config.ts` |
 | Versie: naam uit `package.json` (1.0.0), nummer per bouw (`100 + runnummer`) | `ios.yml` geeft ze aan `xcodebuild` mee |
 | Icoon 1024 × 1024 en opstartscherm met Suri | `scripts/icons.mjs` → `Assets.xcassets` |
 | Geen advertentie-SDK en geen trackingvraag meer in `Info.plist` | zie hieronder |
@@ -164,34 +164,65 @@ No. Does it collect, transmit or share personal information? No.*
 gebruik wordt gekozen, en geef er een voor de reviewer. Zet erbij dat de app zonder account werkt
 en dat niets de telefoon verlaat.
 
-## Het abonnement: €3,99 per jaar, drie dagen gratis
+## De aankoop: €4,99, één keer
 
-Dit is op 2026-11-04 door de eigenaar besloten; de tekst in het ouderscherm en de vragen zegt het
-al, met erbij dat het afrekenen nog niet gebouwd is (`src/parents/main.ts`, `src/parents/faq.ts`).
-Zo zet je dat in App Store Connect, en zo bouw je het:
+Besloten door de eigenaar op 2026-12-02 (`docs/decisions.md`): geen abonnement meer, maar één
+aankoop van €4,99 / $4.99 die alles opent, voor altijd, met Family Sharing voor het hele gezin.
+Zes dingen blijven altijd gratis: Kiekeboe, Vingerverf, Opgraving, Marktdag, Klokkijken en Suri en
+de reuzentand, zodat elke leeftijd van twee tot acht iets heeft. Dat staat als `free` in
+`src/platform/catalog.ts`; de rest heeft op de voorpagina een slotje en zegt bij een tik alleen
+"Deze staat nog dicht. Kies er een zonder slotje." Geen prijs, geen winkelknop, geen "vraag het je
+ouders" voor het kind (regel 2, richtlijn 1.3). Kopen gebeurt op het ouderscherm, achter de code;
+dat is de ouderpoort die Apple voor een kinderapp eist.
 
-1. **Een auto-renewable subscription**, groep "Suri", product `suri.year`, duur één jaar, prijs
-   €3,99 (een prijspunt dat Apple kent). Daarop een **introductory offer: free trial, 3 days**. De
-   drie gratis dagen zijn daarmee van Apple: Apple stuurt de herinnering, Apple rekent af, en een
-   ouder zegt op waar hij alles opzegt.
-2. **Een kleine keuze die altijd gratis is**, niet alleen de eerste drie dagen. Twee redenen. Apple
-   vindt een app die na drie dagen helemaal dichtgaat een proefversie en behandelt hem zo bij de
-   review; en een app die niets meer doet wordt gewist, terwijl een app die nog drie dingen doet
-   blijft staan tot de ouder er klaar voor is. Voorstel: Kiekeboe, Vingerverf, Opgraving, Marktdag,
-   Klokkijken en één verhaalreis (Suri en de reuzentand), zodat elke leeftijd één ding heeft. De
-   rest staat op de plank met Suri's gezicht ervoor, en een tik brengt de ouder naar het
-   ouderscherm, achter de code.
-3. **De koopknop achter de code.** Richtlijn 1.3: aankopen in een kinderapp alleen achter een
-   ouderpoort. Het ouderscherm is die poort; de knop komt in het paneel *Abonnement*.
-4. **Geen RevenueCat of een andere dienst.** Die sturen een toestel-ID naar een server van een
-   derde, en dat mag niet van regel 1 en niet van richtlijn 1.3 voor de Kinderen-categorie. StoreKit 2
-   praat alleen met Apple en controleert de aankoop op het toestel zelf. Capacitor heeft daar geen
-   eigen plug-in voor; het is ongeveer honderd regels Swift (een plug-in met `products()`,
-   `purchase()`, `restore()` en `current()`) plus dezelfde vier op Android met Google Play Billing.
-   Een klus van een dag of twee, pas zinvol als de bouwstraat draait en de app in TestFlight staat.
+**Hoe het gebouwd is.** Een eigen Capacitor-plug-in in `native/suri-store/` (StoreKit 2, ongeveer
+honderd regels Swift), als npm-pakket gekoppeld (`"suri-store": "file:native/suri-store"`), zodat
+`npx cap sync ios` hem zelf als pod `SuriStore` in de Podfile zet en `SuriStorePlugin` registreert.
+Geen RevenueCat of andere dienst: StoreKit 2 praat alleen met Apple en controleert de aankoop op het
+toestel zelf (regel 1). De app-kant is `src/platform/store.ts`, het enige bestand dat van de aankoop
+weet. iOS 15 is daardoor het minimum (Podfile en Xcode-project), want daar begint StoreKit 2. In de
+browser en op Android is er geen plug-in en staat alles open; Google Play Billing komt later.
 
-Zolang dat er niet is, is de app in de winkel gratis en compleet, en zegt het ouderscherm eerlijk
-dat het afrekenen nog komt. Dat is beter dan een slot zonder sleutel.
+**Wat jij in App Store Connect doet, één keer:**
+
+1. **Agreements, Tax, and Banking**: de *Paid Apps Agreement* moet getekend zijn en een bankrekening
+   en belastinggegevens ingevuld. Zonder dat verschijnt het product niet, ook niet in TestFlight.
+2. In de app Suri: **Monetization → In-App Purchases → +**.
+   - Type: **Non-Consumable**.
+   - Reference Name: **Suri compleet** (alleen voor jou, niemand ziet het).
+   - Product ID: **`com.studiogoud.suri.full`**. Precies zo: de Swift en de app zoeken op deze
+     naam, en een Product ID kan nooit meer veranderen of opnieuw gebruikt worden.
+3. **Availability**: alle landen waar de app staat.
+4. **Price Schedule**: basisland Nederland, **€4,99**. Kijk daarna bij *All Prices and Currencies*
+   of de Verenigde Staten op **$4.99** staan; zo niet, zet dat land met de hand op $4.99. De app
+   toont altijd de prijs die Apple teruggeeft, in de munt van de ouder, nooit een getal uit de code.
+5. **Family Sharing: aan** (*Turn On*). Kan later niet meer uit.
+6. **App Store Localization**, twee talen:
+   - English (U.S.): Display Name **Everything in Suri**, Description **Opens everything in Suri,
+     once and for good.**
+   - Dutch: Display Name **Alles in Suri**, Description **Zet alles in Suri open, voor altijd.**
+     (De beschrijving mag hoogstens 45 tekens zijn.)
+7. **Review Information**: een schermafbeelding van het ouderscherm met de knop *Alles openen voor
+   €4,99* (een iPhone-schermafbeelding uit TestFlight), en in de notitie voor de reviewer: "The
+   purchase is on the parent screen (For grown-ups). On first opening it asks you to choose a
+   four-digit code; any code works. Six activities are always free; the rest show a padlock."
+8. **De eerste keer gaat de aankoop samen met een app-versie de review in.** Op de pagina van de
+   versie, onder *In-App Purchases and Subscriptions*, het product aanvinken voordat je de versie
+   instuurt. Daarna kan het los.
+
+**Testen in TestFlight.** Aankopen in TestFlight zijn gratis: ze lopen via Apple's sandbox, je koopt
+met je eigen Apple ID en er wordt niets afgeschreven. Wat je nagaat op een iPhone:
+
+- Een dicht kaartje zegt de zin en opent niets; de zes gratis openen gewoon.
+- Ouderscherm: de knop toont de prijs uit de App Store; kopen geeft "Alles is open. Dank je wel." en
+  op de voorpagina zijn de slotjes weg, ook na de app helemaal sluiten, en ook in vliegtuigmodus.
+- App wissen en opnieuw installeren: meestal weer open zodra de app start, omdat StoreKit 2 de
+  aankoop zelf ophaalt; anders na *Aankoop herstellen*.
+- Een tweede toestel met dezelfde Apple ID, of iemand uit het gezin: opent zonder te kopen zodra
+  de app start (de app vraagt Apple bij elke start).
+
+Een sandbox-aankoop in TestFlight geldt alleen in TestFlight; de echte versie in de winkel begint
+weer dicht. Dat is Apple, niet de app.
 
 ## Wat nog niet klopt
 
@@ -200,4 +231,5 @@ dat het afrekenen nog komt. Dat is beter dan een slot zonder sleutel.
   onder de notch of de balk onderaan valt (`safeArea()` leest `env(safe-area-inset-*)`, dat de
   WKWebView op iOS wel doorgeeft), of het geluid speelt zonder dat je eerst de stille schakelaar om
   moet zetten, en of het trillen werkt.
-- Het abonnement is niet gebouwd (zie boven).
+- De aankoop is gebouwd maar nooit gecompileerd: er is hier geen Mac, en de Swift in
+  `native/suri-store` wordt pas op GitHub Actions gebouwd. De eerste run is ook daarvoor de test.

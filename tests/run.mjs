@@ -3003,9 +3003,25 @@ const group = name => console.log(`\n${name}`);
 // ---------------------------------------------------------------- The catalogue of experiences
 
 {
-  const { CATALOG, byId, forAge, inDomain, domainsPresent, coverage, shelf, shelves, themeOf, THEMES} =
+  const { CATALOG, byId, forAge, inDomain, domainsPresent, coverage, shelf, shelves, themeOf, THEMES, open } =
     await bundle('src/platform/catalog.ts', 'catalog.mjs');
   group('Platform — the catalogue');
+
+  // the one purchase (2026-12-02): six things always open, the rest behind it
+  const FREE = ['dig', 'kiekeboe', 'vingerverf', 'market', 'tand', 'clock'];
+  is('test_catalog_every_row_says_whether_it_is_free', CATALOG.every(e => typeof e.free === 'boolean'), true);
+  is('test_catalog_exactly_six_are_free', CATALOG.filter(e => e.free).length, 6);
+  is('test_catalog_the_free_six_are_the_owners_six', CATALOG.filter(e => e.free).map(e => e.id).sort(), FREE.slice().sort());
+  is('test_catalog_every_age_two_to_eight_has_something_free',
+    [2, 3, 4, 5, 6, 7, 8].filter(y => !CATALOG.some(e => e.free && y >= e.from && y <= e.to)), []);
+  // no shop on this machine (a browser, or Node here): everything opens
+  is('test_catalog_open_without_a_shop_everything_is_open', CATALOG.every(e => open(e)), true);
+  // the debug hook makes it an iPhone where nothing has been bought
+  globalThis.window = { __locked: true };
+  is('test_catalog_open_locked_a_free_one_still_opens', open(byId('dig')), true);
+  is('test_catalog_open_locked_a_paid_one_is_closed', open(byId('moonshot')), false);
+  is('test_catalog_open_locked_only_the_free_six_open', CATALOG.filter(e => open(e)).length, 6);
+  delete globalThis.window;
 
   is('test_catalog_every_id_is_unique', new Set(CATALOG.map(e => e.id)).size, CATALOG.length);
   is('test_catalog_every_row_is_named_in_both_languages',
@@ -4080,8 +4096,22 @@ const group = name => console.log(`\n${name}`);
   is('test_storage_corrupt_playing_falls_back_to_nobody', s.family.playing, '');
   is('test_storage_corrupt_mill_lists_fall_back', [Array.isArray(s.mill.built), typeof s.mill.paid === 'object' && !Array.isArray(s.mill.paid)], [true, true]);
   is('test_storage_corrupt_animals_seen_falls_back_to_a_list', Array.isArray(s.animals.seen), true);
+  is('test_storage_a_save_without_the_purchase_is_not_bought', s.full, false);
+  // the purchase: only a real `true` counts, because a value nobody wrote must not open the app
+  for (const [name, written, want] of [
+    ['test_storage_full_true_is_kept', true, true],
+    ['test_storage_full_false_is_kept', false, false],
+    ['test_storage_full_as_a_string_is_not_bought', 'true', false],
+    ['test_storage_full_as_a_number_is_not_bought', 1, false],
+    ['test_storage_full_as_null_is_not_bought', null, false],
+    ['test_storage_full_as_a_record_is_not_bought', { yes: true }, false],
+  ]) {
+    store.set('cloudhopper.save.v1', JSON.stringify({ full: written }));
+    is(name, loadSave().full, want);
+  }
   store.set('cloudhopper.save.v1', '{not json');
   is('test_storage_unreadable_json_gives_the_defaults', loadSave().family.children.length, 0);
+  is('test_storage_unreadable_json_is_not_bought', loadSave().full === true, false);
   delete globalThis.localStorage;
 }
 

@@ -107,12 +107,12 @@ export const QUESTIONS: Question[] = [
     qNl: 'Wat gebeurt er met de gegevens van mijn kind?',
     a: [
       'Nothing leaves this device. There is no account, no login, no analytics, no advertising identifier, and no third-party tracking of any kind. The name and age you fill in are stored on the phone and are never sent anywhere.',
-      'Two things do go out over the internet, and neither carries anything about your child: the photographs in the animal book, on the journeys and in Letterbos are fetched from Wikimedia Commons as they are needed, and that is it.',
+      'Two things do go out over the internet, and neither carries anything about your child: the photographs in the animal book, on the journeys and in Letterbos are fetched from Wikimedia Commons as they are needed, and on an iPhone or iPad the App Store is asked whether the one purchase has been made. That is between your device and Apple, as with any app. That is it.',
       'Clearing the app’s data on your phone clears everything, including the code on this screen.',
     ],
     aNl: [
       'Er gaat niets van dit toestel af. Geen account, geen inlog, geen analytics, geen advertentie-id, geen volgsoftware van derden. De naam en de leeftijd die je invult staan op de telefoon en worden nergens heen gestuurd.',
-      'Twee dingen gaan wél het internet op, en geen van beide draagt iets over je kind mee: de foto’s in het dierenboek en op de duik worden opgehaald bij Wikimedia Commons op het moment dat ze nodig zijn. Dat is alles.',
+      'Twee dingen gaan wél het internet op, en geen van beide draagt iets over je kind mee: de foto’s in het dierenboek en op de duik worden opgehaald bij Wikimedia Commons op het moment dat ze nodig zijn, en op een iPhone of iPad wordt de App Store gevraagd of de ene aankoop gedaan is. Dat gaat tussen je toestel en Apple, zoals bij elke app. Dat is alles.',
       'De gegevens van de app wissen op je telefoon wist alles, inclusief de code van dit scherm.',
     ],
   },
@@ -122,28 +122,28 @@ export const QUESTIONS: Question[] = [
     qNl: 'Waarom staan er geen advertenties in?',
     a: [
       'Because a child of four cannot tell an advert from the rest of the screen, so an advert in a children’s app is not an offer, it is a trick. The same goes for the things that look like games and are really a shop.',
-      'There is nothing in here to buy, nothing to unlock with money, no currency that can be topped up, and nothing that gets easier if you pay. The subscription is the whole of it.',
+      'There is nothing for your child to buy, no currency that can be topped up, and nothing that gets easier if you pay. There is one purchase, on the parent screen behind your code: it opens everything at once, and that is the whole of it.',
     ],
     aNl: [
       'Omdat een kind van vier een advertentie niet van de rest van het scherm kan onderscheiden. Een advertentie in een kinderapp is dus geen aanbod maar een truc. Dat geldt net zo goed voor de dingen die op een spel lijken en eigenlijk een winkel zijn.',
-      'Er valt hierbinnen niets te kopen, niets met geld vrij te spelen, er is geen munt die je kunt bijvullen, en niets wordt makkelijker als je betaalt. Het abonnement is het hele verhaal.',
+      'Je kind kan hierbinnen niets kopen, er is geen munt die je kunt bijvullen, en niets wordt makkelijker als je betaalt. Er is één aankoop, op het ouderscherm achter je code: die zet alles in één keer open, en dat is het hele verhaal.',
     ],
   },
   {
     id: 'price',
-    q: 'What does €3.99 a year pay for?',
-    qNl: 'Waar gaat die €3,99 per jaar naartoe?',
+    q: 'What does the $4.99 pay for?',
+    qNl: 'Waar gaat die €4,99 naartoe?',
     a: [
       'The making of it: the games, the drawings, the voice, the checking of every fact, and the part nobody sees, which is keeping thirty-six things working on every phone shape there is.',
       'It is also the answer to the previous question. An app for children pays for itself in one of two ways, and the other one is your child.',
-      'The first three days are free, with a small choice of things to try. After that it is everything, for that one sum a year.',
-      'Billing is not built yet. When it is, it will run through the App Store or Google Play, so cancelling happens where you cancel everything else. Nothing in the app asks for a card.',
+      'Suri costs $4.99 (€4.99), once. Six things are always free; one purchase opens everything, for good, for the whole family. There is no subscription, so there is nothing to cancel.',
+      'You buy it on the parent screen, behind your code, through the App Store on an iPhone or iPad; the price on the button is the App Store’s own, in your own currency. Buying on Android is not built yet, and until it is, everything there is open. Nothing in the app asks for a card.',
     ],
     aNl: [
       'Naar het maken ervan: de spellen, de tekeningen, de stem, het nakijken van elk feit, en het deel dat niemand ziet, namelijk zesendertig dingen werkend houden op elk telefoonformaat dat er is.',
       'Het is ook het antwoord op de vorige vraag. Een kinderapp verdient zichzelf op één van twee manieren terug, en de andere manier is je kind.',
-      'De eerste drie dagen zijn gratis, met een kleine keuze om te proberen. Daarna is het alles, voor dat ene bedrag per jaar.',
-      'Het afrekenen is nog niet gebouwd. Straks loopt het via de App Store of Google Play, zodat opzeggen gaat waar je alles opzegt. Nergens in de app wordt om een pasje gevraagd.',
+      'Suri kost €4,99, één keer. Zes dingen zijn altijd gratis; met één aankoop gaat alles open, voor altijd, voor het hele gezin. Er is geen abonnement, dus er valt ook niets op te zeggen.',
+      'Je koopt het op het ouderscherm, achter je code, via de App Store op een iPhone of iPad; de prijs op de knop is die van de App Store zelf, in je eigen munt. Kopen op Android is nog niet gebouwd, en tot het er is staat daar alles open. Nergens in de app wordt om een pasje gevraagd.',
     ],
   },
   {

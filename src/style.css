@@ -455,6 +455,19 @@ html.page canvas { touch-action: auto; }
 }
 @media (min-width: 760px) { .gamehead h3 { font-size: 16px; } .practises { font-size: 11.5px; } }
 
+/* a card that is still closed: on the shelf where it always was, a little muted, with a padlock
+   over the picture. It stays readable - a card that looks broken is worse than one that says why */
+.gamecard.closed { cursor: default; }
+.gamecard.closed .gamethumb > canvas, .gamecard.closed .gamethumb > img { filter: saturate(.45) brightness(.82); }
+.gamecard.closed .gamebody { opacity: .72; }
+.gamecard.closed:active { transform: none; }
+.cardlock {
+  position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(255,255,255,0.94); color: #14324f; box-shadow: 0 4px 10px rgba(10,30,60,0.28);
+}
+.cardlock svg { width: 20px; height: 20px; }
+
 .promise { max-width: 520px; }
 @media (min-width: 760px) { .promise { max-width: 880px; } }
 
@@ -581,3 +594,6 @@ html.page canvas { touch-action: auto; }
 }
 .guidebtn:active { transform: scale(0.94); }
 .guidebtn canvas { width: 46px; height: 46px; display: block; }
+
+/* the purchase panel on the parent screen: the buy and the restore button, a breath apart */
+.panel.purchase .btn + .btn, .panel.purchase .note + .btn { margin-top: 12px; }

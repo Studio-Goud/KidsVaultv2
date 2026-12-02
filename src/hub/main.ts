@@ -18,7 +18,9 @@ import { drawMarbleThumb } from './knikkerbaanthumb';
 import { drawShadowThumb } from './schaduwthumb';
 import { drawPostThumb } from './postbodethumb';
 import { NL, T } from '../util/lang';
-import { shelf, shelves, themeOf, type Entry, type Theme } from '../platform/catalog';
+import { open, shelf, shelves, themeOf, type Entry, type Theme } from '../platform/catalog';
+import { refresh, whenOwnedChanges } from '../platform/store';
+import { uiSound } from '../platform/uisfx';
 import { lastGoNow, startClock } from '../platform/clock';
 import { drawGuide } from '../platform/guide';
 import { loadVoice, speakLine } from '../platform/voice';
@@ -75,21 +77,56 @@ const ART: Record<string, { img?: string; tint?: string; paint?: (c: HTMLCanvasE
   evolutie: { paint: drawEvoThumb },
 };
 
+/**
+ * What Suri says when a closed card is tapped (rule 6: a child who cannot read is told, not shown).
+ *
+ * It says what is true and where to go instead, and nothing else. No "ask your mum or dad", no
+ * price, no way to the shop: a child sent to nag a parent about a purchase is the manipulation rule
+ * 2 forbids, and Apple forbids it in a children's app as well (guideline 1.3). The buying is on the
+ * parent screen, behind the code, where a child who wanders in finds nothing to press.
+ */
+const CLOSED_LINE = (): string =>
+  T('This one is still closed. Pick one without a lock.', 'Deze staat nog dicht. Kies er een zonder slotje.');
+
+/** A small padlock, drawn in the same stroke style as the house button. */
+const LOCK_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<rect x="5" y="10.5" width="14" height="10" rx="2.4"/><path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9"/></svg>';
+
 function card(g: Entry): HTMLElement {
   const art = ART[g.id] ?? {};
   const a = document.createElement('a');
-  a.className = 'gamecard';
-  a.href = `./${g.id}.html`;
-  a.addEventListener('click', e => soundThenGo(e, a.href, 'open'));
+  const closed = !open(g);
+  a.className = closed ? 'gamecard closed' : 'gamecard';
+  if (closed) {
+    // no href: nothing to open, and nothing to long-press into a new tab either
+    a.setAttribute('role', 'button');
+    a.tabIndex = 0;
+    // not aria-disabled: a tap does something, it says why the card is closed
+    a.setAttribute('aria-label', `${NL() ? g.titleNl : g.title}. ${CLOSED_LINE()}`);
+    a.dataset.closed = g.id;
+    a.addEventListener('click', e => { e.preventDefault(); uiSound('tap'); speakLine(CLOSED_LINE()); });
+    a.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); a.click(); } });
+  } else {
+    a.href = `./${g.id}.html`;
+    a.addEventListener('click', e => soundThenGo(e, a.href, 'open'));
+  }
   // the age is a span now rather than a floor: the app runs from two to eight and a thing a child
   // has outgrown should say so
   a.innerHTML = `
     <div class="gamethumb"></div>
     <div class="gamebody">
       <div class="gamehead"><h3>${NL() ? g.titleNl : g.title}</h3><span class="agepill">${g.from}-${g.to}</span></div>
-      <div class="practices">${NL() ? g.practisesNl : g.practises}</div>
+      <div class="practises">${NL() ? g.practisesNl : g.practises}</div>
     </div>`;
   picture(a.querySelector('.gamethumb') as HTMLElement, art);
+  if (closed) {
+    const lock = document.createElement('span');
+    lock.className = 'cardlock';
+    lock.innerHTML = LOCK_SVG;
+    (a.querySelector('.gamethumb') as HTMLElement).appendChild(lock);
+  }
   return a;
 }
 
@@ -339,3 +376,7 @@ if (lastGoNow()) {
 
 loadVoice();
 startClock();
+// what the App Store says is owned, which may differ from the save (bought on another phone in the
+// family, refunded); the cards are drawn again only when the answer changed
+whenOwnedChanges(() => showKind(chosen));
+void refresh();

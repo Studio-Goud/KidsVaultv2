@@ -5,18 +5,20 @@ itself is `docs/prompt.md`; the reasoning behind every big choice is `docs/decis
 
 ## What this is
 
-A hub of small things for children of two to eight, sold to parents at €3,99 a year, the first
-three days free (the owner's decision of 2026-11-04; `docs/appstore.md` says how it maps onto the
-stores). English (US) is the first language of the stores and the default on a phone that is not
-Dutch; the app speaks both, and in code the Dutch is still written first, because the voice
-pipeline and every spoken line start from it.
+A hub of small things for children of two to eight, sold to parents as one purchase of €4,99
+($4.99), once, everything open for good, six things always free (the owner's decision of
+2026-12-02; `docs/appstore.md` says how it maps onto the stores). English (US) is the first
+language of the stores and the default on a phone that is not Dutch; the app speaks both, and in
+code the Dutch is still written first, because the voice pipeline and every spoken line start
+from it.
 Thirty-six entries: twenty-five games, four discovery journeys and seven story journeys. One guide, a meerkat called Suri, who
 is also the app. English and Dutch throughout, Dutch written first.
 
 ## The rules that are not negotiable
 
 1. **No advertising, no third-party tracking, no account.** Nothing about a child leaves the
-   device. The only outbound requests are photographs from Wikimedia Commons.
+   device. The only outbound requests are photographs from Wikimedia Commons, and the App Store
+   asked by the phone itself (StoreKit) whether the one purchase was made.
 2. **No manipulative mechanism.** No streak, no daily reward, no timer inside a thing, no
    currency that can be topped up, nothing that gets easier if you pay. Every session ends.
 3. **"Oefent" mag, "leert" niet.** Say what a thing practises, never what a child will learn.
@@ -56,7 +58,7 @@ Three gates, all of which must be green before a commit claims to be finished:
 
 ```
 npx tsc --noEmit        # types
-npm test                # 1860 checks, no browser, tests/run.mjs
+npm test                # 1876 checks, no browser, tests/run.mjs
 npm run audit           # 49 screens x 5 screen shapes in a real browser, 0 faults
 ```
 

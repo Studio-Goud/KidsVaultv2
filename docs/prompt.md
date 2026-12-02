@@ -99,10 +99,10 @@ draagt vier reizen; een vijfde is een databestand. Het ouderscherm heeft een pin
 een tijdslimiet met de NJi-onderbouwing erbij, en vijftien vragen die vóór de code te lezen zijn.
 De dagteller telt. De keuzes van de ouder bereiken de voorpagina: uitgevinkte onderwerpen zijn
 weg, en wat nog te oud of al ontgroeid is staat in een eigen rij in plaats van te verdwijnen
-(`shelf()` in `src/platform/catalog.ts`). 1860 checks groen, `npm run audit` 0 fouten over 49 schermen x 5 schermmaten.
+(`shelf()` in `src/platform/catalog.ts`). 1876 checks groen, `npm run audit` 0 fouten over 49 schermen x 5 schermmaten.
 
 **Wat er níét is, en wat dus niet beweerd mag worden:** geen pedagoog heeft hier ooit naar
-gekeken. Er is geen afrekening, dus de €3,99 bestaat nog niet. Er is geen service worker, dus
+gekeken. De aankoop van €4,99 is gebouwd maar nog niet met een echte aankoop beproefd. Er is geen service worker, dus
 "offline" is "zolang de browser hem nog in zijn cache heeft".
 
 ---
@@ -155,10 +155,10 @@ die tijdens het spelen worden samengesteld. Het Engels is sinds 2026-10-01 een m
 
 ### 5. Afrekenen
 
-€3,99 per jaar via de App Store en Google Play, de eerste drie dagen gratis (besluit van de eigenaar,
-2026-11-04). Zolang dit er niet is, is er geen product, alleen een demo. De tekst op het ouderscherm
-zegt nu al eerlijk dat het nog niet gebouwd is. Hoe het in de winkels past en wat er te bouwen is:
-`docs/appstore.md`, onder "Het abonnement".
+€4,99, één keer, via de App Store; zes dingen zijn altijd gratis (besluit van de eigenaar, 2026-12-02,
+dat het jaarabonnement van 2026-11-04 vervangt; zie `docs/decisions.md`). Gebouwd met StoreKit 2 in
+een eigen plug-in (`native/suri-store/`) en `src/platform/store.ts`; nog niet met een echte aankoop
+in TestFlight beproefd. Google Play Billing voor Android komt nog; tot dan is op Android alles open.
 
 ### 6. De App Store
 

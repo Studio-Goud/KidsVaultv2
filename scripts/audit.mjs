@@ -19,6 +19,9 @@
  *
  *   npm run audit                every page, every size
  *   npm run audit -- moonshot    one page
+ *   npm run audit -- index --locked   as an iPhone without the purchase (`window.__locked`, see
+ *                                     src/platform/store.ts): padlocks on the shelf. A closed game
+ *                                     page sends itself back to the shelf, so audit the shelf.
  *
  * Needs the dev server up: npm run dev.
  */
@@ -53,6 +56,7 @@ const SIZES = [
 const FINGER = 30;
 
 const only = process.argv.slice(2).filter(a => !a.startsWith('-'));
+const LOCKED = process.argv.includes('--locked');
 const pages = only.length ? PAGES.filter(([n]) => only.includes(n)) : PAGES;
 const label = (page, years) => (years === undefined ? page : `${page}-${years}y`);
 
@@ -80,6 +84,7 @@ for (const size of SIZES) {
   // Suri in the corner is there as soon as a game has said anything; the audit shows him from the
   // start, so a button under his corner is found even on a page that has not spoken yet
   await ctx.addInitScript(() => { window.__guideAlways = true; });
+  if (LOCKED) await ctx.addInitScript(() => { window.__locked = true; });
   for (const [page, handle, years] of pages) {
     const where = `${label(page, years)} @ ${size.name}`;
     const p = await ctx.newPage();

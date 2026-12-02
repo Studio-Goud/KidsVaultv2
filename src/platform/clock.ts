@@ -5,6 +5,7 @@ import { NL, T } from '../util/lang';
 import { persist, save, whenFinished } from '../util/storage';
 import { speakLine, stopSpeaking } from './voice';
 import { audioContext } from '../util/audio';
+import { byId, open } from './catalog';
 
 /**
  * The part of the promise that is kept rather than written down.
@@ -73,8 +74,15 @@ export function dayIsDone(): boolean {
  * Start counting.
  *
  * Every page calls this. On a page where nobody is playing it costs one function call and stops.
+ * It is also where a closed page is turned away, for the same reason: it is the one call every page
+ * makes.
  */
 export function startClock(opts: { onDone?: () => void } = {}): void {
+  // A page that is still closed (`open()` in catalog.ts) goes back to the shelf. The shelf never
+  // links to one, so this is for the page opened some other way: a bookmark, the back button, a
+  // typed address. It lives here because every game page calls this and nothing else in common.
+  const entry = PAGE ? byId(PAGE) : undefined;
+  if (entry && !open(entry)) { location.replace('./'); return; }
   child = playing();
   // every game that records a finished level now tells the day's tally about it
   whenFinished(countFinished);
