@@ -24,12 +24,19 @@ geeft `xcodebuild` die sleutel mee (`-allowProvisioningUpdates -authenticationKe
 maakt het certificaat en het profiel op de Mac van GitHub, elke keer opnieuw. Er is dus één geheim,
 en het is er een dat je in App Store Connect zelf kunt intrekken.
 
-**Wat het kost.** GitHub telt een Mac-minuut als tien gewone minuten. Een gratis account heeft 2000
-minuten per maand, dus ongeveer 200 Mac-minuten; één bouw van Suri kost naar schatting een kwartier
-tot twintig minuten (de stem is 114 MB en moet mee). Reken op acht tot tien bouwen per maand gratis;
-daarboven kost een Mac-minuut ongeveer $0,08, dus een bouw ongeveer anderhalve dollar. Het staat
-onder *Settings → Billing* in de organisatie op GitHub. Codemagic (500 gratis Mac-minuten per maand)
-is het alternatief als dat te krap is; het script is dan over te zetten, de stappen zijn dezelfde.
+**Wat het kost.** Niets, zolang de repository openbaar is: GitHub rekent de standaard Macs niet aan
+voor openbare repositories, en `Studio-Goud/KidsVaultv2` is openbaar (nagekeken 2026-12-02). Wordt
+hij privé, dan kost een Mac-minuut $0,062 en een bouw van een kwartier tot twintig minuten (de stem
+moet mee) ongeveer een euro. Codemagic (500 gratis Mac-minuten per maand) is het alternatief als
+GitHub ooit niet bevalt; de stappen zijn dezelfde.
+
+**Getoetst aan een tweede bron.** Op 2026-12-02 is deze route naast de gids van Superapp gelegd
+("How to publish an app on the App Store without a Mac", oktober 2026). Die noemt dezelfde zes
+wegen en dezelfde valkuil (Xcode 26 sinds 28 april 2026), en voegt drie dingen toe die hier zijn
+verwerkt: de vraag over versleuteling staat nu in `Info.plist`, de API-toegang moet eerst door de
+Account Holder worden aangevraagd, en Apple beoordeelt een app op richtlijn 4.2 (meer dan een
+verpakte website). Dat laatste is voor Suri geen zorg: alles draait op het toestel, zonder
+internet, met eigen tekeningen en geluid; er wordt geen website getoond.
 
 ## Wat er klaarligt
 
@@ -39,6 +46,8 @@ is het alternatief als dat te krap is; het script is dan over te zetten, de stap
 | Versie: naam uit `package.json` (1.0.0), nummer per bouw (`100 + runnummer`) | `ios.yml` geeft ze aan `xcodebuild` mee |
 | Icoon 1024 × 1024 en opstartscherm met Suri | `scripts/icons.mjs` → `Assets.xcassets` |
 | Geen advertentie-SDK en geen trackingvraag meer in `Info.plist` | zie hieronder |
+| De vraag over versleuteling al beantwoord (`ITSAppUsesNonExemptEncryption` = nee: alleen https) | `Info.plist` |
+| Schermafbeeldingen voor iPhone 6,9" en iPad 13", Engels en Nederlands | `docs/store/appstore/` |
 | Liggend en staand op telefoon en tablet | `Info.plist`, `UISupportedInterfaceOrientations` |
 | Automatische bouw, ondertekening en upload | `.github/workflows/ios.yml` |
 | Privacyverklaring, NL en EN | `privacy.html`, live op `https://kids-vaultv2.vercel.app/privacy.html` |
@@ -62,6 +71,10 @@ tot 48 uur. Met het account komen App Store Connect (de winkel) en *Certificates
 Profiles* (de sleutels) mee.
 
 ### 2. De API-sleutel
+
+Eerst één keer: als Account Holder vraag je in App Store Connect toegang tot de API aan
+(*Users and Access → Integrations → Request Access*). Apple bekijkt die aanvraag; dat kan een paar
+dagen duren, dus doe dit meteen na de inschrijving. Daarna:
 
 In App Store Connect: *Users and Access → Integrations → App Store Connect API → Team Keys →
 Generate API Key*. Naam bijvoorbeeld "GitHub", rol **Admin** (cloud signing maakt certificaten aan,
@@ -89,7 +102,9 @@ winkel maak je altijd met de hand.
 
 ### 4. Bouwen en naar TestFlight
 
-GitHub → *Actions → iOS build → Run workflow*, met *upload* aangevinkt. Na een minuut of twintig
+**Eerst moet de bouwstraat op `main` staan.** GitHub laat de knop *Run workflow* alleen zien voor
+een workflow die op de hoofdtak staat, en `ios.yml` staat nog alleen op de werktak. Na het
+samenvoegen: GitHub → *Actions → iOS build → Run workflow*, met *upload* aangevinkt. Na een minuut of twintig
 staat de bouw in App Store Connect onder *TestFlight*, en een kwartier later (Apple verwerkt hem) kun
 je hem op je eigen iPhone of iPad installeren met de app *TestFlight*, door jezelf als interne
 tester toe te voegen. Een tag als `v1.0.1` pushen bouwt en uploadt hetzelfde.
@@ -121,11 +136,11 @@ De teksten staan in `docs/store.md` en passen ook hier: naam tot 30 tekens, onde
 Engels (U.S.) is de eerste taal; Nederlands komt erbij als vertaling. Geen "leert", geen
 "pedagogisch goedgekeurd" (CLAUDE.md, regels 3 en 4).
 
-**Schermafbeeldingen.** De App Store wil ze staand of liggend per toestelklasse, en de maten zijn
-anders dan die van Play: voor de iPhone 1320 × 2868 (of 2868 × 1320 liggend), voor de iPad 13 inch
-2064 × 2752 (of liggend). De acht van Play (1920 × 1080) passen niet; ze moeten opnieuw, uit de app
-in een browser op die maten, net als in `docs/store.md` beschreven staat. Minstens één per klasse,
-hoogstens tien.
+**Schermafbeeldingen.** Liggen klaar in `docs/store/appstore/`: zes per toestelklasse, staand, als JPEG,
+in het Engels (`en-…`) en het Nederlands (`nl-…`), voor de iPhone van 6,9 inch (1320 × 2868) en
+de iPad van 13 inch (2064 × 2752). De voorpagina, Kiekeboe, de raket, de Opgraving, het Klankhuis en
+Planetarium, gemaakt uit de echte app in een browser op 2026-12-02. Apple maakt de kleinere maten
+zelf uit deze. Upload de Engelse bij English (U.S.) en de Nederlandse bij de Nederlandse vertaling.
 
 **Categorie:** *Education*, met *Kids* als tweede. Vink **Made for Kids** aan en kies een
 leeftijdsband; Apple kent *5 and under*, *6–8* en *9–11*, en je mag er één kiezen. Suri is voor
@@ -185,5 +200,4 @@ dat het afrekenen nog komt. Dat is beter dan een slot zonder sleutel.
   onder de notch of de balk onderaan valt (`safeArea()` leest `env(safe-area-inset-*)`, dat de
   WKWebView op iOS wel doorgeeft), of het geluid speelt zonder dat je eerst de stille schakelaar om
   moet zetten, en of het trillen werkt.
-- De schermafbeeldingen voor de App Store bestaan nog niet (zie 5).
 - Het abonnement is niet gebouwd (zie boven).

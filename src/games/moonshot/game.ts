@@ -359,14 +359,16 @@ export class Moonshot {
   /**
    * How many parts fit across the shelf, and therefore whether it needs a second row.
    *
-   * Measured in real pixels rather than scaled ones, because what decides whether a part can be
-   * hit is the width of a thumb, and a thumb is the same size on a tablet as on a phone.
+   * Never narrower than a thumb, which is the same on a tablet as on a phone; but the names under
+   * the parts are drawn in scaled type, so on a big tablet a thumb-wide cell squeezed fifteen names
+   * into one unreadable line (seen on a 13-inch iPad, 2026-12-02). A cell is therefore as wide as
+   * a thumb or as its scaled label, whichever is wider.
    */
   private trayGrid(): { cols: number; rows: number; per: number; pages: number; page: number } {
     const u = this.u();
     const n = partsIn(this.tab).length;
     const arrows = 30 * u;
-    const cols = Math.max(3, Math.floor((this.w - 12 * u - arrows * 2) / 58));
+    const cols = Math.max(3, Math.floor((this.w - 12 * u - arrows * 2) / Math.max(58, 62 * u)));
     const rows = n > cols ? 2 : 1;
     const per = cols * rows;
     const pages = Math.max(1, Math.ceil(n / per));
