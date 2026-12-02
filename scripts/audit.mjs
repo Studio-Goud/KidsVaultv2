@@ -25,7 +25,7 @@
  *
  * Needs the dev server up: npm run dev.
  */
-import { chromium } from 'playwright';
+import { chromium, executablePath } from './browser.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const BASE = process.env.AUDIT_URL ?? 'http://localhost:5173';
@@ -68,7 +68,7 @@ const overlap = (a, b) => {
 
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+  executablePath,
   args: ['--ignore-certificate-errors'],
 });
 

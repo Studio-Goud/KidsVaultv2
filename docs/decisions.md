@@ -1241,3 +1241,27 @@ Europese; ze worden getekend, en de code vraagt ook niet om een foto die er niet
 erbij is `scripts/atlasimg.mjs` met een nieuw kader, maar dat is een download van NASA die nog
 niet gedaan is. De namen in het oosten staan in de kijkronde dicht op elkaar. De Nederlandse velden
 van de Amerikaanse levels bevatten de Engelse tekst; ze worden alleen in het Engels gespeeld.
+
+## 2026-12-02 — Alle stille spellen nagespeeld, en vijf spellen praten weer
+
+**Wat er gedaan is.** Dezelfde middag zijn alle 25 spellen in een browser gespeeld als een kind
+dat niet leest, op de jongste leeftijd van elk spel. Twee waren zonder stem te volgen (Kiekeboe,
+Schaduwspel), twintig deels, drie niet (Rijmbos, Het jaar rond, Letterbos). Bijna overal ontbrak
+hetzelfde: niets liet zien wat de eerste stap was, en het wolkje van Suri lag over de knoppen.
+
+**Besluit van de eigenaar.** Rijmbos mag weer praten, met het Engels als eerste taal; elk spel
+waar een stem echt nodig is ook; alles opnemen wat ontbreekt, ook als dat extra tegoed kost; en
+het zo breed houden dat een jong kind dat er al aan toe is het ook kan oefenen.
+
+**Welke spellen praten.** `SPEAKING_GAMES` in `src/platform/voice.ts`: Rijmbos (rijmen is horen),
+Letterbos (je bouwt het woord dat je hoort), het Dierenboek (de naam van het dier is wat een foto
+niet zegt), Het jaar rond (de namen van dagen en maanden zijn het onderwerp) en Klokkijken ("kwart
+voor vier" is hoe je een tijd zegt). De lijst blijft met opzet kort: een spel komt erop als geen
+plaatje en geen gebaar kan dragen wat het oefent. Het stemscript leest de woorden van Letterbos en
+de namen van de dieren weer mee, omdat die als gegevens en niet als zinnen in de bron staan.
+
+**De andere twintig** kregen per spel een hand die de eerste stap één keer voordoet (de coach of
+`handCursor`), plaatjes op knoppen die alleen tekst waren, en een zichtbaar teken waar eerst een
+zin het werk deed. Het wolkje staat nu boven Suri en gaat weg bij de volgende aanraking of als de
+zin verandert. De coach kreeg `played()`, omdat de hulphand in Stroomkring terugkwam terwijl een
+kind druk tekende.

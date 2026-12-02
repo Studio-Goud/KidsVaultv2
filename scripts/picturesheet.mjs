@@ -16,7 +16,7 @@
  * a thing the app ships.
  */
 import { build } from 'esbuild';
-import { chromium } from 'playwright';
+import { chromium, executablePath } from './browser.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
 const OUT = '.cache/picturesheet.png';
@@ -35,7 +35,7 @@ const plan = JSON.parse(readFileSync('public/letters/photos.json', 'utf8'));
 const drawn = plan.words.filter(w => w.a === 'drawn').map(w => w.w);
 const words = picked.length ? picked : drawn;
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+const browser = await chromium.launch({ executablePath });
 const page = await (await browser.newContext({ deviceScaleFactor: 2 })).newPage();
 await page.setContent('<body style="margin:0"></body>');
 await page.addScriptTag({ content: bundle });

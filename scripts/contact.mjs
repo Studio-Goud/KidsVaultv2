@@ -9,7 +9,7 @@
  *   npm run contact           every size
  *   npm run contact -- notch  one size
  */
-import { chromium } from 'playwright';
+import { chromium, executablePath } from './browser.mjs';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const DIR = '.cache/audit';
@@ -17,7 +17,7 @@ const want = process.argv.slice(2).filter(a => !a.startsWith('-'));
 const files = readdirSync(DIR).filter(f => f.endsWith('.png'));
 const sizes = [...new Set(files.map(f => f.split('-')[0]))].filter(s => !want.length || want.includes(s));
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+const browser = await chromium.launch({ executablePath });
 const page = await (await browser.newContext({ deviceScaleFactor: 1 })).newPage();
 await page.setContent('<body style="margin:0"></body>');
 
