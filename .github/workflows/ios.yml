@@ -98,26 +98,20 @@ jobs:
           echo "Key read: $(openssl pkey -in "$key" -noout -text 2>/dev/null | grep -m1 -o 'ASN1 OID: [a-z0-9]*' || echo 'private key')"
           echo "SURI_KEY_PATH=$key" >> "$GITHUB_ENV"
 
+      # The archive is built unsigned, and signed once, for the App Store, by the export below.
+      # Signing the archive itself makes Xcode ask for a development profile first, and Apple will
+      # only make one of those for a team with a registered iPhone ("Your team has no devices",
+      # run 46853614443). The export's App Store profile needs no device, and cloud signing makes
+      # the distribution certificate and that profile from the API key alone.
       - name: Archive
         working-directory: ios/App
         run: |
-          if [ -n "$SURI_KEY_PATH" ]; then
-            xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
-              -destination 'generic/platform=iOS' \
-              -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
-              MARKETING_VERSION="$SURI_VERSION" CURRENT_PROJECT_VERSION="$SURI_BUILD" \
-              DEVELOPMENT_TEAM="$SURI_TEAM_ID" CODE_SIGN_STYLE=Automatic \
-              -allowProvisioningUpdates \
-              -authenticationKeyPath "$SURI_KEY_PATH" \
-              -authenticationKeyID "$SURI_KEY_ID" \
-              -authenticationKeyIssuerID "$SURI_ISSUER_ID"
-          else
-            xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
-              -destination 'generic/platform=iOS' \
-              -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
-              MARKETING_VERSION="$SURI_VERSION" CURRENT_PROJECT_VERSION="$SURI_BUILD" \
-              CODE_SIGNING_ALLOWED=NO
-          fi
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
+            MARKETING_VERSION="$SURI_VERSION" CURRENT_PROJECT_VERSION="$SURI_BUILD" \
+            DEVELOPMENT_TEAM="$SURI_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
 
       - name: Export .ipa
         if: env.SURI_KEY_PATH != ''
