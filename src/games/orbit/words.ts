@@ -108,7 +108,7 @@ export function rowSentence(b: Body, row: Row, nl: boolean): string {
     case 'across': {
       if (b.id === 'earth') {
         const q = saidAs(b.diameter, nl);
-        return nl ? `De aarde is ${q} kilometer breed.` : `Earth is ${q} kilometres across.`;
+        return nl ? `De aarde is ${q} kilometer breed.` : `Earth is ${q} kilometers across.`;
       }
       const ratio = b.diameter / EARTH_KM;
       const s = subject(b, nl);

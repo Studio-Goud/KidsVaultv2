@@ -287,7 +287,7 @@ export const REAL_PORTS: RealPort[] = [
   {
     id: 'vnlk', icao: 'VNLK', iata: 'LUA', name: 'Lukla', city: 'Tenzing-Hillary', country: 'Nepal',
     nl: 'Vijfhonderd meter tegen de berg op, geen tweede kans.',
-    en: 'Five hundred metres uphill against the mountain, no second chance.',
+    en: 'Five hundred meters uphill against the mountain, no second chance.',
     base: 'land', ground: 'rock',
     runways: [
       { id: '06', x: 0.22, y: 0.62, hdg: 60, len: 90, kind: 'short' },

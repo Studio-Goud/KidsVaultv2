@@ -61,7 +61,7 @@ export const LEVELS: Level[] = [
   { id: 3, name: 'Odd and even', nameNl: 'Even en oneven', max: 20, sides: 'two', hidden: 0, parcel: false, letters: LETTERS_PER_ROUND,
     hint: 'Odd numbers on one side, even numbers on the other.', hintNl: 'Oneven nummers aan de ene kant, even nummers aan de andere.' },
   { id: 4, name: 'Behind the trees', nameNl: 'Achter de bomen', max: 40, sides: 'two', hidden: 0.25, parcel: false, letters: LETTERS_PER_ROUND,
-    hint: 'A tree hides some numbers. Count on from the neighbour.', hintNl: 'Een boom verbergt soms een nummer. Tel door vanaf de buren.' },
+    hint: 'A tree hides some numbers. Count on from the neighbor.', hintNl: 'Een boom verbergt soms een nummer. Tel door vanaf de buren.' },
   { id: 5, name: 'The big parcel', nameNl: 'Het grote pakje', max: 40, sides: 'two', hidden: 0, parcel: true, letters: LETTERS_PER_ROUND,
     hint: 'A parcel does not fit the slot. Find the house, then ring the bell.', hintNl: 'Een pakje past niet door de gleuf. Zoek het huis en druk op de bel.' },
 ];

@@ -165,7 +165,7 @@ export const CHAPTERS: Chapter[] = [
     steps: [
       { say: 'Suri lies down again. He says: The scared feeling is smaller now. It is not gone, and that is fine.',
         sayNl: 'Suri gaat weer liggen. Hij zegt: Het bange gevoel is kleiner geworden. Het is niet weg, en dat is goed.' },
-      { say: 'Sometimes the feeling comes back. Then you can always call a grown-up. Mummy or daddy is nearby.',
+      { say: 'Sometimes the feeling comes back. Then you can always call a grown-up. Mommy or daddy is nearby.',
         sayNl: 'Soms komt het gevoel terug. Dan mag je altijd papa of mama roepen. Ze zijn dichtbij.' },
       { say: 'Goodnight, Suri. Goodnight, you.',
         sayNl: 'Slaap lekker, Suri. Slaap lekker, jij.' },

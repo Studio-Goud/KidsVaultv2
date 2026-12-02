@@ -41,7 +41,7 @@ const S: Array<Omit<Stop, 'at'>> = [
   {
     id: 'impact', title: 'The big bang', titleNl: 'De grote klap', tone: '#6a3a36', mark: 66,
     picture: { kind: 'drawn', art: impact },
-    say: 'Sixty-six million years ago a stone about ten kilometres across fell from the sky, near Mexico.',
+    say: 'Sixty-six million years ago a stone about ten kilometers across fell from the sky, near Mexico.',
     sayNl: 'Zesenzestig miljoen jaar geleden viel er een steen van zo’n tien kilometer groot uit de lucht, bij Mexico.',
     more: [
       { say: 'Dust hid the sun for years. Plants died, and after them the big dinosaurs.',
@@ -56,7 +56,7 @@ const S: Array<Omit<Stop, 'at'>> = [
     say: 'This is Trix, a Tyrannosaurus rex. She stands in Naturalis, the museum in Leiden.',
     sayNl: 'Dit is Trix, een Tyrannosaurus rex. Ze staat in Naturalis, het museum in Leiden.',
     more: [
-      { say: 'A T. rex was about twelve metres long, as long as a bus.',
+      { say: 'A T. rex was about twelve meters long, as long as a bus.',
         sayNl: 'Een T. rex was zo’n twaalf meter lang, zo lang als een bus.' },
       { say: 'Its biggest teeth were as long as a banana.',
         sayNl: 'Zijn grootste tanden waren zo lang als een banaan.' },
@@ -68,7 +68,7 @@ const S: Array<Omit<Stop, 'at'>> = [
     say: 'Triceratops means three-horned face. It ate plants, and it lived at the same time as T. rex.',
     sayNl: 'Triceratops betekent gezicht met drie hoorns. Hij at planten, en hij leefde in dezelfde tijd als de T. rex.',
     more: [
-      { say: 'Its head alone was more than two metres long, one of the biggest heads any land animal has had.',
+      { say: 'Its head alone was more than two meters long, one of the biggest heads any land animal has had.',
         sayNl: 'Alleen zijn kop was al ruim twee meter lang, een van de grootste koppen die een landdier ooit had.' },
       { say: 'The wide collar at the back of its head was made of bone.',
         sayNl: 'De brede kraag achter op zijn kop was van bot.' },
@@ -80,7 +80,7 @@ const S: Array<Omit<Stop, 'at'>> = [
     say: 'Limburg was under the sea then. The first Mosasaurus was dug up near Maastricht, and it is named after the Maas.',
     sayNl: 'Limburg lag toen onder de zee. De eerste Mosasaurus werd bij Maastricht opgegraven, en hij is naar de Maas genoemd.',
     more: [
-      { say: 'It was not a dinosaur but a sea reptile, about fifteen metres long.',
+      { say: 'It was not a dinosaur but a sea reptile, about fifteen meters long.',
         sayNl: 'Het was geen dino maar een zeereptiel, zo’n vijftien meter lang.' },
       { say: 'French soldiers took its skull to Paris, and it is still there.',
         sayNl: 'Franse soldaten namen zijn schedel mee naar Parijs, en daar ligt hij nog steeds.' },
@@ -89,7 +89,7 @@ const S: Array<Omit<Stop, 'at'>> = [
   {
     id: 'pteranodon', title: 'Pteranodon', titleNl: 'Pteranodon', tone: '#4f86a6', mark: 86,
     picture: { kind: 'remote', path: 'f/f4/Pteranodon_longiceps_skeleton.jpg', credit: 'Mira Mechtley, CC BY-SA 2.0' },
-    say: 'Pteranodon flew over the sea on wings up to six metres wide.',
+    say: 'Pteranodon flew over the sea on wings up to six meters wide.',
     sayNl: 'Pteranodon vloog over de zee met vleugels van wel zes meter breed.',
     more: [
       { say: 'It was a flying reptile, not a dinosaur and not a bird.',

@@ -69,7 +69,7 @@ export const CHAPTERS: Chapter[] = [
   {
     id: 'reef', title: 'The coral reef', titleNl: 'Het koraalrif',
     steps: [
-      { say: 'We are under water. The sun still shines here, and everything has colour.',
+      { say: 'We are under water. The sun still shines here, and everything has color.',
         sayNl: 'We zijn onder water. Hier schijnt de zon nog, en alles heeft kleur.' },
       { say: 'Look around you. Who is swimming there?',
         sayNl: 'Kijk eens om je heen. Wie zwemt daar rond?' },
@@ -84,7 +84,7 @@ export const CHAPTERS: Chapter[] = [
   {
     id: 'twilight', title: 'The twilight zone', titleNl: 'De schemerzone',
     steps: [
-      { say: 'Five hundred metres down. It is dim here, like just after sunset.',
+      { say: 'Five hundred meters down. It is dim here, like just after sunset.',
         sayNl: 'Vijfhonderd meter diep. Het is hier heel schemerig, bijna donker.' },
       { say: 'Do you see the fish with little lights? They are lanternfish. They make their own light.',
         sayNl: 'Zie je die visjes met lichtjes? Dat zijn lantaarnvissen. Ze maken zelf licht.' },
@@ -105,7 +105,7 @@ export const CHAPTERS: Chapter[] = [
   {
     id: 'dark', title: 'The midnight zone', titleNl: 'De middernachtzone',
     steps: [
-      { say: 'Fifteen hundred metres. Here it is always night. The whale has gone on, into the deep.',
+      { say: 'Fifteen hundred meters. Here it is always night. The whale has gone on, into the deep.',
         sayNl: 'Vijftienhonderd meter. Hier is het altijd nacht. De potvis is verder gezwommen, de diepte in.' },
       { say: 'The water here is only four degrees, as cold as the fridge.',
         sayNl: 'Het water is hier maar vier graden, zo koud als in de koelkast.' },

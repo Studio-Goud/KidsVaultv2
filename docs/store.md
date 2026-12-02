@@ -159,7 +159,7 @@ hieronder past en is geteld. Geen "leert", geen "pedagogisch goedgekeurd" (CLAUD
 >
 > There are thirty-six things inside, for children from two to eight:
 >
-> Games that practise something real: counting out and sharing fairly at the market, telling the
+> Games that practice something real: counting out and sharing fairly at the market, telling the
 > time, building words from their sounds, digging up a dinosaur, wiring a circuit, remembering star
 > figures, bringing water to the mill, building a rocket that really has to fly, and the whole world
 > on the map.
@@ -176,7 +176,7 @@ hieronder past en is geteld. Geen "leert", geen "pedagogisch goedgekeurd" (CLAUD
 > • No advertising and nothing to buy inside the app.
 > • No account, no tracking. What your child does stays on this device.
 > • No streaks, no daily rewards, no coins. Every game has a last round.
-> • For parents, behind a code: a time limit per child, and what each thing practises.
+> • For parents, behind a code: a time limit per child, and what each thing practices.
 > • Dutch and English, spoken.
 > • We say what we do not know. Where a number is ours and not research, it says so.
 >

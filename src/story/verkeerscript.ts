@@ -85,7 +85,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    id: 'stoep', title: 'The pavement', titleNl: 'De stoep',
+    id: 'stoep', title: 'The sidewalk', titleNl: 'De stoep',
     steps: [
       { say: 'We walk the bike to the road. Hold the button and walk along.',
         sayNl: 'We lopen met de fiets aan de hand naar de weg. Houd de knop ingedrukt en loop mee.' },
@@ -130,9 +130,9 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    id: 'zebrapad', title: 'The zebra crossing', titleNl: 'Het zebrapad',
+    id: 'zebrapad', title: 'The crosswalk', titleNl: 'Het zebrapad',
     steps: [
-      { say: 'A zebra crossing. The white stripes are for people who want to cross.',
+      { say: 'A crosswalk. The white stripes are for people who want to cross.',
         sayNl: 'Een zebrapad. De witte strepen zijn voor mensen die willen oversteken.' },
       { say: 'We get off and walk the bike. First we stop at the edge. Tap stop.',
         sayNl: 'We stappen af en lopen met de fiets aan de hand. Eerst stoppen bij de rand. Tik op stop.' },
@@ -144,7 +144,7 @@ export const CHAPTERS: Chapter[] = [
       { say: 'The car stops. Cars must stop for people who are crossing. We wait until it stands still.',
         sayNl: 'De auto stopt. Auto’s moeten stoppen voor mensen die oversteken. We wachten tot hij stilstaat.' },
       { wait: 'carStill' },
-      { say: 'Still, we look first, even at a zebra crossing. He is standing still. Now we may cross.',
+      { say: 'Still, we look first, even at a crosswalk. He is standing still. Now we may cross.',
         sayNl: 'Toch kijken we eerst, ook bij een zebrapad. Hij staat stil. Nu mogen we oversteken.' },
       { say: 'Hold the button and walk across the stripes.',
         sayNl: 'Houd de knop ingedrukt en loop over de strepen.' },

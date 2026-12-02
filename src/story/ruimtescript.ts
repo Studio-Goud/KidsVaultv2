@@ -86,7 +86,7 @@ export const CHAPTERS: Chapter[] = [
       { say: 'Someone else is flying here too. Look around. Who is it?',
         sayNl: 'Hier vliegt nog iemand. Kijk eens om je heen. Wie is dat?' },
       { wait: 'found' },
-      { say: 'The space station. Astronauts live there, four hundred kilometres up.',
+      { say: 'The space station. Astronauts live there, four hundred kilometers up.',
         sayNl: 'Het ruimtestation. Daar wonen astronauten, vierhonderd kilometer hoog.' },
       { say: 'It goes round the Earth in an hour and a half. So they see the sun come up sixteen times a day.',
         sayNl: 'Het vliegt in anderhalf uur rond de aarde. Zo zien ze wel zestien keer per dag de zon opkomen.' },
@@ -98,7 +98,7 @@ export const CHAPTERS: Chapter[] = [
   {
     id: 'moon', title: 'The Moon', titleNl: 'De maan',
     steps: [
-      { say: 'We are skimming low over the Moon. Grey dust, rocks, and holes everywhere. Those are craters.',
+      { say: 'We are skimming low over the Moon. Gray dust, rocks, and holes everywhere. Those are craters.',
         sayNl: 'We scheren laag over de maan. Grijs stof, stenen, en overal kuilen. Dat zijn kraters.' },
       { say: 'There is no air here, and it never rains. Look, you can see the Earth in the sky.',
         sayNl: 'Hier is geen lucht, en het regent nooit. Kijk, je ziet de aarde aan de hemel.' },

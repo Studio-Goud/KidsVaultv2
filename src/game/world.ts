@@ -344,8 +344,8 @@ export class World {
       case 'hold':
         p.path = []; p.pathIndex = 0; p.lockedRunway = null; p.evadeUntil = -1;
         p.hold = !p.hold;
-        this.pushEvent('command', [p.id], p.hold ? (NL ? 'wachtrondje' : 'hold') : (NL ? 'wachtrondje beëindigd' : 'hold cancelled'), { cmd });
-        this.toast(`${p.type.name}: ${p.hold ? (NL ? 'in wachtrondje' : 'holding') : (NL ? 'wachtrondje beëindigd' : 'hold cancelled')}`, 'info', 2);
+        this.pushEvent('command', [p.id], p.hold ? (NL ? 'wachtrondje' : 'hold') : (NL ? 'wachtrondje beëindigd' : 'hold canceled'), { cmd });
+        this.toast(`${p.type.name}: ${p.hold ? (NL ? 'in wachtrondje' : 'holding') : (NL ? 'wachtrondje beëindigd' : 'hold canceled')}`, 'info', 2);
         return true;
     }
     return false;

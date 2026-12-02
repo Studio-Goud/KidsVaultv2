@@ -152,7 +152,7 @@ export class Licht extends Stage {
   protected gauge(): string {
     if (this.world === 'surface') return '';
     const z = ZONE_NAMES[zoneAt(this.depth)];
-    return `${Math.round(this.depth)} ${T('metres deep', 'meter diep')} · ${NL() ? z.nl : z.en}`;
+    return `${Math.round(this.depth)} ${T('meters deep', 'meter diep')} · ${NL() ? z.nl : z.en}`;
   }
 
   // ---------------------------------------------------------------- chapters and cues

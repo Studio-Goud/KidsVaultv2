@@ -37,7 +37,7 @@ export const QUESTIONS: Question[] = [
     q: 'What is this for?',
     qNl: 'Waar is dit voor?',
     a: [
-      'Suri is a hub of small things to do, each of which practises something real: hearing the sounds in a word, holding a beat, counting out, reading a clock, finding your way round a map, working out why a circuit will not light.',
+      'Suri is a hub of small things to do, each of which practices something real: hearing the sounds in a word, holding a beat, counting out, reading a clock, finding your way round a map, working out why a circuit will not light.',
       'It exists because most of what is on offer for this age is built to be opened again tomorrow rather than to be any good today. Nothing in here is trying to get your child to come back. There is no streak, no daily reward, no badge you lose by stopping.',
     ],
     aNl: [
@@ -50,8 +50,8 @@ export const QUESTIONS: Question[] = [
     q: 'Will my child learn anything?',
     qNl: 'Leert mijn kind hier iets van?',
     a: [
-      'Each thing says what it practises, and that is the most I can promise. "Practises" is a claim about what a child does while they are playing. "Learns" is a claim about what is left over afterwards, and that is a claim you can only make by measuring it.',
-      'Nobody has measured this app. So: the games practise what they say they practise, the facts in them are true and checked, and beyond that I am not going to tell you something I do not know.',
+      'Each thing says what it practices, and that is the most I can promise. "Practices" is a claim about what a child does while they are playing. "Learns" is a claim about what is left over afterwards, and that is a claim you can only make by measuring it.',
+      'Nobody has measured this app. So: the games practice what they say they practice, the facts in them are true and checked, and beyond that I am not going to tell you something I do not know.',
     ],
     aNl: [
       'Elk onderdeel zegt zelf wat het oefent, en verder ga ik niet. "Oefent" is een uitspraak over wat een kind doet terwijl het speelt. "Leert" is een uitspraak over wat er daarna van overblijft, en die kun je alleen doen als je het gemeten hebt.',
@@ -218,7 +218,7 @@ export const QUESTIONS: Question[] = [
     q: 'Where do the photographs come from?',
     qNl: 'Waar komen de foto’s vandaan?',
     a: [
-      'The planets and moons are NASA and ESA frames, which are in the public domain. The animals and the creatures on the dive come from Wikimedia Commons, under licences that allow it, and each one is credited with its photographer and its licence on the screen where it is shown.',
+      'The planets and moons are NASA and ESA frames, which are in the public domain. The animals and the creatures on the dive come from Wikimedia Commons, under licences that allow it, and each one is credited with its photographer and its license on the screen where it is shown.',
       'Nothing is generated. If a picture in here is of a sperm whale, it is a photograph of a sperm whale.',
     ],
     aNl: [
@@ -235,7 +235,7 @@ export const DOMAIN_HELP: Record<Domain, [string, string]> = {
   tijd: ['Time', 'Reading a clock face, and the Dutch way of saying it, which is its own puzzle.'],
   vormen: ['Shapes and rules', 'Sorting by one rule and then by another, which is harder than it sounds and is the thing that makes a child flexible.'],
   dieren: ['Animals', 'A few thousand real animals with real photographs: how big, where they live, what they eat, and how to look something up.'],
-  dinos: ['Dinosaurs', 'Patience, and recognising a whole animal from the parts of it you have uncovered.'],
+  dinos: ['Dinosaurs', 'Patience, and recognizing a whole animal from the parts of it you have uncovered.'],
   ruimte: ['Space', 'The order of the planets, how far apart things really are, and what a probe has to do to reach one.'],
   techniek: ['How things work', 'Cause and effect you can see: water finding its way down a channel, current finding its way round a circuit.'],
   natuur: ['Nature', 'Tides, weather, rock, the sea - the things that happen whether or not anyone is watching.'],

@@ -41,7 +41,7 @@ const S: Array<Omit<Stop, 'at'>> = [
     say: 'In the middle of your eye is a little hole, the pupil. That is where the light goes in.',
     sayNl: 'In het midden van je oog zit een gaatje, je pupil. Daar gaat het licht naar binnen.',
     more: [
-      { say: 'The coloured ring around it is different for everybody, like a fingerprint.',
+      { say: 'The colored ring around it is different for everybody, like a fingerprint.',
         sayNl: 'Het gekleurde rondje eromheen is bij niemand hetzelfde, net als een vingerafdruk.' },
       { say: 'You blink about fifteen times a minute without noticing.',
         sayNl: 'Je knippert zo’n vijftien keer per minuut, zonder dat je het merkt.' },
@@ -125,7 +125,7 @@ const S: Array<Omit<Stop, 'at'>> = [
     say: 'Your gut is a very long tube, folded up. This is where your body takes the good out of your food.',
     sayNl: 'Je darmen zijn een heel lange, opgevouwen buis. Hier haalt je lijf het goede uit je eten.',
     more: [
-      { say: 'In a grown-up the small intestine is about six metres long.',
+      { say: 'In a grown-up the small intestine is about six meters long.',
         sayNl: 'Bij een volwassene is de dunne darm zo’n zes meter lang.' },
       { say: 'What you eat today takes a day or two to go all the way through.',
         sayNl: 'Wat je vandaag eet, is pas na een dag of twee helemaal door je darmen.' },

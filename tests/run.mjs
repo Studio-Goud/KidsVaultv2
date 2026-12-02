@@ -3417,7 +3417,7 @@ const group = name => console.log(`\n${name}`);
   group('Getijdenpoel - the simple tide, for two and three');
   // the switch is heard, and what is heard is what the sign now says
   is('test_tide_switch_line_names_the_new_rule_in_dutch', switchLine('kind', true), 'Nieuwe regel: sorteer op soort.');
-  is('test_tide_switch_line_names_the_new_rule_in_english', switchLine('colour', false), 'New rule: sort by colour.');
+  is('test_tide_switch_line_names_the_new_rule_in_english', switchLine('colour', false), 'New rule: sort by color.');
   is('test_tide_simple_sorts_on_colour_only', SIMPLE_LEVEL.dims.join(','), 'colour');
   is('test_tide_simple_never_switches_the_rule', SIMPLE_LEVEL.switchEvery, 0);
   is('test_tide_simple_has_one_creature_on_the_water', SIMPLE_LEVEL.atOnce, 1);

@@ -87,7 +87,7 @@ function card(g: Entry): HTMLElement {
     <div class="gamethumb"></div>
     <div class="gamebody">
       <div class="gamehead"><h3>${NL() ? g.titleNl : g.title}</h3><span class="agepill">${g.from}-${g.to}</span></div>
-      <div class="practises">${NL() ? g.practisesNl : g.practises}</div>
+      <div class="practices">${NL() ? g.practisesNl : g.practises}</div>
     </div>`;
   picture(a.querySelector('.gamethumb') as HTMLElement, art);
   return a;
@@ -137,7 +137,7 @@ function promise(): HTMLElement {
         'Every game has a last round. No endless loop, no daily reward pulling anyone back.',
         'Elk spel heeft een laatste ronde. Geen oneindige lus, geen dagelijkse beloning die terugtrekt.')}</span></li>
       <li><b>${T('We say what we do not know', 'We zeggen wat we niet weten')}</b><span>${T(
-        'Each game states what it practises, and where the evidence stops.',
+        'Each game states what it practices, and where the evidence stops.',
         'Elk spel vertelt wat het oefent, en waar het bewijs ophoudt.')}</span></li>
     </ul>
     <a class="parentlink" href="./parents.html">${T(
@@ -165,7 +165,7 @@ head.innerHTML = `
   <img class="mark" src="./icons/icon-192.png" alt="" width="56" height="56" />
   <div class="name">
     <div class="word">Suri</div>
-    <div class="tag">${T('Games that practise something real', 'Spellen die iets echts oefenen')}</div>
+    <div class="tag">${T('Games that practice something real', 'Spellen die iets echts oefenen')}</div>
   </div>
   <a class="grownups" href="./parents.html">${T('For grown-ups', 'Voor ouders')}</a>`;
 root.appendChild(head);

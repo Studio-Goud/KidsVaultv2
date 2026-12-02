@@ -1668,10 +1668,10 @@ export const LADDER: Milestone[] = [
   { speed: 0, km: 0, name: 'The pad', nameNl: 'Het platform', stars: 0 },
   { speed: 140, km: 1, name: 'Up with the birds', nameNl: 'Bij de vogels', stars: 1 },
   { speed: 340, km: 6, name: 'Through the clouds', nameNl: 'Door de wolken', stars: 1 },
-  { speed: 620, km: 20, name: 'Above the aeroplanes', nameNl: 'Boven de vliegtuigen', stars: 1 },
+  { speed: 620, km: 20, name: 'Above the airplanes', nameNl: 'Boven de vliegtuigen', stars: 1 },
   {
     speed: 1390, km: 100, name: 'The edge of the air', nameNl: 'De rand van de lucht', stars: 2,
-    fact: 'A hundred kilometres up. Above this line there is no sky left to fly in.',
+    fact: 'A hundred kilometers up. Above this line there is no sky left to fly in.',
     factNl: 'Honderd kilometer hoog. Hierboven is er geen lucht meer om in te vliegen.',
   },
   {
@@ -1689,7 +1689,7 @@ export const LADDER: Milestone[] = [
   {
     speed: 11090, km: 384400, name: 'The Moon', nameNl: 'De Maan', stars: 3,
     photo: 'moon', photoIn: 'moons',
-    fact: 'A hundred metres a second short of never coming back. Twelve people have stood on it.',
+    fact: 'A hundred meters a second short of never coming back. Twelve people have stood on it.',
     factNl: 'Honderd meter per seconde onder nooit-meer-terug. Twaalf mensen hebben erop gestaan.',
   },
   {

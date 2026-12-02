@@ -1074,7 +1074,7 @@ export class Letters {
       ? T('Every word built on your own.', 'Elk woord helemaal zelf gemaakt.')
       : this.earned === 0
         ? T('The wood helped every time. Have another go.', 'Het bos hielp elke keer mee. Doe het nog eens.')
-        : T('Good. The ones you were helped with are the ones to practise.', 'Goed. Oefen de woorden waar je hulp bij kreeg.'),
+        : T('Good. The ones you were helped with are the ones to practice.', 'Goed. Oefen de woorden waar je hulp bij kreeg.'),
     this.w / 2, y + 154 * u, cw - 40 * u);
     ctx.restore();
 

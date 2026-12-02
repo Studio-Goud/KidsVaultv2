@@ -57,7 +57,7 @@ export const LEVELS: Level[] = [
     hintNl: 'Zet de speld op de plek. Dichtbij genoeg is goed genoeg.',
   },
   {
-    id: 'buren', name: 'The neighbours', nameNl: 'De buren',
+    id: 'buren', name: 'The neighbors', nameNl: 'De buren',
     board: 'near', piece: 'shape', rounds: 5,
     hint: 'Who lives next door, and which sea is in the way.',
     hintNl: 'Wie er naast ons wonen, en welke zee ertussen ligt.',

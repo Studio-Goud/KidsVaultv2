@@ -68,10 +68,10 @@ export interface Level {
 }
 
 export const LEVELS: Level[] = [
-  { id: 'colours', name: 'By colour', nameNl: 'Op kleur', pools: 2, dims: ['colour'], count: 12, atOnce: 1, switchEvery: 0, drift: 0.045, every: 2.6,
-    hint: 'Each colour has its own pool. Drag every creature to the pool that matches it.', hintNl: 'Elke kleur heeft zijn eigen poel. Sleep elk dier naar de poel die erbij past.' },
+  { id: 'colours', name: 'By color', nameNl: 'Op kleur', pools: 2, dims: ['colour'], count: 12, atOnce: 1, switchEvery: 0, drift: 0.045, every: 2.6,
+    hint: 'Each color has its own pool. Drag every creature to the pool that matches it.', hintNl: 'Elke kleur heeft zijn eigen poel. Sleep elk dier naar de poel die erbij past.' },
   { id: 'shapes', name: 'By shape', nameNl: 'Op vorm', pools: 2, dims: ['kind'], count: 12, atOnce: 1, switchEvery: 0, drift: 0.05, every: 2.4,
-    hint: 'Now the colour does not matter. Look at what it is.', hintNl: 'Nu doet de kleur er niet toe. Kijk wat het is.' },
+    hint: 'Now the color does not matter. Look at what it is.', hintNl: 'Nu doet de kleur er niet toe. Kijk wat het is.' },
   { id: 'firstswitch', name: 'The first switch', nameNl: 'De eerste wissel', pools: 2, dims: ['colour', 'kind'], count: 16, atOnce: 1, switchEvery: 6, drift: 0.05, every: 2.3,
     hint: 'Watch the sign. When it changes, the pools mean something else.', hintNl: 'Let op het bord. Als dat verandert, betekenen de poelen iets anders.' },
   { id: 'threepools', name: 'Three pools', nameNl: 'Drie poelen', pools: 3, dims: ['colour', 'kind'], count: 18, atOnce: 2, switchEvery: 6, drift: 0.055, every: 2.0,
@@ -93,8 +93,8 @@ export const LEVELS: Level[] = [
  * carrying it away, and a wrong pool sends it back onto the water without cost.
  */
 export const SIMPLE_LEVEL: Level = {
-  id: 'simple', name: 'Two colours', nameNl: 'Twee kleuren', pools: 2, dims: ['colour'], count: 10, atOnce: 1, switchEvery: 0, drift: 0.03, every: 2.2,
-  hint: 'Drag each creature to the pool with the same colour.', hintNl: 'Sleep elk dier naar de poel met dezelfde kleur.',
+  id: 'simple', name: 'Two colors', nameNl: 'Twee kleuren', pools: 2, dims: ['colour'], count: 10, atOnce: 1, switchEvery: 0, drift: 0.03, every: 2.2,
+  hint: 'Drag each creature to the pool with the same color.', hintNl: 'Sleep elk dier naar de poel met dezelfde kleur.',
 };
 
 /** The values a dimension can take, in the order pools are labelled. */
@@ -201,7 +201,7 @@ export function switchLine(dim: Dim, nl: boolean): string {
 
 export function dimLabel(dim: Dim, nl: boolean): string {
   const d: Record<Dim, [string, string]> = {
-    kind: ['Sort by KIND', 'Sorteer op SOORT'], colour: ['Sort by COLOUR', 'Sorteer op KLEUR'],
+    kind: ['Sort by KIND', 'Sorteer op SOORT'], colour: ['Sort by Color', 'Sorteer op KLEUR'],
     size: ['Sort by SIZE', 'Sorteer op GROOTTE'], spots: ['Sort by SPOTS', 'Sorteer op STIPPEN'],
   };
   return nl ? d[dim][1] : d[dim][0];

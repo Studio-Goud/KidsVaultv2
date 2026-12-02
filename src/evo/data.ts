@@ -299,7 +299,7 @@ export const STOPS: Stop[] = [
     lines: [
       { say: 'This is Lucy. She walked upright, on two legs, just like you.',
         sayNl: 'Dit is Lucy. Zij liep rechtop, op twee benen, net als jij.' },
-      { say: 'She was only a bit taller than a metre. Tap her, and she walks. Look at her footprints.',
+      { say: 'She was only a bit taller than a meter. Tap her, and she walks. Look at her footprints.',
         sayNl: 'Ze was maar iets groter dan een meter. Tik op haar, dan loopt ze. Kijk naar haar voetstappen.' },
     ],
   },

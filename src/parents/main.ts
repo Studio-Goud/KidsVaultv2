@@ -350,7 +350,7 @@ function weekPanel(id: string): HTMLElement {
     kids.push(ul);
   }
   kids.push(el('p', 'note quiet', T(
-    'The last seven days, on this device only. "Practises" says what happens on the screen; nobody has measured what a child takes from it.',
+    'The last seven days, on this device only. "Practices" says what happens on the screen; nobody has measured what a child takes from it.',
     'De laatste zeven dagen, alleen op dit toestel. "Oefent" zegt wat er op het scherm gebeurt; niemand heeft gemeten wat een kind ervan meeneemt.')));
   return panel(T('This week', 'Deze week'), ...kids);
 }
