@@ -19,12 +19,13 @@ import { build } from 'esbuild';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const out = mkdtempSync(join(tmpdir(), 'bramble-test-'));
 const bundle = async (src, name) => {
   const file = join(out, name);
   await build({ entryPoints: [src], bundle: true, format: 'esm', outfile: file, logLevel: 'warning' });
-  return import(file);
+  return import(pathToFileURL(file).href);
 };
 
 // `src/game/progress.ts` reaches the saved game and the language through the browser, so the two
@@ -3158,27 +3159,31 @@ const group = name => console.log(`\n${name}`);
 // ---------------------------------------------------------------- The voice
 
 {
-  const { cleanManifest, clipFor, bestVoice, clipsForLine } = await bundle('src/platform/voice.ts', 'voice.mjs');
+  const { cleanManifest, clipFor, clipsForLine, SPEAKING_PAGES, pageId, speaksHere } = await bundle('src/platform/voice.ts', 'voice.mjs');
+  const { CATALOG: catalogForVoice } = await bundle('src/platform/catalog.ts', 'catalog-voice.mjs');
   group('Platform — the voice');
 
-  // "elke gesproken tekst is nu zo'n AI robot": pick the most natural woman's voice the device has
-  const v = (name, lang, localService = true) => ({ name, lang, localService });
-  const pickName = (list, want = 'nl') => bestVoice(list, want)?.name ?? null;
-  is('test_voice_a_woman_is_picked_over_a_man',
-    pickName([v('Xander', 'nl-NL'), v('Claire', 'nl-NL')]), 'Claire');
-  is('test_voice_an_enhanced_voice_beats_a_compact_one',
-    pickName([v('Claire', 'nl-NL'), v('Claire (Enhanced)', 'nl-NL')]), 'Claire (Enhanced)');
-  is('test_voice_espeak_comes_last',
-    pickName([v('espeak-ng Dutch', 'nl'), v('Xander', 'nl-NL')]), 'Xander');
-  is('test_voice_a_voice_on_the_device_beats_a_better_one_on_the_network',
-    pickName([v('Microsoft Fenna Online (Natural)', 'nl-NL', false), v('Microsoft Frank', 'nl-NL')]), 'Microsoft Frank');
-  is('test_voice_a_network_voice_is_used_only_when_there_is_nothing_else',
-    pickName([v('Google Nederlands', 'nl-NL', false), v('Samantha', 'en-US')]), 'Google Nederlands');
-  is('test_voice_another_language_is_never_picked', pickName([v('Samantha', 'en-US')]), null);
-  is('test_voice_the_netherlands_before_flanders',
-    pickName([v('Ellen', 'nl-BE'), v('Claire', 'nl-NL')]), 'Claire');
-  is('test_voice_an_underscore_in_the_language_tag_is_read',
-    pickName([v('Claire', 'nl_NL')]), 'Claire');
+  // the owner's decision of 2026-12-02: only the discovery journeys and the stories speak
+  const storyIds = catalogForVoice.filter(e => e.kind !== 'spel').map(e => e.id).sort();
+  is('test_voice_the_speaking_pages_are_the_journeys_and_stories', [...SPEAKING_PAGES].sort().join(','), storyIds.join(','));
+  is('test_voice_the_catalogue_says_only_journeys_and_stories_speak',
+    catalogForVoice.filter(e => e.speaks).map(e => e.id).sort().join(','), storyIds.join(','));
+  is('test_voice_a_page_id_is_the_file_name', pageId('/suri/tand.html'), 'tand');
+  is('test_voice_the_front_page_is_index', pageId('/'), 'index');
+  is('test_voice_a_query_does_not_change_the_page', pageId('/reis.html?x=1#y'), 'reis');
+  is('test_voice_a_story_speaks', speaksHere('/tand.html'), true);
+  is('test_voice_a_game_is_quiet', speaksHere('/letters.html'), false);
+  is('test_voice_the_front_page_is_quiet', speaksHere('/index.html'), false);
+  is('test_voice_the_parent_screen_is_quiet', speaksHere('/parents.html'), false);
+
+  // "nergens een robotstem": nothing in the app may reach the device's own voice
+  {
+    const { readdirSync, statSync } = await import('node:fs');
+    const hits = [];
+    const walk = d => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (p.endsWith('.ts') && /speechSynthesis|SpeechSynthesisUtterance/.test(readFileSync(p, 'utf8'))) hits.push(p); } };
+    walk('src');
+    is('test_voice_no_file_uses_the_device_voice', hits.join(', '), '');
+  }
 
   const { lineKey } = await bundle('src/platform/voicekey.ts', 'voicekey.mjs');
   is('test_voicekey_the_same_words_give_the_same_key', lineKey('Tik op de klokjes.'), lineKey('Tik op de klokjes.'));

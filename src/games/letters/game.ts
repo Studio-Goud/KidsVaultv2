@@ -822,7 +822,10 @@ export class Letters {
         this.solved ? '#2f7a4c' : 'rgba(45,62,42,0.8)', r.w);
     }
     this.hits.push({ id: 'frame', x: r.x, y: r.y, w: r.w, h: r.h });
-    // the speaker, in the corner of the frame, because a picture that talks has to say so
+    // the speaker, in the corner of the frame, because a picture that talks has to say so - and
+    // only where it does talk: since 2026-12-02 a game is quiet, and a speaker that never speaks
+    // is a button that lies (rule 7)
+    if (!hasVoice()) return;
     const s = 30 * u;
     const sx = r.x + r.w - s - 6 * u, sy = r.y + 6 * u;
     chunkyButton(ctx, sx, sy, s, s, { tone: '#fffdf4', radius: s * 0.5 });
@@ -975,6 +978,8 @@ export class Letters {
 
   /** The one button that is always there while a word is open: hear the word again. */
   private drawHelpRow(b: Rect): void {
+    // nothing to hear on a quiet page, so no button promising it
+    if (!hasVoice()) return;
     const u = this.u();
     const bw = Math.min(180 * u, b.w - 12 * u), bh = Math.min(b.h - 6 * u, 42 * u);
     const y = b.y + (b.h - bh) / 2;
@@ -1094,11 +1099,7 @@ export class Letters {
     heading(ctx, t('lettersTitle'), this.w / 2, 44 * u, this.font('900', 24), '#2d3e2a');
     ctx.fillStyle = 'rgba(45,62,42,0.75)';
     ctx.font = this.font('700', 12);
-    // a machine with no Dutch voice says so, once, rather than leaving a child tapping a speaker
-    // that never speaks. The list of voices arrives late on some phones, so it waits a moment
-    // before deciding there is nothing there.
-    const mute = !hasVoice() && this.t > 3;
-    ctx.fillText(mute ? t('lettersNoVoice') : t('lettersTag'), this.w / 2, 66 * u, this.w - 40 * u);
+    ctx.fillText(t('lettersTag'), this.w / 2, 66 * u, this.w - 40 * u);
 
     const cols = this.w > 620 * u ? 4 : this.w > 430 * u ? 3 : 2;
     const pad = 11 * u;

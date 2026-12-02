@@ -213,7 +213,7 @@ const nl: Dict = {
   rhythmFirstTime: 'in één keer goed',
   // Letterbos
   lettersTitle: 'Letterbos',
-  lettersTag: 'Hoor het woord, en bouw het.',
+  lettersTag: 'Kijk naar het plaatje, en bouw het woord.',
   lettersLevels: 'Niveaus',
   lettersMakeWord: 'Maak het woord',
   lettersMakeSentence: 'Maak de zin',
@@ -223,7 +223,6 @@ const nl: Dict = {
   lettersShowWord: 'Woord erbij',
   lettersOneSound: 'Twee letters, één klank',
   lettersSameSound: 'Deze twee klinken hetzelfde.',
-  lettersNoVoice: 'Deze telefoon kan geen Nederlands praten. Je kunt gewoon doorspelen.',
   lettersFirstTime: 'in één keer zelf gemaakt',
   lettersPhotoBy: 'Foto',
   lettersPhotoSource: 'Echte foto\'s van Wikimedia Commons',
@@ -504,7 +503,7 @@ const en: Dict = {
   rhythmFirstTime: 'right first time',
   // Letterbos
   lettersTitle: 'Letter Wood',
-  lettersTag: 'Hear the word, and build it.',
+  lettersTag: 'Look at the picture, and build the word.',
   lettersLevels: 'Levels',
   lettersMakeWord: 'Build the word',
   lettersMakeSentence: 'Build the sentence',
@@ -514,7 +513,6 @@ const en: Dict = {
   lettersShowWord: 'Show the word',
   lettersOneSound: 'Two letters, one sound',
   lettersSameSound: 'These two sound the same.',
-  lettersNoVoice: 'This phone cannot speak Dutch. You can carry on playing.',
   lettersFirstTime: 'built without help',
   lettersPhotoBy: 'Photo',
   lettersPhotoSource: 'Real photographs from Wikimedia Commons',

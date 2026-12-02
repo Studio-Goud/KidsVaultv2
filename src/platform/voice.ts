@@ -22,9 +22,11 @@ import { lineKey } from './voicekey';
  *  3. **A person in a room with a microphone.** The warmest, the most expensive, and the hardest
  *     to change. Right for the guide and the handful of lines a child hears every single day.
  *
- * So `say()` looks for a clip first and falls back to the device. A line can be upgraded from 1 to
- * 2 to 3 by dropping a file in and adding a row to the manifest, and no game has to change. The
- * reasoning behind that order is in `docs/voice.md`.
+ * Since 2026-12-02 only the second is used. The owner heard the device's voice as a robot and
+ * asked for it to be gone from the whole app, so a line without a recording is now silence, never
+ * the machine reading it out. The same day the owner decided that only the stories and the discovery
+ * journeys speak at all: a game has to be playable without a voice, partly so a child is not tied
+ * to sound and partly because every recorded line costs money. `SPEAKING_PAGES` is that list.
  *
  * Three rules hold everywhere, taken from Letterbos, which is the only part of the app that
  * already speaks:
@@ -143,90 +145,39 @@ export function clipsForLine(m: Manifest, which: 'nl' | 'en', text: string): Cli
  */
 export const recorded = (which: 'nl' | 'en' = 'nl'): number => clips[which].length;
 
-// ---------------------------------------------------------------- the device's own voice
-
-let picked: SpeechSynthesisVoice | null = null;
-let looked = false;
-/** true once we have looked and found nothing, so nothing keeps looking */
-let absent = false;
-
-const synth = (): SpeechSynthesis | null => {
-  try {
-    return typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
-  } catch { return null; }
-};
-
-/** The parts of a `SpeechSynthesisVoice` the ranking looks at, so it can be tested without one. */
-export interface VoiceLike { name: string; lang: string; localService: boolean }
+// ---------------------------------------------------------------- who may speak
 
 /**
- * How good a device voice is likely to sound as Suri, highest first.
+ * The pages that speak: the discovery journeys and the stories, and nothing else.
  *
- * The owner asked for a voice as natural as possible, and a woman's. A browser does not say either
- * of those things about a voice, so this goes by name, and the names are what the platforms ship:
- * Apple's Dutch voices are Claire and Ellen (women) and Xander (a man); Microsoft's are Fenna,
- * Colette and Dena (women) against Maarten, Arnaud and Frank; Chrome's own is "Google Nederlands",
- * a woman. Apple marks its better downloads "Enhanced" or "Premium", Microsoft its neural ones
- * "Natural". eSpeak, which is what a Linux machine falls back on, is the robot the owner heard, and
- * comes last.
- *
- * A voice that runs on the device always beats one that does not, whatever it sounds like: a
- * network voice sends the line it reads to somebody's server, and nothing is supposed to leave
- * the device (the first rule in `CLAUDE.md`). A network voice is only ever used when there is no
- * Dutch voice on the device at all, which is what this module did before it ranked anything.
+ * The owner's decision of 2026-12-02 (`docs/decisions.md`): a game is played with eyes and hands,
+ * and a voice belongs to Suri telling a story. Every other page - the games, the front page, the
+ * parent screen - stays quiet, whatever it asks for. The list is the catalogue's `ontdekreis` and
+ * `verhaal` rows; a test holds the two together, so a new story cannot be left out by accident.
+ * It is kept here rather than read from the catalogue because the catalogue pulls in the store, and
+ * every page loads this file.
  */
-export function voiceScore(v: VoiceLike, want: string): number {
-  const name = v.name.toLowerCase();
-  const tag = v.lang.toLowerCase().replace('_', '-');
-  if (!tag.startsWith(want)) return -Infinity;
-  let score = v.localService ? 1000 : 0;
-  if (/natural|neural|premium|enhanced|verbeterd/.test(name)) score += 100;
-  if (/claire|ellen|fenna|colette|dena|google nederlands|female|vrouw/.test(name)) score += 50;
-  if (/xander|maarten|arnaud|frank|\bmale\b|\bman\b/.test(name)) score -= 50;
-  if (/espeak|compact/.test(name)) score -= 200;
-  // Dutch as spoken in the Netherlands, since that is what the app is written in; Flemish next
-  if (want === 'nl' && tag === 'nl-nl') score += 5;
-  if (want === 'en' && tag === 'en-gb') score += 5;
-  return score;
+export const SPEAKING_PAGES: readonly string[] = [
+  'reis', 'diepzee', 'dino', 'lichaam',
+  'tand', 'lichtje', 'satelliet', 'buikpijn', 'verkeer', 'donker', 'evolutie',
+];
+
+/** Which page this is: `tand` for `.../tand.html`, `index` for the front page. */
+export function pageId(path: string): string {
+  const last = path.split(/[?#]/)[0].split('/').pop() ?? '';
+  return last.replace(/.html$/, '') || 'index';
 }
 
-/** The best of what the device offers, or null. */
-export function bestVoice<T extends VoiceLike>(all: T[], want: string): T | null {
-  let best: T | null = null;
-  let bestScore = -Infinity;
-  for (const v of all) {
-    const sc = voiceScore(v, want);
-    if (sc > bestScore) { best = v; bestScore = sc; }
-  }
-  return best;
+/** May this page speak at all? */
+export function speaksHere(path: string = typeof location !== 'undefined' ? location.pathname : ''): boolean {
+  return SPEAKING_PAGES.includes(pageId(path));
 }
 
-/**
- * Pick a voice in the app's language.
- *
- * `getVoices()` is empty until the browser has loaded its list and on some machines never fills at
- * all, so this is asked again on every attempt until it either finds one or gives up. A Dutch
- * voice of any flavour beats a default voice reading Dutch as if it were English.
- */
-function findVoice(): SpeechSynthesisVoice | null {
-  if (picked && picked.lang.toLowerCase().startsWith(lang())) return picked;
-  const s = synth();
-  if (!s || absent) return null;
-  let all: SpeechSynthesisVoice[] = [];
-  try { all = s.getVoices(); } catch { all = []; }
-  if (!all.length) return null;
-  picked = bestVoice(all, lang());
-  if (!picked && looked) absent = true;
-  looked = true;
-  return picked;
-}
-
-/** Whether anything at all can be said right now. */
-export const hasVoice = (): boolean => clips[lang()].length > 0 || findVoice() != null;
+/** Whether anything can be said here right now: a speaking page with recordings in this language. */
+export const hasVoice = (): boolean => speaksHere() && clips[lang()].length > 0;
 
 export function stopSpeaking(): void {
   said++;
-  try { synth()?.cancel(); } catch { /* nothing to cancel */ }
   if (playing) { release(playing); playing = null; }
   if (source) { try { source.onended = null; source.stop(); } catch { /* already stopped */ } source = null; }
   fetching = false;
@@ -301,8 +252,7 @@ export function clearNowPlaying(): void {
 export function isSpeaking(): boolean {
   if (source || fetching) return true;
   if (playing && !playing.paused && !playing.ended) return true;
-  if (queued.length) return true;
-  try { return !!synth()?.speaking; } catch { return false; }
+  return queued.length > 0;
 }
 
 /**
@@ -312,7 +262,7 @@ export function isSpeaking(): boolean {
  * when there is no recording. Passing only text is allowed and means "never worth recording".
  */
 export function say(id: string | null, text: string, opts: { rate?: number } = {}): void {
-  if (!save.sound) return;
+  if (!save.sound || !speaksHere()) return;
   stopSpeaking();
   const mine = ++said;
   // The first line of a page is said while the manifest is still on its way, and used to go to the
@@ -336,13 +286,13 @@ function speakNow(id: string | null, text: string, rate: number): void {
   const named = id ? clipFor(clips, which, id) : null;
   const list = named ? [named] : clipsForLine(clips, which, text);
   if (list) { playClips(list, text, rate); return; }
+  // nobody recorded it: silence, and a note for `npm run voicecheck` to find
   noteMiss(text);
-  speakOut(text, rate);
 }
 
 /**
- * Every line that had to go to the device's voice, for `npm run voicecheck` to collect. The owner
- * asked for Ruth and nothing else, so a miss is a bug to be found, not a fallback to be tolerated.
+ * Every line a speaking page asked for that has no recording, for `npm run voicecheck` to collect.
+ * It stays silent; the note is how the missing line gets found and recorded.
  */
 export function noteMiss(text: string): void {
   if (!text || typeof window === 'undefined') return;
@@ -370,9 +320,9 @@ function playClips(list: Clip[], text: string, rate: number): void {
       void bufferFor(ac, c.file).then(buf => {
         if (mine !== said) return;
         fetching = false;
-        // the rest of the line goes to the phone's voice with the first piece, so nothing is left
-        // queued that nobody will play - a story waits on `isSpeaking()` and that would wait forever
-        if (!buf) { buffers.delete(c.file); if (first) { queued = []; speakOut(text, rate); } else next(false); return; }
+        // a file that will not load: drop the rest of the line with the first piece, so nothing is
+        // left queued that nobody will play - a story waits on `isSpeaking()` and would wait forever
+        if (!buf) { buffers.delete(c.file); if (first) { queued = []; noteMiss(text); } else next(false); return; }
         const src = ac.createBufferSource();
         src.buffer = buf;
         src.connect(ac.destination);
@@ -391,10 +341,10 @@ function playClips(list: Clip[], text: string, rate: number): void {
     try {
       const a = new Audio(`./voice/${c.file}`);
       a.addEventListener('ended', () => { release(a); if (playing === a) playing = null; next(false); });
-      // a phone that refuses to play before the first touch gets the device's voice instead
-      a.play().catch(() => { if (first && mine === said) { queued = []; speakOut(text, rate); } });
+      // a phone that refuses to play before the first touch stays quiet rather than stall the line
+      a.play().catch(() => { if (first && mine === said) { queued = []; playing = null; } });
       playing = a;
-    } catch { if (first) { queued = []; speakOut(text, rate); } }
+    } catch { if (first) queued = []; }
   };
   next(true);
 }
@@ -402,14 +352,13 @@ function playClips(list: Clip[], text: string, rate: number): void {
 /**
  * Say these lines from Ruth's recordings, one after another, or report that it cannot be done.
  *
- * For Letterbos, which keeps its own device voice for the pieces nobody recorded: it asks here
- * first and speaks for itself only on false. All or nothing, like `clipsForLine`: one missing
- * piece and the caller says the lot, so a word and its sounds are never in two voices.
+ * All or nothing, like `clipsForLine`: one missing piece and nothing is said, so a line is never
+ * half spoken. True means "handled", which includes a page that does not speak at all.
  *
  * `append` adds to what is playing instead of cutting it off - the sounds after the word.
  */
 export function sayRecorded(texts: string[], append = false): boolean {
-  if (!save.sound) return true;
+  if (!save.sound || !speaksHere()) return true;
   if (!loaded) { ensureManifest(); return false; }
   // the app's language first, then Dutch: Letterbos' words and sounds are Dutch in both apps
   const find = (which: 'nl' | 'en'): Clip[] | null => {
@@ -423,33 +372,11 @@ export function sayRecorded(texts: string[], append = false): boolean {
   };
   const all = find(lang());
   if (!all) return false;
-  if (append && isSpeaking() && !synthSpeaking()) { queued.push(...all); return true; }
+  if (append && isSpeaking()) { queued.push(...all); return true; }
   stopSpeaking();
   said++;
   playClips(all, '', 1);
   return true;
-}
-
-function synthSpeaking(): boolean { try { return !!synth()?.speaking; } catch { return false; } }
-
-function speakOut(text: string, rate: number): void {
-  const s = synth();
-  const v = findVoice();
-  if (!s || !v || !text) return;
-  try {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = v.lang;
-    // Setting the voice is the part that can be refused - not every engine accepts every voice
-    // object - and losing the whole line over it would be the wrong trade. The language alone
-    // already gets a Dutch reading out of most machines.
-    try { u.voice = v; } catch { /* the language will have to do */ }
-    // a child needs it slower than an adult does, and slower again when something is being
-    // taken apart rather than read out
-    u.rate = Math.max(0.5, Math.min(1.2, 0.92 * rate));
-    // the voice's own pitch: nudging it up made every voice sound more synthetic, not younger
-    u.pitch = 1;
-    s.speak(u);
-  } catch { /* a voice that throws is a voice we do not have */ }
 }
 
 /**
@@ -492,11 +419,5 @@ function ensureManifest(): Promise<void> {
 }
 
 export function loadVoice(): void {
-  ensureManifest();
-  // and start the browser looking for its own voices
-  const s = synth();
-  if (s) {
-    findVoice();
-    try { s.addEventListener('voiceschanged', () => { picked = null; absent = false; findVoice(); }); } catch { /* ok */ }
-  }
+  if (speaksHere()) ensureManifest();
 }

@@ -1179,3 +1179,37 @@ in beide talen, de bedankregel, de voorpagina zonder slotjes erna en een terugbe
 terugzet. **Niet nagekeken: de Swift is nooit gecompileerd**, want hier is geen Mac; dat gebeurt pas
 op GitHub Actions. Ook niet: een echte aankoop in de sandbox, en niemand heeft de nieuwe zin
 gehoord (hij valt op de telefoonstem tot `npm run voice` hem opneemt).
+
+## 2026-12-02 — Geen robotstem meer, en alleen de verhalen praten
+
+**Besluit van de eigenaar.** Nergens in de app nog de stem van de telefoon. En voortaan praten
+alleen de ontdekreizen en de verhaalreizen; de spellen, de voorpagina en het ouderscherm zijn stil.
+Twee redenen, allebei van de eigenaar: een kind moet niet altijd van geluid afhankelijk zijn, en elke
+opgenomen zin kost geld bij ElevenLabs. Regel 6 in `CLAUDE.md` is daarop aangepast.
+
+**Wat er gebouwd is.** Eén schakelaar, in `src/platform/voice.ts`: `SPEAKING_PAGES` is de lijst
+van de elf pagina's die mogen praten (vier ontdekreizen, zeven verhalen), en `say()` en
+`sayRecorded()` doen op elke andere pagina niets, wat een spel ook vraagt. Een test houdt die lijst
+gelijk aan de rijen `ontdekreis` en `verhaal` in de catalogus, en het veld `speaks` staat nu alleen
+bij die elf aan. De terugval op de telefoonstem is weg uit `voice.ts`, uit Letterbos' eigen
+`speech.ts` en uit de radio van Cloudhopper; een test zoekt in heel `src/` naar `speechSynthesis`
+en vindt niets. Een zin zonder opname is nu stilte, en `noteMiss()` noteert hem voor
+`npm run voicecheck`.
+
+De knop met Suri in de hoek (`src/hub/guidebtn.ts`, in 34 pagina's) zei de laatste zin nog eens.
+Op een stille pagina doet hij dat nu in een tekstwolkje naast hem, een paar seconden lang, want een
+knop die niets doet is regel 7. Letterbos laat de luidspreker op het plaatje en de knop *Hoor het
+woord* weg zolang de pagina stil is, en de ondertitel zegt nu *Kijk naar het plaatje, en bouw het
+woord.*
+
+`scripts/voice.mjs` leest alleen nog de bronbestanden die de elf pratende pagina's echt gebruiken
+(esbuild zegt welke). Wat er op 5 december nog opgenomen moet worden zakt daarmee van ongeveer 230
+Engelse en 1790 Nederlandse regels naar 74 Engelse (4387 tekens) en 18 Nederlandse (530 tekens):
+de diernamen, de woorden van Letterbos en de zinnen van het Planetarium horen bij spellen.
+
+**Wat dit nog níét is.** Een stil spel is nog geen spel dat zonder stem te begrijpen is. Alleen
+Stroomkring gebruikt de hand die het voordoet (`src/platform/coach.ts`); de andere spellen leunden
+op Suri die de opdracht zei. Voor een kind dat nog niet leest moet elk spel één voor één worden
+nagelopen en waar nodig een gebaar krijgen in plaats van een zin. Rijmbos is het lastigste: rijmen
+is horen. De opnames van spellen die al gemaakt zijn blijven voorlopig in `public/voice/` staan en
+gaan dus mee in de app, zonder dat iemand ze hoort; opruimen maakt de app kleiner.

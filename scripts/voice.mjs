@@ -31,6 +31,7 @@ import { build } from 'esbuild';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const API = 'https://api.elevenlabs.io';
 const MANIFEST = 'public/voice/clips.json';
@@ -97,62 +98,45 @@ async function lineKeyFn() {
   const dir = mkdtempSync(join(tmpdir(), 'suri-voice-'));
   const file = join(dir, 'voicekey.mjs');
   await build({ entryPoints: ['src/platform/voicekey.ts'], bundle: true, format: 'esm', outfile: file, logLevel: 'warning' });
-  const mod = await import(file);
+  const mod = await import(pathToFileURL(file).href);
   rmSync(dir, { recursive: true, force: true });
   return mod;
 }
 
 /**
- * Letterbos' own material: its words, and its sentences whole and word by word - which are data
- * rather than sentences in the source, so the parser above never sees them.
+ * The source files the speaking pages are built from, and nothing else.
+ *
+ * Since the owner's decision of 2026-12-02 only the discovery journeys and the stories speak
+ * (`SPEAKING_PAGES` in `src/platform/voice.ts`); a game is quiet whatever it asks for, so a line
+ * that only a game says is credit spent on silence. Each speaking page is bundled once to see which
+ * files it pulls in, and only those files are read for lines. That is also why Letterbos' words,
+ * the planet rows and the 3737 animal names are no longer on the list: all three belong to games.
  */
-async function letterbos() {
-  const dir = mkdtempSync(join(tmpdir(), 'suri-letters-'));
-  const file = join(dir, 'letters.mjs');
-  await build({
-    stdin: { contents: "export * from './src/games/letters/words.ts'; export * from './src/games/letters/phonics.ts'; export { rowSentence, rowsFor } from './src/games/orbit/words.ts'; export { EXPLORE_WORLDS } from './src/games/orbit/bodies.ts';", resolveDir: process.cwd(), loader: 'ts' },
-    bundle: true, format: 'esm', outfile: file, logLevel: 'warning',
-  });
-  const L = await import(file);
-  rmSync(dir, { recursive: true, force: true });
-  const animals = JSON.parse(readFileSync('public/animals/animals.json', 'utf8')).species;
-  // Planetarium says a row of its table as a sentence it builds from the number; the sentences
-  // are not literals in the source, so they are built here the same way (src/games/orbit/words.ts)
-  const planets = L.EXPLORE_WORLDS.flatMap(b => L.rowsFor(b).map(r => L.rowSentence(b, r, LANG === 'nl')));
-  // and in English once more in US measurements, for the rows that carry one (src/util/units.ts)
-  const planetsUs = LANG === 'en' ? L.EXPLORE_WORLDS.flatMap(b => L.rowsFor(b).map(r => L.rowSentence(b, r, false, true))) : [];
-  if (LANG === 'en') {
-    // the Dutch words and sounds stay Dutch in the English app; only the talk around them changes
-    return [
-      ...Array.from({ length: 12 }, (_, i) => `Find ${i + 1} fossils first.`),
-      ...planets,
-      ...planetsUs,
-      // last, so that if the credit runs out it is the animal names that wait
-      ...animals.map(x => x.e),
-    ];
+async function speakingFiles() {
+  const dir = mkdtempSync(join(tmpdir(), 'suri-pages-'));
+  const file = join(dir, 'voice.mjs');
+  await build({ entryPoints: ['src/platform/voice.ts'], bundle: true, format: 'esm', outfile: file, logLevel: 'warning' });
+  const { SPEAKING_PAGES } = await import(pathToFileURL(file).href);
+  const files = new Set();
+  for (const page of SPEAKING_PAGES) {
+    const html = readFileSync(`${page}.html`, 'utf8');
+    const entry = /<script[^>]*src="\/?([^"]+\.ts)"/.exec(html)?.[1];
+    if (!entry) throw new Error(`${page}.html has no script entry`);
+    const res = await build({ entryPoints: [entry], bundle: true, write: false, metafile: true, format: 'esm', outdir: dir, logLevel: 'silent', loader: { '.woff': 'empty', '.woff2': 'empty', '.css': 'empty' } });
+    for (const input of Object.keys(res.metafile.inputs)) if (input.startsWith('src/') && input.endsWith('.ts')) files.add(join(input));
   }
-  return [
-    ...L.WORDS.map(w => w.w),
-    ...L.LADDERS.flat(),
-    ...L.SENTENCES.map(x => x.nl.join(' ')),
-    ...L.SENTENCE_WORDS,
-    // no loose sounds ("mmm", "de aa van maan"): Letterbos says only whole words now
-    // lines that carry a number, said with every number they can carry
-    ...Array.from({ length: 12 }, (_, i) => `Vind eerst ${i + 1} fossielen.`),
-    ...planets,
-    // the Animal Book says an animal's name as the heading of its page: all 3737 of them
-    ...animals.map(x => x.n),
-  ];
+  rmSync(dir, { recursive: true, force: true });
+  return files;
 }
 
 /** Every Dutch sentence in the source. */
-function harvest(extra = []) {
+function harvest(only, extra = []) {
   const files = [];
   const walk = d => {
     for (const f of readdirSync(d)) {
       const p = join(d, f);
       if (statSync(p).isDirectory()) walk(p);
-      else if (p.endsWith('.ts')) files.push(p);
+      else if (p.endsWith('.ts') && only.has(p)) files.push(p);
     }
   };
   walk('src');
@@ -286,7 +270,7 @@ async function sample(ids) {
 
 async function render(voice, dry) {
   const { lineKey } = await lineKeyFn();
-  const all = harvest(await letterbos());
+  const all = harvest(await speakingFiles());
   const raw = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : {};
   // before 2026-10-01 the manifest held one voice for both languages, as a string
   const voicesNow = typeof raw._voice === 'object' && raw._voice ? raw._voice : { nl: raw._voice, en: raw._voice };
@@ -315,7 +299,7 @@ async function render(voice, dry) {
   const otherRows = (raw[other] ?? []).map(c => ({ ...c, voice: c.voice ?? voicesNow[other], model: c.model ?? raw._model }));
   const sorted = () => rows.slice().sort((a, b) => a.id.localeCompare(b.id));
   const save = () => writeFileSync(MANIFEST, JSON.stringify({
-    _: 'Recorded lines, rendered by scripts/voice.mjs. Filed under lineKey() of their words; a line not in here falls back to the device voice. See docs/voice.md.',
+    _: 'Recorded lines, rendered by scripts/voice.mjs. Filed under lineKey() of their words; a line not in here is not said. See docs/voice.md.',
     _voice: { ...voicesNow, [LANG]: voice }, _model: MODEL,
     nl: LANG === 'nl' ? sorted() : otherRows,
     en: LANG === 'en' ? sorted() : otherRows,
@@ -349,7 +333,7 @@ const [cmd, ...rest] = process.argv.slice(2).filter((a, i, all) => !a.startsWith
 if (cmd === 'voices') await voices();
 else if (cmd === 'sample' && rest.length) await sample(rest);
 else if (cmd === 'render' && rest[0]) await render(rest[0], process.argv.includes('--dry'));
-else if (cmd === 'lines') for (const l of harvest(await letterbos())) console.log(l);
+else if (cmd === 'lines') for (const l of harvest(await speakingFiles())) console.log(l);
 else {
   console.log('node scripts/voice.mjs voices | sample <voiceId>... | render <voiceId> [--dry] | lines');
   process.exit(cmd ? 1 : 0);

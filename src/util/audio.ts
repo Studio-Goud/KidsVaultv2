@@ -1,7 +1,7 @@
 import { save } from './storage';
 import { withSamples } from '../platform/samples';
 import { radioKey, radioWords } from '../platform/voicekey';
-import { clearNowPlaying, noteMiss, stopSpeaking, useAudioContext } from '../platform/voice';
+import { clearNowPlaying, noteMiss, speaksHere, stopSpeaking, useAudioContext } from '../platform/voice';
 import { feel } from '../platform/feel';
 
 /**
@@ -446,22 +446,7 @@ export class Radio {
       }));
     } catch { return null; }
   }
-  private voices: Record<Speaker, SpeechSynthesisVoice | null> = { tower: null, pilot: null };
   private static: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
-
-  private pickVoices(): void {
-    if (this.voices.tower || !('speechSynthesis' in window)) return;
-    const all = speechSynthesis.getVoices().filter(v => /^en(-|_)/i.test(v.lang));
-    if (!all.length) return;
-    // prefer the most natural voices the device offers (neural / premium / enhanced / Siri / Google)
-    const score = (v: SpeechSynthesisVoice): number =>
-      (/natural|neural|premium|enhanced|siri/i.test(v.name) ? 40 : 0) + (/google/i.test(v.name) ? 20 : 0) + (v.localService ? 5 : 0) + (/en-(US|GB)/i.test(v.lang) ? 10 : 0) - (/compact|espeak/i.test(v.name) ? 30 : 0);
-    const ranked = all.slice().sort((x, y) => score(y) - score(x));
-    const male = ranked.find(v => /guy|davis|daniel|george|ryan|alex|fred|tom|james|christopher|eric|brian|male/i.test(v.name));
-    const female = ranked.find(v => /aria|jenny|samantha|sonia|libby|zira|karen|moira|female|emma|olivia/i.test(v.name));
-    this.voices.tower = female ?? ranked[0];
-    this.voices.pilot = male ?? ranked.find(v => v !== this.voices.tower) ?? ranked[0];
-  }
 
   callsign(type: { callsign: string }, planeId: number): string {
     const num = ((planeId * 37) % 900) + 100;
@@ -470,7 +455,8 @@ export class Radio {
   }
 
   say(text: string, opts: { urgent?: boolean; who?: Speaker } = {}): void {
-    if (!save.radio || !save.sound) return;
+    // the radio is a voice, and since 2026-12-02 only the stories speak (src/platform/voice.ts)
+    if (!save.radio || !save.sound || !speaksHere()) return;
     this.loadRecorded();
     const urgent = !!opts.urgent, who = opts.who ?? 'tower';
     if (!urgent && this.queue.length >= 2) return; // no pile-up of chatter
@@ -517,10 +503,10 @@ export class Radio {
 
   private playItem(item: RadioItem, done: () => void): void {
     const files = this.piecesFor(item.who, item.text);
-    if (!files || !ctx || !master) { noteMiss(`[radio ${item.who}] ${item.text}`); this.speakSynth(item, done); return; }
+    if (!files || !ctx || !master) { noteMiss(`[radio ${item.who}] ${item.text}`); done(); return; }
     void this.buffersFor(files).then(parts => {
       if (!this.speaking) return;
-      if (!parts || !ctx || !master) { this.speakSynth(item, done); return; }
+      if (!parts || !ctx || !master) { done(); return; }
       // the band a VHF radio passes, roughly 300 Hz to 3 kHz, is what makes it sound like one
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 320;
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
@@ -539,25 +525,10 @@ export class Radio {
     });
   }
 
-  /** The old radio: the device's own English voices. Only for a call with a piece nobody recorded. */
-  private speakSynth(item: RadioItem, done: () => void): void {
-    if (!('speechSynthesis' in window)) { done(); return; }
-    this.pickVoices();
-    const u = new SpeechSynthesisUtterance(item.text);
-    const v = this.voices[item.who];
-    u.lang = v?.lang ?? 'en-US';
-    // natural pace, no pitch shifting: pitch tricks are what makes TTS sound robotic
-    u.rate = item.who === 'pilot' ? 1.02 : 1.06; u.pitch = 1.0; u.volume = item.who === 'pilot' ? 0.7 : 0.8;
-    if (v) u.voice = v;
-    u.onend = done; u.onerror = done;
-    try { speechSynthesis.speak(u); } catch { done(); }
-  }
-
   stop(): void {
     this.queue = [];
     for (const s of this.playing) { try { s.stop(); } catch { /* already over */ } }
     this.playing = [];
-    try { speechSynthesis.cancel(); } catch { /* ok */ }
     this.speaking = false; this.staticOn(false);
   }
 }
@@ -573,4 +544,3 @@ export const runwayCallout = (headingRad: number): string => {
   return String(num).padStart(2, '0').split('').map(d => ['zero', 'one', 'two', 'tree', 'four', 'five', 'six', 'seven', 'eight', 'niner'][+d]).join(' ');
 };
 
-if ('speechSynthesis' in window) { try { speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); speechSynthesis.getVoices(); } catch { /* ok */ } }

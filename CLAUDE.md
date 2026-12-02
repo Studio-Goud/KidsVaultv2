@@ -28,8 +28,12 @@ is also the app. English and Dutch throughout, Dutch written first.
    `docs/claims.md` is the list of everything that would need checking.
 5. **Every number says where it comes from.** Where a figure is research, name the source; where
    it is a product decision, say so in the same breath. `src/platform/session.ts` is the model.
-6. **Audio-first.** Anything that matters is said out loud, because a four-year-old cannot read.
-   The guide in the corner repeats it on tap, as often as a child asks.
+6. **Games work without a voice; only the stories speak.** The owner's decision of 2026-12-02:
+   no device voice anywhere, and only the discovery journeys and the stories speak, in recorded
+   voices (`SPEAKING_PAGES` in `src/platform/voice.ts`). A game has to be playable by a child who
+   cannot read and hears nothing: show it with pictures, gestures and the hand from
+   `src/platform/coach.ts`, not with a sentence. Tapping Suri in the corner of a game shows the
+   line in a bubble.
 7. **A setting a parent changes must change something.** A control that writes a value nothing
    reads is a lie on the screen, and this project has shipped two of those already.
 
@@ -38,7 +42,7 @@ is also the app. English and Dutch throughout, Dutch written first.
 TypeScript + Vite, **canvas 2D only**, no engine and no UI framework. One bundle per page, wired
 in `vite.config.ts`. Capacitor 7 wraps it for iOS and Android. One runtime dependency
 (`@fontsource/nunito`). Everything is drawn in code: no sprite sheets. Sound is synthesised in
-code first; since 2026-09-23 the voice (Ruth in Dutch; in English George until 2026-11-05 and Matilda since, both on ElevenLabs' v3 model) and every sound effect in `src/platform/sfxspec.ts` are also rendered once by
+code first; since 2026-09-23 the voice (since 2026-12-02 only on the speaking pages) (Ruth in Dutch; in English George until 2026-11-05 and Matilda since, both on ElevenLabs' v3 model) and every sound effect in `src/platform/sfxspec.ts` are also rendered once by
 ElevenLabs on the build machine and shipped as files (`npm run voice`, `npm run sfx`), with the
 device voice and the synthesised sound underneath as the fallback. The phone never calls ElevenLabs.
 Change a Dutch line or an effect's prompt and run the script again, or it falls back.

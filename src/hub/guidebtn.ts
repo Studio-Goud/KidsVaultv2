@@ -9,9 +9,13 @@
  * It is the same button in every game, in the same place, at the same size - like the way home -
  * so it is learnt once and never again. It is deliberately not a help menu, not a hint system and
  * not a progress marker: it says the line again, and that is all it does.
+ *
+ * On a page that does not speak - every game, since the owner's decision of 2026-12-02 - "saying it
+ * again" is a speech bubble beside him with the line written in it, for a few seconds. A tap that
+ * did nothing would be a button that lies (rule 7); a bubble is something a parent can read out.
  */
 import { drawGuide } from '../platform/guide';
-import { say } from '../platform/voice';
+import { say, speaksHere } from '../platform/voice';
 import { NL } from '../util/lang';
 
 export function addGuideButton(opts: { line: () => string }): void {
@@ -33,11 +37,25 @@ export function addGuideButton(opts: { line: () => string }): void {
   /** he talks for a moment when tapped, so it is clear the tap did something */
   let talkUntil = 0;
 
+  const bubble = document.createElement('div');
+  bubble.className = 'guidebubble';
+  bubble.setAttribute('role', 'status');
+  document.body.appendChild(bubble);
+  let bubbleTimer = 0;
+  const show = (line: string): void => {
+    bubble.textContent = line;
+    bubble.classList.add('on');
+    clearTimeout(bubbleTimer);
+    // long enough for a grown-up to read it out: about a third of a second a word, five at least
+    bubbleTimer = window.setTimeout(() => bubble.classList.remove('on'), Math.max(5000, line.split(' ').length * 330));
+  };
+
   b.addEventListener('click', e => {
     e.preventDefault();
     const line = opts.line();
     if (!line) return;
-    say(null, line);
+    if (speaksHere()) say(null, line);
+    else show(line);
     talkUntil = performance.now() + 1400;
   });
 
