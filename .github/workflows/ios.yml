@@ -71,9 +71,19 @@ jobs:
           # from Notepad brings Windows line ends, and some forms join the lines into one; so the key
           # is rebuilt from its body: header, the base64 in lines of 64, footer, which is what
           # xcodebuild reads.
+          export LC_ALL=C
           printf '%s' "$KEY_BASE64" | tr -d '\r' > "$raw"
           if ! grep -q 'BEGIN PRIVATE KEY' "$raw"; then
-            tr -d '[:space:]' < "$raw" | base64 --decode > "$raw.dec" 2>/dev/null && mv "$raw.dec" "$raw" || true
+            # Without the header it is either the whole file in base64, or only the middle of the
+            # file (the lines of letters and digits), which is the key itself. Decode it: if that
+            # gives the file, use the file; otherwise the paste was the middle, and it is used as is.
+            tr -d '[:space:]' < "$raw" > "$raw.b64"
+            if base64 --decode < "$raw.b64" > "$raw.dec" 2>/dev/null && grep -q 'BEGIN PRIVATE KEY' "$raw.dec"; then
+              mv "$raw.dec" "$raw"
+            else
+              mv "$raw.b64" "$raw"
+            fi
+            rm -f "$raw.b64" "$raw.dec"
           fi
           body=$(sed -e 's/-----BEGIN PRIVATE KEY-----//' -e 's/-----END PRIVATE KEY-----//' "$raw" | tr -d '[:space:]')
           { echo '-----BEGIN PRIVATE KEY-----'; printf '%s\n' "$body" | fold -w 64; echo '-----END PRIVATE KEY-----'; } > "$key"
@@ -82,7 +92,7 @@ jobs:
           # characters and is an EC key on P-256.
           if ! openssl pkey -in "$key" -noout 2>/dev/null; then
             grep -q 'BEGIN PRIVATE KEY' <<< "$KEY_BASE64" && h=yes || h=no
-            echo "::error::APPLE_API_KEY_BASE64 is not a readable .p8 key (header found: $h; body ${#body} characters, a key from Apple has about 200). Open AuthKey_….p8 in a text editor, copy everything from -----BEGIN PRIVATE KEY----- to -----END PRIVATE KEY-----, and paste it as the secret again."
+            echo "::error::APPLE_API_KEY_BASE64 is not a readable .p8 key (header found: $h; body ${#body} characters, a key from Apple has about 200). Open AuthKey_….p8 in a text editor, copy everything from -----BEGIN PRIVATE KEY----- to -----END PRIVATE KEY-----, and paste it as the secret again. If it still fails, the key may have been revoked in App Store Connect or the file may be another one: make a new key."
             exit 1
           fi
           echo "Key read: $(openssl pkey -in "$key" -noout -text 2>/dev/null | grep -m1 -o 'ASN1 OID: [a-z0-9]*' || echo 'private key')"
