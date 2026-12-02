@@ -73,6 +73,10 @@ Concreet te toetsen rijen, met wat erachter zit:
 | Postbode Suri | nummers lezen op deuren, de volgorde in een straat, even en oneven, doortellen vanaf de buren | geen bron; mijn inschatting |
 | Van cel tot mens | luisteren naar een verhaal, goed kijken, hoe kleine veranderingen over heel lange tijd optellen | geen bron; mijn inschatting |
 | De tijd van de dino's | luisteren, hoe lang geleden lang geleden is, diepere grond is oudere grond | geen bron; mijn inschatting. De leeftijden zijn de gangbare afgeronde per dier |
+| Marsrover | vooruit denken, stappen in volgorde zetten, links en rechts vanuit de rover | geen bron; mijn inschatting. Het lijkt op wat met een bee-bot gedaan wordt, maar dat is geen meting |
+| Kralenketting | een patroon zien en voortzetten, op kleur, vorm en grootte | geen bron; mijn inschatting |
+| Legpuzzel | een deel in een geheel passen op vorm en plaatje, een stukje in gedachten draaien | geen bron; mijn inschatting |
+| Vormpuzzel | een vorm zien in een vorm, een vorm in gedachten draaien | geen bron; mijn inschatting |
 
 Twintig van de zesentwintig staan op "mijn inschatting" (dat waren er twaalf van de achttien; hier stond eerder "elf", wat een telfout was). Dat is de grootste open post in dit document.
 

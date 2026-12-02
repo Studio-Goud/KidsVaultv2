@@ -48,6 +48,7 @@ export default defineConfig({
         liedje: resolve(__dirname, 'liedje.html'),
         knikkerbaan: resolve(__dirname, 'knikkerbaan.html'),
         schaduw: resolve(__dirname, 'schaduw.html'),
+        legpuzzel: resolve(__dirname, 'legpuzzel.html'),
         vormpuzzel: resolve(__dirname, 'vormpuzzel.html'),
         kralen: resolve(__dirname, 'kralen.html'),
         marsrover: resolve(__dirname, 'marsrover.html'),

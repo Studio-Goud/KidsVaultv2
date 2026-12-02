@@ -151,6 +151,15 @@ export const CATALOG: Entry[] = [
     reads: false, speaks: false, free: false,
   },
   {
+    id: 'legpuzzel', kind: 'spel', title: "Jigsaw", titleNl: "Legpuzzel",
+    line: "Drag the pieces into place and watch the picture come to life.",
+    lineNl: "Sleep de stukjes op hun plek en kijk hoe het plaatje tot leven komt.",
+    practises: "Fitting a part into a whole by its shape and what is on it, and turning a piece in your head",
+    practisesNl: "Een deel in een geheel passen op vorm en plaatje, en een stukje in je hoofd draaien",
+    from: 2, to: 8, domains: ['vormen'], nature: 'beide', minutes: [4, 15],
+    reads: false, speaks: false, free: false,
+  },
+  {
     id: 'market', kind: 'spel', title: 'Market Day', titleNl: 'Marktdag',
     line: 'Fill the basket with exactly what they asked for, share fairly, and ring the bell.',
     lineNl: 'Vul de mand met precies wat ze vroegen, deel eerlijk, en bel.',

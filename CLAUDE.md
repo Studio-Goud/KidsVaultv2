@@ -11,7 +11,7 @@ A hub of small things for children of two to eight, sold to parents as one purch
 language of the stores and the default on a phone that is not Dutch; the app speaks both, and in
 code the Dutch is still written first, because the voice pipeline and every spoken line start
 from it.
-Thirty-six entries: twenty-five games, four discovery journeys and seven story journeys. One guide, a meerkat called Suri, who
+Forty entries: twenty-nine games, four discovery journeys and seven story journeys. One guide, a meerkat called Suri, who
 is also the app. English and Dutch throughout, Dutch written first.
 
 ## The rules that are not negotiable
@@ -65,8 +65,8 @@ Three gates, all of which must be green before a commit claims to be finished:
 
 ```
 npx tsc --noEmit        # types
-npm test                # 1876 checks, no browser, tests/run.mjs
-npm run audit           # 49 screens x 5 screen shapes in a real browser, 0 faults
+npm test                # about 2100 checks, no browser, tests/run.mjs
+npm run audit           # every page x 5 screen shapes in a real browser, 0 faults
 ```
 
 `npm run audit` is the one that catches what unit tests cannot: two things drawn in the same
