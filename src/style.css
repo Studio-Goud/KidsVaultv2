@@ -123,6 +123,15 @@ canvas.full { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
 /* a quiet link-style button for inside a light card */
 .btn.quiet { background: transparent; color: var(--ink); opacity: .62; box-shadow: none; font-size: 14px; font-weight: 800; padding: 10px 14px; }
 .btn.quiet:hover { opacity: .9; }
+/* the one button that cannot be undone: red, and only ever on a screen that asks twice */
+.btn.danger { background: linear-gradient(180deg, #e2574c, #c43d33); color: #fff; box-shadow: 0 8px 18px rgba(150, 30, 20, 0.25); }
+/* the grown-up's sum when the code is forgotten: big enough to read at arm's length */
+.sumq { margin: 10px 0 6px; font-size: 30px; font-weight: 900; color: var(--ink); letter-spacing: .02em; }
+input.sum {
+  width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 14px; border-radius: 14px;
+  border: 2px solid #cfdceb; font: inherit; font-size: 24px; font-weight: 900; text-align: center; color: var(--ink);
+}
+input.sum:focus { outline: none; border-color: #3d8fd1; }
 .btn.mint { background: linear-gradient(180deg, #6fe0b8, #43c592); box-shadow: 0 10px 24px rgba(67, 197, 146, 0.4), inset 0 1px 0 rgba(255,255,255,0.45); }
 .btn.gold { background: linear-gradient(180deg, #ffd977, #f0ab2e); color: #4a2f00; box-shadow: 0 10px 24px rgba(240, 171, 46, 0.4), inset 0 1px 0 rgba(255,255,255,0.5); }
 .btn.gold { display: flex; align-items: center; justify-content: center; gap: 8px; }

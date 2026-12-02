@@ -199,6 +199,19 @@ export function writeSave(data: SaveData): void {
 }
 
 export const save: SaveData = loadSave();
+
+/**
+ * Everything this app keeps on the phone, gone: children, times, progress, the code, the choices.
+ *
+ * For a parent who hands the phone on, or who simply wants it gone; the privacy page promises that
+ * nothing about a child leaves the phone, and this is the other half of that promise. The one
+ * purchase is not here to wipe: it lives with Apple, and the app asks the App Store again when it
+ * starts (src/platform/store.ts).
+ */
+export function eraseAll(): void {
+  try { localStorage.removeItem(KEY); localStorage.removeItem(LEGACY_KEY); } catch { /* private mode */ }
+  try { sessionStorage.clear(); } catch { /* private mode */ }
+}
 export const persist = (): void => writeSave(save);
 
 export function levelProgress(id: string): LevelProgress {

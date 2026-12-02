@@ -11,7 +11,7 @@ import { cleanGate, needsSetup, setPin, tryPin, waitingFor, type GateState } fro
 import { QUESTIONS, domainsWithCounts } from './faq';
 import { NL, T } from '../util/lang';
 import { phoneLocales, unitsFor } from '../util/units';
-import { persist, save } from '../util/storage';
+import { eraseAll, persist, save } from '../util/storage';
 import { uiSound } from '../platform/uisfx';
 import { forgetLine, speakLine } from '../platform/voice';
 import { buy, canBuy, owned, price, refresh, restore, whenOwnedChanges } from '../platform/store';
@@ -160,10 +160,73 @@ function askForCode(): void {
   show(
     panel(T('For grown-ups', 'Voor ouders'),
       el('p', 'note', T('Type the four-digit code you chose.', 'Typ de code van vier cijfers die je hebt gekozen.')),
-      boxes, bad),
+      boxes, bad,
+      button(T('Forgot the code?', 'Code vergeten?'), 'quiet', () => forgotCode())),
     faqLink(askForCode),
     homeLink(),
   );
+}
+
+/**
+ * A grown-up who forgot the code.
+ *
+ * Before this there was no way back in: the code is on this phone only, so nobody can send a new
+ * one, and a parent locked out of their own settings could only delete the app. Instead a sum that
+ * a child of two to eight cannot do in their head and has to read to know about: a two-digit number
+ * times a one-digit one. That is the same kind of question Apple's own parental gates ask, and it
+ * guards what the code guards, no more: the code is "not a safe", the panel below it says so. Right
+ * answer: choose a new code. Wrong answer: a new sum, with no count of tries to game.
+ */
+function forgotCode(): void {
+  const a = 12 + Math.floor(Math.random() * 78);
+  const b = 3 + Math.floor(Math.random() * 7);
+  const input = el('input', 'sum');
+  input.type = 'text';
+  input.inputMode = 'numeric';
+  input.autocomplete = 'off';
+  input.setAttribute('aria-label', T('Answer', 'Antwoord'));
+  const bad = el('p', 'bad');
+  const check = (): void => {
+    if (Number(input.value.trim()) === a * b) { chooseCode(); return; }
+    bad.textContent = T('That is not it. Here is another one.', 'Dat klopt niet. Hier is een andere.');
+    setTimeout(forgotCode, 1200);
+  };
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  show(
+    panel(T('Forgot the code?', 'Code vergeten?'),
+      el('p', 'note', T(
+        'Then choose a new one. First a sum, so that it is a grown-up doing it:',
+        'Kies dan een nieuwe. Eerst een som, zodat het een volwassene is die dat doet:')),
+      el('p', 'sumq', `${a} × ${b} =`),
+      input, bad,
+      button(T('Next', 'Verder'), 'mint', check)),
+    homeLink(),
+  );
+  requestAnimationFrame(() => input.focus());
+}
+
+/**
+ * Everything gone, after asking twice. The second screen exists because the button sits among the
+ * everyday settings and a thumb can land on it; the words on it say exactly what is lost.
+ */
+function erasePanel(): HTMLElement {
+  return panel(T('Erase everything', 'Alles wissen'),
+    el('p', 'note quiet', T(
+      'Removes the children, their times, all progress and the code from this phone. The purchase stays: it is kept by Apple and comes back by itself.',
+      'Haalt de kinderen, hun tijden, alle voortgang en de code van deze telefoon. De aankoop blijft: die bewaart Apple, en hij komt vanzelf terug.')),
+    button(T('Erase everything', 'Alles wissen'), 'secondary', () => {
+      show(
+        panel(T('Erase everything?', 'Alles wissen?'),
+          el('p', 'note', T(
+            'The children, their times, all progress and the code. This cannot be undone.',
+            'De kinderen, hun tijden, alle voortgang en de code. Dit kan niet ongedaan worden gemaakt.')),
+          button(T('Yes, erase everything', 'Ja, alles wissen'), 'danger', () => {
+            eraseAll();
+            location.href = './index.html';
+          }),
+          button(T('No, go back', 'Nee, terug'), 'secondary', () => overview())),
+      );
+    }));
 }
 
 function chooseCode(): void {
@@ -260,6 +323,7 @@ function overview(): void {
       // the old code stays until the new one is chosen: wiping it first left the door open to
       // whoever picked up the phone next
       button(T('Change the code', 'Code wijzigen'), 'secondary', () => chooseCode())),
+    erasePanel(),
     faqLink(overview),
     homeLink(),
   );

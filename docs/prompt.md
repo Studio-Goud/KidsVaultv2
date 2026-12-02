@@ -109,81 +109,64 @@ gekeken. De aankoop van €4,99 is gebouwd maar nog niet met een echte aankoop b
 
 ## Wat er als eerste aan de beurt is
 
-Op volgorde van wat het meeste oplevert per uur werk. Werk van boven naar beneden, tenzij de
-gebruiker anders zegt.
+Bijgewerkt op 2026-12-02, aan het eind van een lange sessie die de app van "ligt op de plank" naar
+TestFlight bracht. Begin een nieuwe sessie hier; alles wat daarvoor gebeurde staat in
+`docs/decisions.md` (4 november tot 2 december) en hoeft niet opnieuw uitgezocht.
 
-### 1. De kloof bij twee en drie jaar
+**Waar het staat.** De app staat in App Store Connect als *Suri: Kids Games & Stories* (app-ID
+6841910049, bundle `com.studiogoud.suri`), build 106 staat in TestFlight. `.github/workflows/ios.yml`
+bouwt, tekent en uploadt; de eigenaar start hem met *Run workflow* (een sessie mag dat niet zelf).
+Alle 36 dingen zijn op 5 november door een kind-achtige speelcontrole gegaan en gerepareerd. De
+voorpagina is acht soort-tegels. Engels is Amerikaans gespeld, met een keuze voor Amerikaanse maten.
+Zes dingen zijn gratis, de rest gaat open met één aankoop van €4,99 (`native/suri-store`, StoreKit 2).
 
-Van de zesendertig dingen passen er acht bij een tweejarige, en alle vier hebben een eenvoudige
-vorm. De eenvoudige vorm uit `src/platform/who.ts` is hetzelfde spel met de regels eruit, niet een
-kleiner spel.
+### 1. De eerste echte bouw met de aankoop
 
-Opgraving: zacht gesteente, alleen de kwast, geen vraag. Klankhuis: alleen de negen staven, groter,
-zonder niveaus en sequencer. Getijdenpoel: één regel (kleur) die nooit wisselt, één dier tegelijk,
-niets dat wegdrijft en niets te verliezen. Dierenboek: bladeren zonder toetsenbord. Sinds 2026-10-02 zijn er vier dingen die voor twee gemaakt zijn (Kiekeboe, Vingerverf,
-Trommelkring, Liedjesmaker), en dat was wat de kloof nodig had.
+Build 107 en later bevat de Swift van `native/suri-store`, die nog nooit gecompileerd is. Faalt de
+bouw, lees de fout met `gh api repos/Studio-Goud/KidsVaultv2/actions/jobs/<job>/logs` en repareer.
+Daarna in TestFlight: kopen (gratis in de sandbox), herstellen, en het slotje dat verdwijnt. Het
+product `com.studiogoud.suri.full` maakt de eigenaar zelf aan (docs/appstore.md).
 
-### 2. Drie ontdekreizen erbij
+### 2. Wat de eigenaar in TestFlight vindt
 
-De motor draagt ze al: `src/journey/` is af en `docs/journeys.md` beschrijft het formaat. Een
-nieuwe reis is een databestand met haltes, kleuren, foto's en een voertuig — de diepzee kostte
-geen regel motor. Gevraagd zijn: **de tijd van de dino's** (gedaan, 2026-09-26: `dino.html`), **het menselijk
-lichaam** (gedaan, 2026-09-26: `lichaam.html`) en **een fabriek**. Die laatste loopt horizontaal en dat is het enige stuk tekenwerk dat de motor nog mist
-(de as kan nu `up` of `down`).
+Hij test op een echte iPhone. Verzamel zijn punten per ronde, repareer ze samen, en laat hem dan
+één keer bouwen in plaats van per punt.
 
-Dit is waarschijnlijk het beste rendement in de hele lijst: het is het formaat dat Suri
-onderscheidt van elke andere kinderapp, en de kosten per reis zijn laag.
+### 3. Insturen voor de App Store
 
-### 3. Echt offline werken
+Winkelpagina (teksten in `docs/store.md`, Engels voorop; schermafbeeldingen in
+`docs/store/appstore/`, opnieuw maken nu de voorpagina tegels is), leeftijdsband, App Privacy *Data
+Not Collected*, notities voor de reviewer met een code. De aankoop gaat de eerste keer mee met de
+versie. Eerst China uitvinken bij de landen.
 
-Een service worker, zodat de app in een auto of een trein gewoon opengaat. De vraag staat
-letterlijk in de ouder-FAQ en het antwoord is nu eerlijk maar zwak. Voor een kinderapp is dit geen
-detail: de achterbank is de belangrijkste plek waar hij gebruikt wordt.
+### 4. De stem, na 5 december
 
-### 4. Ingesproken stem
+Het ElevenLabs-tegoed vernieuwt op 5 december 2026. Dan, in deze volgorde:
 
-De zwakste kant van een app die "audio-first" heet, is dat hij klinkt als een routeplanner.
-`src/platform/voice.ts` kiest al een opname boven de machine als die er is, en `docs/voice.md`
-beschrijft het manifest. Er hoeft dus niets aan de code te veranderen om dit te repareren — alleen
-iemand die het inspreekt.
+    npm run voice -- render XrExE9yKIg1WjnnlVkGX --lang en
+    npm run voice -- render yO6w2xlECAQRFP6pX7Hw --kbps 32
 
-**Grotendeels gedaan.** De eigenaar koos Ruth uit de ElevenLabs-bibliotheek; alle 1354 vaste
-Nederlandse regels zijn met haar ingesproken (`npm run voice`), en `npm run voicecheck` laat zien
-welke regels nog op de telefoonstem vallen. Wat overblijft: regels met getallen, tijden en namen
-die tijdens het spelen worden samengesteld. Het Engels is sinds 2026-10-01 een mannenstem, George. Zie
-`docs/voice.md`. Een regel die van woorden verandert, moet opnieuw door het script.
+`render --dry` zegt vooraf hoeveel het kost. De sleutel staat als `ELEVENLABS_API_KEY` in de
+omgeving, nooit in een bestand of in het gesprek.
 
-### 5. Afrekenen
+### 5. De Amerikaanse markt afmaken
 
-€4,99, één keer, via de App Store; zes dingen zijn altijd gratis (besluit van de eigenaar, 2026-12-02,
-dat het jaarabonnement van 2026-11-04 vervangt; zie `docs/decisions.md`). Gebouwd met StoreKit 2 in
-een eigen plug-in (`native/suri-store/`) en `src/platform/store.ts`; nog niet met een echte aankoop
-in TestFlight beproefd. Google Play Billing voor Android komt nog; tot dan is op Android alles open.
+Letterbos bouwt ook in het Engels Nederlandse woorden, en de Wereldatlas begint bij de Nederlandse
+provincies. Voor een Amerikaans kind werkt geen van beide: Engelse woorden met Engelse klanken, en
+een atlas die bij de staten begint. Tot die er zijn kunnen ze in het Engels van de plank.
 
-### 6. De App Store
+### 6. Nieuwe spellen
 
-De eigenaar heeft geen Mac en geen Android-toestel dat nog ondersteund wordt; Apple gaat dus voor.
-`.github/workflows/ios.yml` bouwt en ondertekent op een Mac van GitHub en `docs/appstore.md` zegt
-wat de eigenaar zelf moet doen (account, sleutel, vier geheimen, de winkelpagina). De bouwstraat
-heeft nog nooit gedraaid: de eerste run is de test, en de foutmelding daarvan is de volgende klus.
+Twee soort-tegels (*Bouwen en vormen*, *Ruimte en aarde*) hebben alleen betaalde dingen; een gratis
+ding in elk is het eerste wat een nieuw spel kan oplossen. Een nieuw spel volgt de brief van
+2026-10-02 in `docs/decisions.md`: model zonder browser met tests, de eenvoudige vorm uit `who.ts`
+waar het kan, `debugState()` met `buttons`, Suri in de hoek, en alles in de catalogus, de audit en
+het stemscript aangesloten.
 
-### Kleiner, maar het blijft anders liggen
+### Daarna
 
-- **`reads` in de catalogus** is niet opnieuw nagekeken sinds alles hardop praat, en staat
-  waarschijnlijk te pessimistisch. Achttien keer kijken wat er op het scherm staat dat gelezen
-  moet worden. Zie de kop van `src/platform/catalog.ts`.
-- **De 7-10-schermtijd** is van mij en niet van het NJi. Staat zo in `src/platform/session.ts` en
-  in het ouderscherm, maar het hoort onderzocht te worden.
-- **Cloudhopper draagt Suri niet**, als enige van de tweeëntwintig. De radio praat sinds 2026-09-23 wel: de toren is Ruth, de piloot een Engelse mannenstem.
-
-### Niet-code, maar wel blokkerend
-
-- **Een orthopedagoog** die `docs/claims.md` doorneemt. Zestien van de tweeëntwintig onderdelen zeggen iets
-  te oefenen op grond van mijn inschatting en niets anders.
-- **Merknaam, domein en app stores** nakijken op "Suri". Een naam die je later moet inruilen is
-  duurder dan een rename nu.
-
----
+Google Play Billing voor Android (tot dan is op Android alles open), Xcode 27 in de bouwstraat vóór
+april 2027, en een orthopedagoog die `docs/claims.md` doorneemt.
 
 ## Hoe je hier werkt
 
