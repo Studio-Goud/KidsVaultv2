@@ -47,7 +47,7 @@ const LOCK_POINT = 2.4;
 
 /** seconds from the fit to the next thing: the click, "Ja, zo past hij.", the name, a breath */
 const SOLVED_HOLD = 3.0;
-/** when the name is said, after the yes (the voice cuts off a line that is still going) */
+/** when the name takes the place of the yes in the note, so each can be read before the next */
 const NAME_AT = 1.5;
 /** radians turned per pixel dragged is this over the size of the object on screen: one swipe across it is about a half turn */
 const TURN_PER_OBJECT = 1.25;

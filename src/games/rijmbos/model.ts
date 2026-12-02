@@ -41,18 +41,24 @@ export interface Word {
 // the rows with a helper call, the script never saw them, and thirty-one of the Dutch words and
 // thirty-one of the English ones were only ever said by the phone's own voice - so when that voice
 // went (2026-12-02) most questions fell silent.
+/*
+ * Three words left this list on 2026-12-02, after the game was played as a child who cannot read:
+ * a child names the picture and listens for the rhyme, so the picture has to call up the word.
+ * The ram was a sheep, the "wand" a brick wall (a child says "muur") and the "vat" a barrel (a
+ * child says "ton"). Each family keeps three or more words without them.
+ */
 /** The Dutch list. Families of three or more that share a spelled ending, plus `kast` as a look-alike. */
 export const WORDS: Word[] = [
   { nl: 'muis', en: '', icon: 'mouse' }, { nl: 'huis', en: '', icon: 'house' }, { nl: 'luis', en: '', icon: 'bug' }, { nl: 'kruis', en: '', icon: 'cross' },
-  { nl: 'kat', en: '', icon: 'cat' }, { nl: 'mat', en: '', icon: 'mat' }, { nl: 'rat', en: '', icon: 'rat' }, { nl: 'vat', en: '', icon: 'barrel' },
+  { nl: 'kat', en: '', icon: 'cat' }, { nl: 'mat', en: '', icon: 'mat' }, { nl: 'rat', en: '', icon: 'rat' },
   { nl: 'boot', en: '', icon: 'boat' }, { nl: 'noot', en: '', icon: 'nut' }, { nl: 'sloot', en: '', icon: 'ditch' },
   { nl: 'bal', en: '', icon: 'ball' }, { nl: 'stal', en: '', icon: 'stable' }, { nl: 'kwal', en: '', icon: 'jellyfish' },
   { nl: 'sjaal', en: '', icon: 'scarf' }, { nl: 'paal', en: '', icon: 'pole' }, { nl: 'schaal', en: '', icon: 'bowl' },
   { nl: 'tak', en: '', icon: 'branch' }, { nl: 'dak', en: '', icon: 'roof' }, { nl: 'zak', en: '', icon: 'sack' },
-  { nl: 'kam', en: '', icon: 'comb' }, { nl: 'ram', en: '', icon: 'ram' }, { nl: 'lam', en: '', icon: 'lamb' }, { nl: 'jam', en: '', icon: 'jar' },
+  { nl: 'kam', en: '', icon: 'comb' }, { nl: 'lam', en: '', icon: 'lamb' }, { nl: 'jam', en: '', icon: 'jar' },
   { nl: 'rok', en: '', icon: 'skirt' }, { nl: 'bok', en: '', icon: 'goat' }, { nl: 'sok', en: '', icon: 'sock' },
   { nl: 'kip', en: '', icon: 'chicken' }, { nl: 'lip', en: '', icon: 'lips' }, { nl: 'schip', en: '', icon: 'ship' },
-  { nl: 'hand', en: '', icon: 'hand' }, { nl: 'tand', en: '', icon: 'tooth' }, { nl: 'mand', en: '', icon: 'basket' }, { nl: 'zand', en: '', icon: 'sand' }, { nl: 'wand', en: '', icon: 'wall' },
+  { nl: 'hand', en: '', icon: 'hand' }, { nl: 'tand', en: '', icon: 'tooth' }, { nl: 'mand', en: '', icon: 'basket' }, { nl: 'zand', en: '', icon: 'sand' },
   { nl: 'boek', en: '', icon: 'book' }, { nl: 'koek', en: '', icon: 'cookie' }, { nl: 'broek', en: '', icon: 'trousers' },
   { nl: 'taart', en: '', icon: 'cake' }, { nl: 'kaart', en: '', icon: 'card' }, { nl: 'staart', en: '', icon: 'tail' },
   { nl: 'maan', en: '', icon: 'moon' }, { nl: 'haan', en: '', icon: 'rooster' }, { nl: 'traan', en: '', icon: 'tear' },

@@ -358,7 +358,7 @@ export interface Level {
   id: number;
   name: string;
   nameNl: string;
-  /** one line for the card; the child hears LINE_INSTRUCTION */
+  /** one line for the card, and for Suri's bubble where the level asks for more than turning */
   line: string;
   lineNl: string;
   count: number;

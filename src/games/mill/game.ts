@@ -429,7 +429,7 @@ export class Millstream {
   private fail(why: string): void {
     this.failWhy = why;
     this.phase = 'failed'; this.phaseT = 0; this.cardPop = 0;
-    // the reason is the one line on the card that matters, so it is heard too
+    // the reason is the one line on the card that matters, so it is in Suri's bubble too
     this.say(why);
   }
 
