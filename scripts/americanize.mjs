@@ -42,7 +42,8 @@ const files = [];
 const walk = d => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (p.endsWith('.ts')) files.push(p); } };
 walk('src');
 // sound prompts are not shown to anyone, and changing one throws away its rendered sound
-for (let i = files.length - 1; i >= 0; i--) if (files[i].endsWith('sfxspec.ts')) files.splice(i, 1);
+// and Cloudhopper's radio says runways the way its recordings say them (src/util/audio.ts)
+for (let i = files.length - 1; i >= 0; i--) if (files[i].endsWith('sfxspec.ts') || files[i].endsWith('util/audio.ts')) files.splice(i, 1);
 const seen = new Map(); let lits = 0;
 for (const file of files) {
   const src = readFileSync(file, 'utf8');
