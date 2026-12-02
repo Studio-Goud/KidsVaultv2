@@ -3341,7 +3341,7 @@ const group = name => console.log(`\n${name}`);
     rhythm: 'rhythm/chimesfx', seasons: 'seasons/seasonsfx', tidepool: 'tidepool/tidesfx',
     kiekeboe: 'kiekeboe/kiekeboesfx', vingerverf: 'vingerverf/vingerverfsfx', rijmbos: 'rijmbos/rijmsfx', trommel: 'trommel/trommelsfx',
     liedje: 'liedje/liedjesfx', knikkerbaan: 'knikkerbaan/knikkersfx', schaduw: 'schaduw/schaduwsfx', postbode: 'postbode/postbodesfx',
-    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx' };
+    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx' };
   const text = g => g === 'cloudhopper' ? readFileSync('src/util/audio.ts', 'utf8')
     : g === 'ui' ? readFileSync('src/platform/uisfx.ts', 'utf8')
     : g === 'reis' || g === 'diepzee' || g === 'dino' || g === 'lichaam' ? readFileSync('src/journey/journeysfx.ts', 'utf8')

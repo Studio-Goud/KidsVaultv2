@@ -196,6 +196,15 @@ export const CATALOG: Entry[] = [
     reads: false, speaks: false, free: false,
   },
   {
+    id: 'vormpuzzel', kind: 'spel', title: "Shape Puzzle", titleNl: "Vormpuzzel",
+    line: "Fill a shape with loose pieces, like a tangram.",
+    lineNl: "Vul een vorm met losse stukken, zoals een tangram.",
+    practises: "Seeing a shape inside a shape, and turning a shape in your mind",
+    practisesNl: "Een vorm zien in een vorm, en een vorm in gedachten draaien",
+    from: 3, to: 8, domains: ['vormen'], nature: 'beide', minutes: [5, 12],
+    reads: false, speaks: false, free: false,
+  },
+  {
     id: 'rijmbos', kind: 'spel', title: 'Rhyme Wood', titleNl: 'Rijmbos',
     line: 'Animals hold up pictures. Tap the one that rhymes.',
     lineNl: 'Dieren houden plaatjes omhoog. Tik het plaatje dat rijmt.',
