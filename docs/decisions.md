@@ -1298,3 +1298,25 @@ het doel zelf; Marsrover vond het, het is in `coach.ts` hersteld.
 
 **Wat nog niet goed is.** Niemand heeft deze spellen op een telefoon gespeeld of de geluiden
 gehoord. Liggend met 24 of meer stukken liggen de stukjes van de Legpuzzel klein tot je ze oppakt.
+
+## 2026-12-03 — Vier spellen terwijl versie 1.0 bij Apple ligt
+
+Terwijl versie 1.0 in de keuring lag, vroeg de eigenaar om door te gaan met nieuwe spellen. Gekozen op
+wat de plank nog mist: meer puzzels, ruimtelijk denken en iets bouwen met de handen.
+
+| | voor | tegel | oefent |
+|---|---|---|---|
+| Schuifpuzzel | 4-8 | Bouwen en vormen | vooruit denken; de taferelen van de Legpuzzel, 2x2 tot 4x4 |
+| Spiegelvlinder | 3-8 | Bouwen en vormen | symmetrie, links-rechts en boven-onder |
+| Doolhof | 3-8 | Ruimte en aarde | een route vinden van bovenaf; gegenereerde doolhoven, sleutels, pijlen |
+| Torenbouwer | 2-8 | Bouwen en vormen | evenwicht: een zwaartepunt boven de steun, een brug, een overhang |
+
+Alle vier zijn stil, betaald, en door een eigen agent gebouwd met dezelfde brief; elk is als losse
+commit binnengekomen met een testbestand dat alleen zijn eigen tests had, omdat de andere nog in de
+maak waren. Ze gaan mee met de eerste update na de goedkeuring (versie 1.1.0); de build die bij
+Apple ligt, verandert niet.
+
+**Hoe een update gaat** (ook voor wie dit later leest): het versienummer staat in `package.json` en
+de bouwstraat neemt het over; een update moet hoger zijn dan wat in de winkel staat. De eigenaar
+bouwt, maakt in App Store Connect de nieuwe versie aan, kiest de build en stuurt hem in. Wie de
+aankoop heeft, krijgt nieuwe spellen er gratis bij.

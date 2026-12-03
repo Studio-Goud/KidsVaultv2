@@ -169,6 +169,15 @@ export const CATALOG: Entry[] = [
     reads: false, speaks: false, free: false,
   },
   {
+    id: 'toren', kind: 'spel', title: "Tower Builder", titleNl: "Torenbouwer",
+    line: "Stack wooden blocks to the flag, build a bridge and a gate, and see why a tower falls.",
+    lineNl: "Stapel houten blokken tot de vlag, bouw een brug en een poort, en zie waarom een toren valt.",
+    practises: "Balance: what holds a stack up, and building to a goal",
+    practisesNl: "Evenwicht: wat een stapel overeind houdt, en bouwen naar een doel",
+    from: 2, to: 8, domains: ['techniek', 'vormen'], nature: 'beide', minutes: [4, 12],
+    reads: false, speaks: false, free: false,
+  },
+  {
     id: 'market', kind: 'spel', title: 'Market Day', titleNl: 'Marktdag',
     line: 'Fill the basket with exactly what they asked for, share fairly, and ring the bell.',
     lineNl: 'Vul de mand met precies wat ze vroegen, deel eerlijk, en bel.',

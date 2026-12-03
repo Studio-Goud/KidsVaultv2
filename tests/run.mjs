@@ -3341,7 +3341,7 @@ const group = name => console.log(`\n${name}`);
     rhythm: 'rhythm/chimesfx', seasons: 'seasons/seasonsfx', tidepool: 'tidepool/tidesfx',
     kiekeboe: 'kiekeboe/kiekeboesfx', vingerverf: 'vingerverf/vingerverfsfx', rijmbos: 'rijmbos/rijmsfx', trommel: 'trommel/trommelsfx',
     liedje: 'liedje/liedjesfx', knikkerbaan: 'knikkerbaan/knikkersfx', schaduw: 'schaduw/schaduwsfx', postbode: 'postbode/postbodesfx',
-    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx', weegschaal: 'weegschaal/weegschaalsfx', schuif: 'schuif/schuifsfx', spiegel: 'spiegel/spiegelsfx', doolhof: 'doolhof/doolhofsfx' };
+    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx', weegschaal: 'weegschaal/weegschaalsfx', schuif: 'schuif/schuifsfx', spiegel: 'spiegel/spiegelsfx', doolhof: 'doolhof/doolhofsfx', toren: 'toren/torensfx' };
   const text = g => g === 'cloudhopper' ? readFileSync('src/util/audio.ts', 'utf8')
     : g === 'ui' ? readFileSync('src/platform/uisfx.ts', 'utf8')
     : g === 'reis' || g === 'diepzee' || g === 'dino' || g === 'lichaam' ? readFileSync('src/journey/journeysfx.ts', 'utf8')
@@ -5439,7 +5439,62 @@ const group = name => console.log(`\n${name}`);
 }
 
 // ---------------------------------------------------------------- toren
-// @@toren@@ (the toren agent puts its block here)
+{
+  const m = await bundle('src/games/toren/model.ts', 'torenmodel.mjs');
+  group('Torenbouwer - blocks that stand or tip over the edge, every level buildable');
+  const ground = () => [m.fixedBody(0, -6, 6, -1, 0)];
+  const stack = (steps) => { const b = ground(); for (const [k, x] of steps) { const d = m.drop(b, k, x); if (!d) return null; b.push(d); } return b; };
+  // one block on another: the middle over the support stands, past it falls
+  is('test_toren_block_with_centre_over_support_stands', m.analyse(stack([['cube', 0], ['cube', 0.4]])).ok, true);
+  is('test_toren_block_with_centre_on_the_edge_stands', m.analyse(stack([['cube', 0], ['cube', 0.5]])).ok, true);
+  const off = m.analyse(stack([['cube', 0], ['cube', 0.75]]));
+  is('test_toren_block_with_centre_past_support_falls', [off.ok, off.fall && off.fall.dir, off.fall && off.fall.pivot], [false, 1, 0.5]);
+  is('test_toren_fall_to_the_left_tips_left', m.analyse(stack([['cube', 0], ['cube', -0.75]])).fall.dir, -1);
+  // a stack: stable only when every part lies over what holds it
+  is('test_toren_stack_stable_when_each_part_over_its_support', m.analyse(stack([['beam', 0], ['cube', 1], ['cube', 1.25], ['cube', 1.5]])).ok, true);
+  const lean = stack([['cube', 0], ['cube', 0.5], ['cube', 1.0]]);
+  const la = m.analyse(lean);
+  is('test_toren_stack_falls_where_the_load_above_is_past_the_edge', [la.ok, la.fall.id === lean[2].id, Math.abs(la.com[lean[2].id] - 0.75) < 1e-9], [false, true, true]);
+  is('test_toren_falling_group_is_the_block_and_all_above', m.groupAbove(lean, lean[2].id).length, 2);
+  is('test_toren_nothing_rests_on_a_triangle', m.analyse(stack([['tri', 0], ['cube', 0]])).ok, false);
+  is('test_toren_block_over_nothing_finds_no_landing', m.drop([m.fixedBody(0, -6, -1, -1, 0)], 'cube', 2), null);
+  is('test_toren_drop_lands_on_the_highest_thing_under_it', stack([['cube', 0], ['beam', 0.5]])[2].y, 1);
+  is('test_toren_only_a_top_block_can_be_picked_up', (() => { const s = stack([['cube', 0], ['cube', 0]]); return [m.isFree(s, s[1]), m.isFree(s, s[2])]; })(), [false, true]);
+  // two supports: a beam over two columns stands, the columns carry it between them
+  const gate = stack([['cyl', -1.5], ['cyl', 1.5], ['long', 0]]);
+  is('test_toren_beam_on_two_columns_stands', m.analyse(gate).ok, true);
+  is('test_toren_beam_on_one_column_far_off_falls', m.analyse(stack([['cyl', 1.5], ['long', 0]])).ok, false);
+  is('test_toren_snap_rounds_to_a_quarter', [m.snapX(0.13), m.snapX(-0.37), m.snapX(1.9)], [0.25, -0.25, 2]);
+  // every level: its written solution uses only its tray, stands after each block, and meets the goal
+  for (const L of m.LEVELS) {
+    const ok = m.trayCovers(L.tray, L.solution) && L.solution.every((_, i) => { const b = m.build(L, L.solution.slice(0, i + 1)); return b && m.analyse(b).ok; });
+    const done = m.goalMet(L, m.build(L, L.solution));
+    is(`test_toren_level${L.id}_solution_stands_and_meets_the_goal`, [ok, done], [true, true]);
+    is(`test_toren_level${L.id}_empty_does_not_meet_the_goal`, m.goalMet(L, m.sceneBodies(L)), false);
+  }
+  const lv = id => m.LEVELS.find(L => L.id === id);
+  is('test_toren_level2_needs_the_triangle_on_top', m.goalMet(lv(2), m.build(lv(2), [['beam', 0], ['cube', 0], ['cube', 0], ['cyl', 0]])), false);
+  is('test_toren_bridge_short_beam_does_not_reach', m.build(lv(3), [['beam', 0]]), null);
+  is('test_toren_bridge_long_beam_off_centre_tips', m.analyse(m.build(lv(3), [['long', 3]])).ok, false);
+  is('test_toren_bridge_long_beam_on_one_pillar_is_no_bridge', m.goalMet(lv(3), m.build(lv(3), [['long', 2]])), false);
+  is('test_toren_overhang_one_plank_does_not_reach', m.goalMet(lv(4), m.build(lv(4), [['plank', 0.5]])), false);
+  is('test_toren_overhang_greedy_top_plank_falls', m.analyse(m.build(lv(4), [['plank', 0], ['plank', 1]])).ok, false);
+  is('test_toren_gate_with_a_block_in_the_path_fails', m.goalMet(lv(5), m.build(lv(5), [['cube', 0], ['cyl', -1.5], ['cyl', 1.5], ['long', 0]])), false);
+  is('test_toren_gate_without_a_roof_fails', m.goalMet(lv(5), m.build(lv(5), [['cyl', -1.5], ['cyl', 1.5]])), false);
+  is('test_toren_gate_too_low_fails', m.goalMet(lv(5), m.build(lv(5), [['cube', -1.5], ['cube', 1.5], ['long', 0]])), false);
+  // the simple form: the magnet puts every block in the middle, five of them stand and meet the goal
+  const simple = m.build(m.SIMPLE_LEVEL, m.SIMPLE_LEVEL.solution);
+  is('test_toren_simple_magnet_stacks_straight', simple.filter(b => !b.fixed).every(b => b.x === 0) && m.analyse(simple).ok, true);
+  is('test_toren_simple_goal_after_five', [m.goalMet(m.SIMPLE_LEVEL, m.build(m.SIMPLE_LEVEL, m.SIMPLE_LEVEL.solution.slice(0, 4))), m.goalMet(m.SIMPLE_LEVEL, simple)], [false, true]);
+  is('test_toren_stars_by_falls', [m.starsFor(0), m.starsFor(1), m.starsFor(2), m.starsFor(3)], [3, 2, 2, 1]);
+  const lines = Object.values(m.LINES).concat([m.SIMPLE_LEVEL, ...m.LEVELS].map(L => ({ en: L.name, nl: L.nameNl })));
+  is('test_toren_lines_have_no_exclamation_marks', lines.some(l => /!/.test(l.en + l.nl)), false);
+  is('test_toren_lines_never_say_leert', lines.some(l => /\bleer/i.test(l.nl)), false);
+  // the tray and the view fit the screen
+  const L = m.layout(390, 844 - 0, 1);
+  is('test_toren_layout_tray_above_suris_corner', L.tray.y + L.tray.h <= 844 - m.GUIDE_CORNER, true);
+  is('test_toren_view_fits_its_box', m.LEVELS.every(lev => { const v = m.viewFor(lev, L.scene); return (lev.view[1] - lev.view[0]) * v.s <= L.scene.w + 1e-6 && (lev.view[3] - lev.view[2]) * v.s <= L.scene.h + 1e-6; }), true);
+}
 
 rmSync(out, { recursive: true, force: true });
 console.log(`\n${ran - failed}/${ran} checks passed`);

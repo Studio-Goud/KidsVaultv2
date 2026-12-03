@@ -86,8 +86,10 @@ Alles hieronder is nagelopen, niet aangenomen.
 | 26 | Cloudhopper | 7-8 | luchtverkeersleiding; het oudste deel |
 
 Vier spellen zijn er op 2026-12-02 bij gekomen: **Legpuzzel** (2-8), **Vormpuzzel** (3-8),
-**Marsrover** (3-8), **Kralenketting** (3-7), **Zoek de twee** (2-7, memory) en **Weegschaal** (3-8); zie
-`docs/decisions.md` van die dag. Daarmee zijn het er tweeënveertig, eenendertig spellen.
+**Marsrover** (3-8), **Kralenketting** (3-7), **Zoek de twee** (2-7, memory) en **Weegschaal** (3-8), en op 3 december
+**Schuifpuzzel**, **Spiegelvlinder**, **Doolhof** en **Torenbouwer**; zie `docs/decisions.md`. Daarmee
+zijn het er zesenveertig, vijfendertig spellen. De laatste vier zitten nog niet in de build die bij
+Apple ligt; ze gaan mee met versie 1.1.0.
 
 Acht spellen zijn er op 2026-10-02 bij gekomen: **Kiekeboe** (2-5), **Vingerverf** (2-6),
 **Trommelkring** (2-7), **Liedjesmaker** (2-8), **Postbode Suri** (3-7), **Rijmbos** (4-7),
