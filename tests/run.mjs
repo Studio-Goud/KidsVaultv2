@@ -3341,7 +3341,7 @@ const group = name => console.log(`\n${name}`);
     rhythm: 'rhythm/chimesfx', seasons: 'seasons/seasonsfx', tidepool: 'tidepool/tidesfx',
     kiekeboe: 'kiekeboe/kiekeboesfx', vingerverf: 'vingerverf/vingerverfsfx', rijmbos: 'rijmbos/rijmsfx', trommel: 'trommel/trommelsfx',
     liedje: 'liedje/liedjesfx', knikkerbaan: 'knikkerbaan/knikkersfx', schaduw: 'schaduw/schaduwsfx', postbode: 'postbode/postbodesfx',
-    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx', weegschaal: 'weegschaal/weegschaalsfx' };
+    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx', weegschaal: 'weegschaal/weegschaalsfx', schuif: 'schuif/schuifsfx' };
   const text = g => g === 'cloudhopper' ? readFileSync('src/util/audio.ts', 'utf8')
     : g === 'ui' ? readFileSync('src/platform/uisfx.ts', 'utf8')
     : g === 'reis' || g === 'diepzee' || g === 'dino' || g === 'lichaam' ? readFileSync('src/journey/journeysfx.ts', 'utf8')
@@ -5184,7 +5184,84 @@ const group = name => console.log(`\n${name}`);
 }
 
 // ---------------------------------------------------------------- schuif
-// @@schuif@@ (the schuif agent puts its block here)
+{
+  const m = await bundle('src/games/schuif/model.ts', 'schuifmodel.mjs');
+  group('Schuifpuzzel - a sliding puzzle that always slides back');
+  const all = [...m.LEVELS, m.simpleLevel(0)];
+  const seeds = Array.from({ length: 60 }, (_, k) => 1000 + k * 7919);
+  /** every state a board of cols x rows can reach from solved, by breadth first search */
+  const reach = (cols, rows) => {
+    const start = m.solvedBoard(cols, rows), seen = new Set([start.join()]), queue = [start];
+    while (queue.length) {
+      const b = queue.pop();
+      for (const p of m.movable(b, cols, rows)) { const n = m.slide(b, cols, rows, p); const k = n.join(); if (!seen.has(k)) { seen.add(k); queue.push(n); } }
+    }
+    return seen;
+  };
+  is('test_schuif_ladder_grows_from_three_to_fifteen_tiles', [m.tileCount(m.LEVELS[0]) - 1, m.tileCount(m.LEVELS[m.LEVELS.length - 1]) - 1], [3, 15]);
+  is('test_schuif_ladder_has_the_five_grids_of_the_brief', [...new Set(m.LEVELS.map(l => `${Math.min(l.cols, l.rows)}x${Math.max(l.cols, l.rows)}`))], ['2x2', '2x3', '3x3', '3x4', '4x4']);
+  is('test_schuif_shuffle_never_shrinks_up_the_ladder', m.LEVELS.every((l, i) => i === 0 || l.shuffle >= m.LEVELS[i - 1].shuffle && m.tileCount(l) >= m.tileCount(m.LEVELS[i - 1])), true);
+  is('test_schuif_first_level_is_two_or_three_moves_away', [m.LEVELS[0].shuffle >= 2 && m.LEVELS[0].shuffle <= 3, m.simpleLevel(0).shuffle >= 2 && m.simpleLevel(0).shuffle <= 3], [true, true]);
+  is('test_schuif_simple_shape_is_four_squares_showing_what_moves', [0, 1, 7, 8].every(k => { const l = m.simpleLevel(k); return l.cols * l.rows === 4 && l.showMovable; }), true);
+  is('test_schuif_every_board_keeps_the_picture_shape', all.every(l => l.cols >= l.rows), true);
+  // shuffles
+  is('test_schuif_every_shuffle_is_solvable_by_parity', all.every(l => seeds.every(s => m.solvable(m.shuffle(l.cols, l.rows, l.shuffle, s).board, l.cols, l.rows))), true);
+  is('test_schuif_every_shuffle_is_out_of_place', all.every(l => seeds.every(s => !m.isSolved(m.shuffle(l.cols, l.rows, l.shuffle, s).board))), true);
+  is('test_schuif_every_shuffle_is_a_permutation', all.every(l => seeds.every(s => [...m.shuffle(l.cols, l.rows, l.shuffle, s).board].sort((a, b) => a - b).join() === m.solvedBoard(l.cols, l.rows).join())), true);
+  is('test_schuif_shuffle_path_slides_it_back', all.every(l => seeds.every(s => {
+    let { board, path } = m.shuffle(l.cols, l.rows, l.shuffle, s);
+    for (const p of path) { board = m.slide(board, l.cols, l.rows, p); if (!board) return false; }
+    return m.isSolved(board);
+  })), true);
+  is('test_schuif_shuffle_path_is_as_long_as_the_shuffle', m.LEVELS.every(l => m.shuffle(l.cols, l.rows, l.shuffle, 5).path.length >= l.shuffle), true);
+  {
+    // the shuffles of the small boards, checked against every board that can really be reached
+    const r22 = reach(2, 2), r32 = reach(3, 2);
+    is('test_schuif_small_shuffles_are_reachable_states', seeds.every(s => r22.has(m.shuffle(2, 2, 3, s).board.join()) && r32.has(m.shuffle(3, 2, 6, s).board.join())), true);
+    const perms = a => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p])));
+    const all32 = perms([0, 1, 2, 3, 4, 5]);
+    is('test_schuif_parity_agrees_with_search_on_small_boards', [r22.size, r32.size, all32.every(b => m.solvable(b, 3, 2) === r32.has(b.join()))], [12, 360, true]);
+  }
+  // parity on its own
+  is('test_schuif_parity_rejects_two_tiles_swapped', [m.solvable([1, 0, 2, 3], 2, 2), m.solvable([1, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], 4, 4), m.solvable([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 13, 15], 4, 4)], [false, false, false]);
+  is('test_schuif_parity_accepts_solved_and_one_slide', [m.solvable(m.solvedBoard(4, 4), 4, 4), m.solvable(m.slide(m.solvedBoard(3, 3), 3, 3, 7), 3, 3)], [true, true]);
+  // moves
+  const b33 = m.solvedBoard(3, 3);   // empty square at 8, bottom right
+  is('test_schuif_only_tiles_beside_the_empty_square_can_move', [0, 1, 2, 3, 4, 5, 6, 7].filter(p => m.canMove(b33, 3, 3, p)), [5, 7]);
+  is('test_schuif_a_far_tile_does_not_slide', [m.slide(b33, 3, 3, 0), m.slide(b33, 3, 3, 4), m.slide(b33, 3, 3, 8), m.slide(b33, 3, 3, -1)], [null, null, null, null]);
+  is('test_schuif_no_move_wraps_round_an_edge', m.canMove([0, 1, 5, 3, 4, 2], 3, 2, 3), false);
+  is('test_schuif_a_slide_swaps_tile_and_gap', m.slide(b33, 3, 3, 7), [0, 1, 2, 3, 4, 5, 6, 8, 7]);
+  is('test_schuif_slide_direction_points_at_the_gap', [m.slideDir(b33, 3, 3, 7), m.slideDir(b33, 3, 3, 5), m.slideDir(b33, 3, 3, 0)], [{ dc: 1, dr: 0 }, { dc: 0, dr: 1 }, { dc: 0, dr: 0 }]);
+  // solved
+  is('test_schuif_solved_board_is_recognised', [m.isSolved(m.solvedBoard(2, 2)), m.isSolved(m.solvedBoard(4, 4)), m.isSolved([0, 1, 3, 2]), m.isSolved(m.slide(b33, 3, 3, 7))], [true, true, false, false]);
+  // the way home the hand points along
+  is('test_schuif_path_survives_wandering', all.every(l => seeds.slice(0, 20).every(s => {
+    let { board, path } = m.shuffle(l.cols, l.rows, l.shuffle, s);
+    const rng = (k => () => (k = (k * 16807) % 2147483647) / 2147483647)(s);
+    for (let i = 0; i < 25; i++) {
+      const opts = m.movable(board, l.cols, l.rows), p = opts[Math.floor(rng() * opts.length)];
+      const e = m.blankOf(board);
+      board = m.slide(board, l.cols, l.rows, p); path = m.followPath(path, p, e);
+    }
+    for (const p of path) { board = m.slide(board, l.cols, l.rows, p); if (!board) return false; }
+    return m.isSolved(board);
+  })), true);
+  is('test_schuif_following_the_hint_shortens_the_path', (() => { const { path } = m.shuffle(3, 3, 10, 3); return m.followPath(path, path[0], -1).length; })(), m.shuffle(3, 3, 10, 3).path.length - 1);
+  // the rest
+  is('test_schuif_stars_by_slides_against_the_shuffle', [m.starsFor(3, 3), m.starsFor(10, 3), m.starsFor(20, 3), m.starsFor(21, 3)], [3, 3, 2, 1]);
+  is('test_schuif_marks_are_dots_on_small_boards_and_numbers_on_big', [m.markFor(2, 4), m.markFor(0, 6), m.markFor(14, 16)], [{ dots: 3 }, { dots: 1 }, { text: '15' }]);
+  is('test_schuif_locked_line_has_no_exclamation_mark', /!/.test(m.lockedLine(1, true) + m.lockedLine(1, false)), false);
+  const sizes = [[320, 568], [390, 844], [440 - 0, 956 - 95], [844 - 118, 390 - 21], [834, 1112]];
+  const inside = (r, w, h) => r.x >= 0 && r.y >= 0 && r.x + r.w <= w && r.y + r.h <= h;
+  const clash = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  is('test_schuif_layout_keeps_buttons_on_screen_and_off_the_corners', sizes.every(([w, h]) => m.LEVELS.every(l => {
+    const L = m.layoutFor(w, h, l.cols, l.rows);
+    const home = { x: w - 126, y: 0, w: 126, h: 68 }, suri = { x: 0, y: h - 68, w: 68, h: 68 };
+    const frame = { x: L.board.x - m.FRAME, y: L.board.y - m.FRAME, w: L.board.w + m.FRAME * 2, h: L.board.h + m.FRAME * 2 };
+    return [L.eye, L.marks, L.again, frame].every(r => inside(r, w, h) && !clash(r, home) && !clash(r, suri))
+      && [L.eye, L.marks, L.again].every(r => !clash(r, frame));
+  })), true);
+}
 
 // ---------------------------------------------------------------- doolhof
 // @@doolhof@@ (the doolhof agent puts its block here)

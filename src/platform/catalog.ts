@@ -232,6 +232,15 @@ export const CATALOG: Entry[] = [
     reads: false, speaks: false, free: false,
   },
   {
+    id: 'schuif', kind: 'spel', title: "Slide Puzzle", titleNl: "Schuifpuzzel",
+    line: "Slide the pieces until the picture is whole again.",
+    lineNl: "Schuif de stukjes tot het plaatje weer klopt.",
+    practises: "Thinking ahead, seeing where a part of a picture belongs",
+    practisesNl: "Vooruit denken, zien waar een stukje van een plaatje hoort",
+    from: 4, to: 8, domains: ['vormen'], nature: 'beide', minutes: [3, 10],
+    reads: false, speaks: false, free: false,
+  },
+  {
     id: 'rijmbos', kind: 'spel', title: 'Rhyme Wood', titleNl: 'Rijmbos',
     line: 'Animals hold up pictures. Tap the one that rhymes.',
     lineNl: 'Dieren houden plaatjes omhoog. Tik het plaatje dat rijmt.',
