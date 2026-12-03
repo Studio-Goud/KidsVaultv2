@@ -209,6 +209,18 @@ en zijn geen pedagogische claim. Die horen hier niet thuis, maar wel de vorm erv
   dieren en hun precieze vorm zijn een voorstelling, en het lijf tussen twee stops in is een
   tussenvorm om de verandering te laten zien, geen gevonden fossiel.
 
+## F2. De voorwaarden
+
+`terms.html` (*Voorwaarden en bronnen*, op het ouderscherm onder *Wat we beloven*) is op
+2026-12-03 geschreven zonder jurist. De eigenaar vroeg om een disclaimer die alle aansprakelijkheid
+uitsluit; dat kan bij consumenten niet (opzet en grove schuld zijn niet uit te sluiten, en een te
+brede uitsluiting is nietig), en geen tekst beschermt tegen een claim over merk- of auteursrecht.
+De pagina beperkt de aansprakelijkheid tot het betaalde bedrag voor zover de wet dat toestaat, legt
+het toezicht bij de ouder, noemt elke bron, en geeft een adres om een probleem te melden. Na te
+kijken door een jurist: die beperking, de keuze voor Nederlands recht, en of de bronnenlijst
+compleet is. Daarnaast: de naam Suri is niet in het merkregister van de VS of de EU opgezocht, en
+er bestaan al raketspellen die Moonshot heten.
+
 ## G. Wat de app níét beweert, en zo moet blijven
 
 - Niet: dat een kind hier leert lezen, rekenen of klokkijken.

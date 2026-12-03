@@ -621,7 +621,11 @@ function promisePanel(): HTMLElement {
   const policy = el('a', 'btn quiet');
   policy.href = './privacy.html';
   policy.textContent = T('The privacy policy in full', 'De hele privacyverklaring');
-  return panel(T('What we promise', 'Wat we beloven'), ul, policy);
+  // what the app is, who answers for what, and where every photo, map and tune comes from
+  const terms = el('a', 'btn quiet');
+  terms.href = './terms.html';
+  terms.textContent = T('Terms and sources', 'Voorwaarden en bronnen');
+  return panel(T('What we promise', 'Wat we beloven'), ul, policy, terms);
 }
 
 /**

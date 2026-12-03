@@ -56,6 +56,7 @@ export default defineConfig({
         marsrover: resolve(__dirname, 'marsrover.html'),
         postbode: resolve(__dirname, 'postbode.html'),
         privacy: resolve(__dirname, 'privacy.html'),
+        terms: resolve(__dirname, 'terms.html'),
       },
     },
   },
