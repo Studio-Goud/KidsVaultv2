@@ -232,6 +232,15 @@ export const CATALOG: Entry[] = [
     reads: false, speaks: false, free: false,
   },
   {
+    id: 'spiegel', kind: 'spel', title: "Mirror Butterfly", titleNl: "Spiegelvlinder",
+    line: "Paint the other half so both sides match.",
+    lineNl: "Schilder de andere helft, zodat beide kanten hetzelfde zijn.",
+    practises: "Symmetry: seeing and making a mirror image, left to right and top to bottom",
+    practisesNl: "Symmetrie: een spiegelbeeld zien en maken, links-rechts en boven-onder",
+    from: 3, to: 8, domains: ['vormen'], nature: 'beide', minutes: [5, 10],
+    reads: false, speaks: false, free: false,
+  },
+  {
     id: 'schuif', kind: 'spel', title: "Slide Puzzle", titleNl: "Schuifpuzzel",
     line: "Slide the pieces until the picture is whole again.",
     lineNl: "Schuif de stukjes tot het plaatje weer klopt.",

@@ -48,6 +48,7 @@ export default defineConfig({
         liedje: resolve(__dirname, 'liedje.html'),
         knikkerbaan: resolve(__dirname, 'knikkerbaan.html'),
         schaduw: resolve(__dirname, 'schaduw.html'),
+        spiegel: resolve(__dirname, 'spiegel.html'),
         schuif: resolve(__dirname, 'schuif.html'),
         weegschaal: resolve(__dirname, 'weegschaal.html'),
         memory: resolve(__dirname, 'memory.html'),

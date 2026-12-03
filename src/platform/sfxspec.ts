@@ -416,6 +416,13 @@ export const SFX: Record<string, SfxRow> = {
   'postbode.bell': { prompt: `a soft two-tone doorbell, ding dong, ${SOFT}`, secs: 1.5, max: 1.2 },
   'postbode.right': right('a bright soft wooden marimba double note going up, a small happy success'),
   'postbode.complete': done('a warm gentle marimba and glockenspiel flourish, a small celebration'),
+  'spiegel.tap': tap('a light tap on a wooden toy tray'),
+  'spiegel.pick': { prompt: `a small glass paint pot being picked up from a table, a soft clink, ${SOFT}`, secs: 0.5, max: 0.35 },
+  'spiegel.dab': { prompt: `a soft wet dab of a paintbrush on paper, short and gentle, ${SOFT}`, secs: 0.5, max: 0.3 },
+  'spiegel.hint': { prompt: `a soft warm hum, a gentle glow appearing, friendly and calm, ${SOFT}`, secs: 0.8, max: 0.6, gain: 0.8 },
+  'spiegel.brush': { prompt: `a soft paintbrush stroke on paper, a light swish, ${SOFT}`, secs: 0.5, max: 0.3, gain: 0.7 },
+  'spiegel.flap': { prompt: `the soft fluttering of butterfly wings taking off, light and airy, ${SOFT}`, secs: 1.5, max: 1.2 },
+  'spiegel.complete': done('a warm gentle glockenspiel flourish rising, a butterfly flying away into the sky'),
   // ---- Schuifpuzzel
   'schuif.tap': tap('a soft wooden tap on a toy puzzle box'),
   'schuif.slide': { prompt: `a small wooden tile sliding one step in a wooden sliding puzzle tray, short and smooth, ${SOFT}`, secs: 0.5, max: 0.25 },

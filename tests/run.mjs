@@ -3341,7 +3341,7 @@ const group = name => console.log(`\n${name}`);
     rhythm: 'rhythm/chimesfx', seasons: 'seasons/seasonsfx', tidepool: 'tidepool/tidesfx',
     kiekeboe: 'kiekeboe/kiekeboesfx', vingerverf: 'vingerverf/vingerverfsfx', rijmbos: 'rijmbos/rijmsfx', trommel: 'trommel/trommelsfx',
     liedje: 'liedje/liedjesfx', knikkerbaan: 'knikkerbaan/knikkersfx', schaduw: 'schaduw/schaduwsfx', postbode: 'postbode/postbodesfx',
-    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx', weegschaal: 'weegschaal/weegschaalsfx', schuif: 'schuif/schuifsfx' };
+    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx', weegschaal: 'weegschaal/weegschaalsfx', schuif: 'schuif/schuifsfx', spiegel: 'spiegel/spiegelsfx' };
   const text = g => g === 'cloudhopper' ? readFileSync('src/util/audio.ts', 'utf8')
     : g === 'ui' ? readFileSync('src/platform/uisfx.ts', 'utf8')
     : g === 'reis' || g === 'diepzee' || g === 'dino' || g === 'lichaam' ? readFileSync('src/journey/journeysfx.ts', 'utf8')
@@ -5267,7 +5267,87 @@ const group = name => console.log(`\n${name}`);
 // @@doolhof@@ (the doolhof agent puts its block here)
 
 // ---------------------------------------------------------------- spiegel
-// @@spiegel@@ (the spiegel agent puts its block here)
+{
+  const m = await bundle('src/games/spiegel/model.ts', 'spiegelmodel.mjs');
+  group('Spiegelvlinder - make the other side the mirror image');
+  const SEEDS = 150;
+  const deal = (L, s) => m.makePuzzle(L, m.rngFor(L, s * 7919 + 5, s % 3));
+  const every = (pred, levels = m.LEVELS) => levels.every(L => Array.from({ length: SEEDS }, (_, s) => deal(L, s)).every(pz => pred(pz, L)));
+  const gv = { cols: 4, rows: 3, axis: 'v' }, gh = { cols: 3, rows: 4, axis: 'h' };
+  // 0 1 2 3 / 4 5 6 7 / 8 9 10 11 over a line down the middle; over a line across, row 0 meets row 3
+  is('test_spiegel_mirror_vertical_line_swaps_left_and_right', [0, 1, 2, 3, 5, 11].map(i => m.mirrorCell(i, gv)), [3, 2, 1, 0, 6, 8]);
+  is('test_spiegel_mirror_horizontal_line_swaps_top_and_bottom', [0, 2, 4, 7, 11].map(i => m.mirrorCell(i, gh)), [9, 11, 7, 4, 2]);
+  is('test_spiegel_mirror_twice_is_the_same_cell', [gv, gh].every(g => Array.from({ length: 12 }, (_, i) => m.mirrorCell(m.mirrorCell(i, g), g) === i).every(Boolean)), true);
+  is('test_spiegel_mirror_point_both_axes', [m.mirrorPoint({ x: 0.2, y: 0.3 }, 'v'), m.mirrorPoint({ x: 0.2, y: 0.3 }, 'h')], [{ x: 0.8, y: 0.3 }, { x: 0.2, y: 0.7 }]);
+  is('test_spiegel_symmetric_figure_is_recognised_vertical', m.isSymmetric([1, 2, 2, 1, 3, 0, 0, 3, 1, 1, 1, 1], gv), true);
+  is('test_spiegel_one_square_off_is_not_symmetric', m.isSymmetric([1, 2, 2, 1, 3, 0, 0, 3, 1, 1, 2, 1], gv), false);
+  is('test_spiegel_left_right_copy_is_not_a_mirror', m.isSymmetric([1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2], gv), false);
+  is('test_spiegel_symmetric_figure_is_recognised_horizontal', m.isSymmetric([1, 2, 3, 4, 4, 4, 4, 4, 4, 1, 2, 3], gh), true);
+  is('test_spiegel_horizontal_line_rejects_a_left_right_mirror', m.isSymmetric([1, 2, 1, 3, 4, 3, 3, 4, 3, 2, 2, 2], gh), false);
+  is('test_spiegel_ladder_has_eight_levels_in_order',
+    m.LEVELS.map(L => `${L.axis}${L.kind}`).join(), 'vhalf,vhalf,vhalf,hhalf,hhalf,vboth,vfix,vboth');
+  is('test_spiegel_ladder_starts_two_columns_a_side_and_grows', [m.LEVELS[0].half, Math.max(...m.LEVELS.map(L => L.half))], [2, 5]);
+  is('test_spiegel_every_target_is_symmetric', every(pz => m.isSymmetric(pz.target, pz.grid)), true);
+  is('test_spiegel_every_puzzle_has_exactly_one_answer', every(pz => m.hasOneAnswer(pz)), true);
+  // the check itself catches a pair with both squares open
+  {
+    const pz = deal(m.LEVELS[5], 1);
+    const i = pz.open.findIndex(Boolean), j = m.mirrorCell(i, pz.grid);
+    const broken = { ...pz, open: pz.open.map((o, k) => o || k === j), start: pz.start.map((v, k) => (k === j ? 0 : v)) };
+    is('test_spiegel_both_squares_of_a_pair_open_is_not_one_answer', m.hasOneAnswer(broken), false);
+  }
+  is('test_spiegel_target_fills_the_whole_figure', every(pz => pz.mask.every((k, i) => (k ? pz.target[i] > 0 : pz.target[i] === 0))), true);
+  is('test_spiegel_every_level_uses_all_its_colours', every((pz, L) => new Set(pz.target.filter(v => v > 0)).size === L.colours), true);
+  is('test_spiegel_half_levels_open_exactly_the_far_side', every(pz => pz.kind !== 'half' || pz.mask.every((k, i) => !k || pz.open[i] === !m.onSourceSide(i, pz.grid))), true);
+  is('test_spiegel_both_levels_have_gaps_on_each_side', every(pz => pz.kind !== 'both'
+    || (pz.open.some((o, i) => o && m.onSourceSide(i, pz.grid)) && pz.open.some((o, i) => o && !m.onSourceSide(i, pz.grid)))), true);
+  is('test_spiegel_fix_levels_have_exactly_one_wrong_square', every(pz => pz.kind !== 'fix'
+    || (m.wrongCells(pz, pz.start).length === 1 && m.wrongCells(pz, pz.start)[0] === pz.wrongAt && pz.start[pz.wrongAt] > 0)), true);
+  is('test_spiegel_start_is_not_already_finished', every(pz => !m.isFinished(pz, pz.start)), true);
+  is('test_spiegel_painting_the_target_finishes_it', every(pz => {
+    const cells = pz.start.slice();
+    pz.open.forEach((o, i) => { if (o) m.paint(pz, cells, i, pz.target[i]); });
+    return m.isFinished(pz, cells) && m.wrongCells(pz, cells).length === 0;
+  }), true);
+  {
+    const pz = deal(m.LEVELS[0], 2);
+    const cells = pz.start.slice();
+    const i = pz.open.findIndex(Boolean), given = pz.open.findIndex(o => !o);
+    const wrongPot = pz.target[i] === 1 ? 2 : 1;
+    m.paint(pz, cells, i, wrongPot);
+    is('test_spiegel_wrong_colour_stays_and_is_marked', [cells[i], m.wrongCells(pz, cells).includes(i)], [wrongPot, true]);
+    is('test_spiegel_same_colour_again_takes_it_off', [m.paint(pz, cells, i, wrongPot), cells[i]], [true, 0]);
+    is('test_spiegel_given_square_cannot_be_painted', [m.paint(pz, cells, given, wrongPot), cells[given]], [false, pz.start[given]]);
+    is('test_spiegel_done_only_once_every_gap_has_a_colour', [m.allPainted(pz, pz.start), m.allPainted(pz, pz.target)], [false, true]);
+  }
+  is('test_spiegel_first_shown_square_sits_beside_the_line', every(pz => {
+    const i = m.firstShown(pz), g = pz.grid, j = m.mirrorCell(i, g);
+    const a = g.axis === 'v' ? Math.abs((i % g.cols) - (j % g.cols)) : Math.abs(Math.floor(i / g.cols) - Math.floor(j / g.cols));
+    return pz.open[i] && !pz.open[j] && (pz.kind === 'both' || a === 1);
+  }, m.LEVELS.filter(L => L.kind === 'half')), true);
+  is('test_spiegel_stars_count_clean_figures', [m.starsFor(3, 3), m.starsFor(2, 3), m.starsFor(1, 3), m.starsFor(0, 3)], [3, 2, 1, 1]);
+  is('test_spiegel_pots_have_different_colours_and_patterns', [new Set(m.POTS.map(p => p.colour)).size, new Set(m.POTS.map(p => p.pattern)).size], [5, 5]);
+  // every place on screen: grid inside, pots and button clear of Suri's corner and the home button
+  const sizes = [[320, 568], [390, 844], [440, 861], [726, 369], [834, 1112], [568, 320]];
+  const clear = (x, y, r, w, h) => x - r >= 0 && x + r <= w && y - r >= 0 && y + r <= h
+    && !(x - r < m.GUIDE_CORNER && y + r > h - m.GUIDE_CORNER) && !(x + r > w - m.TOP_RIGHT_KEEP && y - r < m.TOP_KEEP);
+  is('test_spiegel_layout_keeps_clear_of_corners_on_every_screen', sizes.every(([w, h]) => {
+    const u = Math.max(1, Math.min(2.2, Math.min(w, h * 0.72) / 390));
+    return m.LEVELS.every(L => {
+      const g = m.gridOf(L);
+      const lay = m.layout(w, h, u, g.cols, g.rows, L.colours);
+      const a = lay.area;
+      const gridOk = a.x >= 0 && a.y >= 0 && a.x + a.w <= w && a.y + a.h <= h && lay.cell >= 20
+        && !(a.x < m.GUIDE_CORNER && a.y + a.h > h - m.GUIDE_CORNER) && !(a.x + a.w > w - m.TOP_RIGHT_KEEP && a.y < m.TOP_KEEP);
+      const potsOk = lay.pots.every(p => clear(p.x, p.y, lay.potR, w, h)) && clear(lay.done.x, lay.done.y, lay.doneR, w, h);
+      const apart = lay.pots.every(p => Math.hypot(p.x - lay.done.x, p.y - lay.done.y) > lay.potR + lay.doneR)
+        && !(lay.done.x + lay.doneR > a.x && lay.done.x - lay.doneR < a.x + a.w && lay.done.y + lay.doneR > a.y && lay.done.y - lay.doneR < a.y + a.h);
+      return gridOk && potsOk && apart;
+    });
+  }), true);
+  is('test_spiegel_lines_have_no_exclamation_marks', Object.values(m.LINES).some(l => /!/.test(l.en + l.nl)), false);
+  is('test_spiegel_lines_never_say_learn', Object.values(m.LINES).some(l => /leer|learn/i.test(l.en + l.nl)), false);
+}
 
 // ---------------------------------------------------------------- toren
 // @@toren@@ (the toren agent puts its block here)
