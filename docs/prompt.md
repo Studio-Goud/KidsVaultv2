@@ -129,9 +129,22 @@ ingestuurde build, dus de eurolanden staan in App Store Connect op €4,99.
 
 ### 1. De keuring
 
-Wacht op Apple. Wordt de app afgekeurd, lees het bericht in App Store Connect (*App Review*), los
-het op en stuur dezelfde versie opnieuw in; een nieuwe build is alleen nodig als de code moet
-veranderen. Na goedkeuring gaat hij vanzelf live (*Automatically release*).
+Op 3 december om 12:17 zijn versie 1.0 (build 108) en de aankoop *Suri compleet* samen ingestuurd
+("2 Items Submitted"); beide staan op *Waiting for Review*. Een eerdere inzending met alleen de app
+is ingetrokken, omdat de eerste non-consumable met een app-versie mee moet.
+
+Wat in App Store Connect staat: categorie Education; Made for Kids, leeftijdsband 6-8 (na
+goedkeuring niet meer terug te draaien); leeftijd 4+; App Privacy *Data Not Collected*; de app
+gratis in alle landen behalve China; *Suri compleet* $4.99 in de VS en €4,99 in alle eurolanden
+(Frankrijk en Duitsland stonden automatisch op €5,99), Delen met gezin aan, naam en omschrijving in
+het Engels en Nederlands; *Automatically release this version*.
+
+Nog open: de *Paid Apps Agreement* en de bankrekening stonden op *Processing*. Zolang die niet
+*Active* zijn, kan de aankoop niet verkocht worden en werkt hij mogelijk ook niet in de sandbox van
+de keurder; wordt de app daarom afgekeurd, dan is de oplossing wachten tot de overeenkomst actief
+is en opnieuw insturen, niet de code veranderen. Wordt hij om iets anders afgekeurd: lees de melding
+in App Store Connect (*App Review*) letterlijk en los het per punt op. Contracten, bank- en
+belastinggegevens vult de eigenaar zelf in; niets wordt ingestuurd zonder dat hij meekijkt.
 
 ### 2. Wat de eigenaar in TestFlight vindt
 
