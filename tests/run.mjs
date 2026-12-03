@@ -3341,7 +3341,7 @@ const group = name => console.log(`\n${name}`);
     rhythm: 'rhythm/chimesfx', seasons: 'seasons/seasonsfx', tidepool: 'tidepool/tidesfx',
     kiekeboe: 'kiekeboe/kiekeboesfx', vingerverf: 'vingerverf/vingerverfsfx', rijmbos: 'rijmbos/rijmsfx', trommel: 'trommel/trommelsfx',
     liedje: 'liedje/liedjesfx', knikkerbaan: 'knikkerbaan/knikkersfx', schaduw: 'schaduw/schaduwsfx', postbode: 'postbode/postbodesfx',
-    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx', weegschaal: 'weegschaal/weegschaalsfx', schuif: 'schuif/schuifsfx', spiegel: 'spiegel/spiegelsfx' };
+    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx', weegschaal: 'weegschaal/weegschaalsfx', schuif: 'schuif/schuifsfx', spiegel: 'spiegel/spiegelsfx', doolhof: 'doolhof/doolhofsfx' };
   const text = g => g === 'cloudhopper' ? readFileSync('src/util/audio.ts', 'utf8')
     : g === 'ui' ? readFileSync('src/platform/uisfx.ts', 'utf8')
     : g === 'reis' || g === 'diepzee' || g === 'dino' || g === 'lichaam' ? readFileSync('src/journey/journeysfx.ts', 'utf8')
@@ -5264,7 +5264,96 @@ const group = name => console.log(`\n${name}`);
 }
 
 // ---------------------------------------------------------------- doolhof
-// @@doolhof@@ (the doolhof agent puts its block here)
+// ---------------------------------------------------------------- doolhof
+{
+  const m = await bundle('src/games/doolhof/model.ts', 'doolhofmodel.mjs');
+  group('Doolhof — every maze can be walked, the key comes before the door, the youngest shape has no wrong way');
+  const SEEDS = Array.from({ length: 24 }, (_, i) => 17 + i * 7919);
+  const every = (levels, fn) => levels.flatMap(l => SEEDS.flatMap(s => [false, true].map(t => [l, s, t])))
+    .filter(([l, s, t]) => !fn(m.makeMaze(l, s, t), l)).map(([l, s, t]) => `${l.id}/${s}/${t}`);
+  const all = [...m.SIMPLE_LEVELS, ...m.LEVELS];
+  is('test_doolhof_same_seed_same_maze', JSON.stringify(m.makeMaze(m.LEVELS[5], 99)), JSON.stringify(m.makeMaze(m.LEVELS[5], 99)));
+  is('test_doolhof_other_seed_other_maze', JSON.stringify(m.makeMaze(m.LEVELS[3], 1).open) === JSON.stringify(m.makeMaze(m.LEVELS[3], 2).open), false);
+  is('test_doolhof_every_level_every_seed_has_a_way_to_the_end', every(all, z => m.solveFrom(z, z.start, 0) !== null), []);
+  is('test_doolhof_passages_are_open_from_both_sides', every(all, z => z.open.every((o, i) => [0, 1, 2, 3].every(d => {
+    if (!(o & m.BIT[d])) return true;
+    const j = m.neighbour(z, i, d); return j >= 0 && (z.open[j] & m.BIT[(d + 2) % 4]) !== 0;
+  }))), []);
+  // plain levels are perfect mazes: every cell reachable, one way between any two (a tree)
+  const plain = m.LEVELS.filter(l => !l.braid);
+  is('test_doolhof_plain_mazes_are_perfect', every(plain, z => {
+    const edges = z.open.reduce((n, _, i) => n + m.degree(z, i), 0) / 2;
+    const seen = new Set([z.start]); const q = [z.start];
+    while (q.length) { const i = q.pop(); for (const d of [0, 1, 2, 3]) if (z.open[i] & m.BIT[d]) { const j = m.neighbour(z, i, d); if (!seen.has(j)) { seen.add(j); q.push(j); } } }
+    return seen.size === z.w * z.h && edges === z.w * z.h - 1;
+  }), []);
+  // the youngest shape: one corridor, every cell has two ways except the two ends, one or two bends
+  is('test_doolhof_simple_shape_has_no_dead_ends', every(m.SIMPLE_LEVELS, z => {
+    const live = z.live.map((v, i) => (v ? i : -1)).filter(i => i >= 0);
+    return live.every(i => (i === z.start || i === z.goal ? m.degree(z, i) === 1 : m.degree(z, i) === 2));
+  }), []);
+  is('test_doolhof_simple_shape_has_one_or_two_bends', every(m.SIMPLE_LEVELS, z => {
+    const way = [z.start, ...m.solveFrom(z, z.start, 0)];
+    let bends = 0;
+    for (let k = 2; k < way.length; k++) {
+      const a = m.xyOf(z, way[k - 2]), b = m.xyOf(z, way[k - 1]), c = m.xyOf(z, way[k]);
+      if (b.x - a.x !== c.x - b.x || b.y - a.y !== c.y - b.y) bends++;
+    }
+    return bends >= 1 && bends <= 2;
+  }), []);
+  is('test_doolhof_simple_shape_walk_uses_every_corridor_cell', every(m.SIMPLE_LEVELS, z =>
+    m.solveFrom(z, z.start, 0).length + 1 === z.live.filter(Boolean).length), []);
+  // the ladder
+  is('test_doolhof_ladder_is_plain_then_sweets_then_key_then_arrows',
+    m.LEVELS.map(l => (l.arrows ? 'a' : l.key ? 'k' : l.candies ? 's' : 'p')).join(''), 'ppppsskkaa');
+  is('test_doolhof_ladder_ages_never_go_down', m.LEVELS.every((l, i) => i === 0 || l.years >= m.LEVELS[i - 1].years), true);
+  is('test_doolhof_ladder_ends_at_eight', m.LEVELS.at(-1).years, 8);
+  is('test_doolhof_level_ids_are_unique', new Set(all.map(l => l.id)).size, all.length);
+  is('test_doolhof_no_maze_wider_than_six_cells', m.LEVELS.every(l => Math.min(l.w, l.h) <= 6), true);
+  // sweets
+  const sweet = m.LEVELS.filter(l => l.candies);
+  is('test_doolhof_three_sweets_on_distinct_cells_off_start_and_end', every(sweet, z =>
+    z.candies.length === 3 && new Set(z.candies).size === 3 && !z.candies.includes(z.start) && !z.candies.includes(z.goal)), []);
+  is('test_doolhof_end_without_sweets_is_not_arrived', (z => m.arrived(z, z.goal, 0))(m.makeMaze(sweet[0], 5)), false);
+  is('test_doolhof_end_with_all_sweets_is_arrived', (z => m.arrived(z, z.goal, 7))(m.makeMaze(sweet[0], 5)), true);
+  is('test_doolhof_best_walk_fetches_every_sweet', every(sweet, z => {
+    const way = m.solveFrom(z, z.start, 0); return z.candies.every(c => way.includes(c));
+  }), []);
+  // the key and the door
+  const keyed = m.LEVELS.filter(l => l.key);
+  is('test_doolhof_key_is_reachable_before_the_door', every(keyed, z => m.keySide(z).has(z.key)), []);
+  is('test_doolhof_door_shut_keeps_the_end_away', every(keyed, z => !m.keySide(z).has(z.goal)), []);
+  is('test_doolhof_best_walk_passes_the_key', every(keyed, z => m.solveFrom(z, z.start, 0).includes(z.key)), []);
+  const zk = m.makeMaze(keyed[0], 11);
+  const dd = [0, 1, 2, 3].find(d => m.neighbour(zk, zk.door.a, d) === zk.door.b);
+  is('test_doolhof_door_stops_a_step_without_the_key', m.canStep(zk, zk.door.a, dd, 0), false);
+  is('test_doolhof_door_lets_a_step_through_with_the_key', m.canStep(zk, zk.door.a, dd, m.KEY_BIT), true);
+  // the arrows
+  const arrowed = m.LEVELS.filter(l => l.arrows);
+  is('test_doolhof_arrow_levels_have_all_their_arrows', every(arrowed, (z, l) => z.oneway.length === l.arrows), []);
+  is('test_doolhof_no_reachable_place_is_a_trap', every([...arrowed, ...keyed, ...sweet], z => m.trapFree(z)), []);
+  is('test_doolhof_arrows_stand_on_open_passages', every(arrowed, z => z.oneway.every(o =>
+    [0, 1, 2, 3].some(d => m.neighbour(z, o.a, d) === o.b && (z.open[o.a] & m.BIT[d])))), []);
+  const za = m.makeMaze(arrowed[0], 3), o = za.oneway[0];
+  const fwd = [0, 1, 2, 3].find(d => m.neighbour(za, o.a, d) === o.b);
+  is('test_doolhof_arrow_lets_a_step_its_own_way', m.canStep(za, o.a, fwd, 0), true);
+  is('test_doolhof_arrow_stops_a_step_against_it', m.canStep(za, o.b, (fwd + 2) % 4, 0), false);
+  // the finger
+  const zs = m.makeMaze(m.SIMPLE_LEVELS[0], 4);
+  const s0 = m.xyOf(zs, zs.start), first = m.solveFrom(zs, zs.start, 0)[0], f0 = m.xyOf(zs, first);
+  is('test_doolhof_finger_on_the_next_cell_steps_there', m.stepToward(zs, zs.start, 0, f0.x, f0.y), [0, 1, 2, 3].find(d => m.neighbour(zs, zs.start, d) === first));
+  is('test_doolhof_finger_on_the_animal_does_not_step', m.stepToward(zs, zs.start, 0, s0.x + 0.2, s0.y - 0.2), null);
+  is('test_doolhof_finger_past_a_wall_stops_the_line', (() => {
+    // a finger pulled every way from the start: only the one open way ever gives a step
+    const got = [[5, 0], [-5, 0], [0, 5], [0, -5]].map(([dx, dy]) => m.stepToward(zs, zs.start, 0, s0.x + dx, s0.y + dy)).filter(d => d !== null);
+    return got.every(d => m.canStep(zs, zs.start, d, 0));
+  })(), true);
+  is('test_doolhof_off_the_grid_is_no_neighbour', m.neighbour(zs, 0, 0), -1);
+  // stars
+  is('test_doolhof_stars_count_spare_steps', [20, 22, 23, 40, 41].map(n => m.starsFor(n, 20)), [3, 3, 2, 2, 1]);
+  is('test_doolhof_stars_short_maze_allows_four_spare_for_two', [m.starsFor(11, 4), m.starsFor(8, 4)], [1, 2]);
+  is('test_doolhof_locked_line_names_the_level_before', m.lockedLine(3, true), 'Eerst niveau 3 afmaken, dan gaat deze open.');
+}
 
 // ---------------------------------------------------------------- spiegel
 {

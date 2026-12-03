@@ -241,6 +241,15 @@ export const CATALOG: Entry[] = [
     reads: false, speaks: false, free: false,
   },
   {
+    id: 'doolhof', kind: 'spel', title: "Maze", titleNl: "Doolhof",
+    line: "Draw the way through a maze and help an animal home.",
+    lineNl: "Trek de weg door een doolhof en help een dier naar huis.",
+    practises: "Looking ahead along a way, finding a route on a map from above",
+    practisesNl: "Vooruitkijken langs een weg, een route vinden op een plattegrond van bovenaf",
+    from: 3, to: 8, domains: ['aardrijkskunde', 'natuur'], nature: 'beide', minutes: [3, 10],
+    reads: false, speaks: false, free: false,
+  },
+  {
     id: 'schuif', kind: 'spel', title: "Slide Puzzle", titleNl: "Schuifpuzzel",
     line: "Slide the pieces until the picture is whole again.",
     lineNl: "Schuif de stukjes tot het plaatje weer klopt.",
