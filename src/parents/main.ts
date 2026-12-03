@@ -649,8 +649,9 @@ function purchasePanel(): HTMLElement {
   /** a line under the buttons, for what just happened */
   let said = '';
   let busy = false;
-  // undefined while the App Store is still being asked, null when it gave no price
-  const fill = (shown: string | null | undefined): void => {
+  // undefined while the App Store is still being asked, null when it could not be asked, and
+  // 'missing' when it answered without the product
+  const fill = (shown: string | 'missing' | null | undefined): void => {
     box.replaceChildren();
     if (!canBuy()) {
       box.appendChild(el('p', 'note quiet', T(
@@ -670,7 +671,11 @@ function purchasePanel(): HTMLElement {
       busy = false;
       fill(shown);
     };
-    if (shown) {
+    if (shown === 'missing') {
+      box.appendChild(el('p', 'note quiet', T(
+        'Buying is not possible yet: the App Store does not offer this purchase at the moment. Please try again later.',
+        'Kopen kan nog niet: de App Store biedt deze aankoop op dit moment niet aan. Probeer het later nog eens.')));
+    } else if (shown) {
       box.appendChild(button(T(`Open everything for ${shown}`, `Alles openen voor ${shown}`), 'gold', () => void act(async () => {
         const r = await buy();
         if (r === 'pending') return T('Waiting for approval. Once it is given, everything opens by itself.', 'Wacht op goedkeuring. Zodra die er is, gaat alles vanzelf open.');
@@ -679,8 +684,8 @@ function purchasePanel(): HTMLElement {
       })));
     } else if (shown === null) {
       box.appendChild(el('p', 'note quiet', T(
-        'The App Store cannot be reached just now. Please try again later.',
-        'De App Store is nu niet te bereiken. Probeer het later nog eens.')));
+        'The App Store cannot be reached just now. Check the internet connection and try again.',
+        'De App Store is nu niet te bereiken. Kijk of er internet is en probeer het nog eens.')));
     }
     box.appendChild(button(T('Restore purchase', 'Aankoop herstellen'), 'secondary', () => void act(async () =>
       (await restore()) ? '' : T('No purchase was found for this Apple ID.', 'Op deze Apple ID is geen aankoop gevonden.'))));
@@ -689,7 +694,7 @@ function purchasePanel(): HTMLElement {
 
   fill(undefined);
   if (canBuy()) {
-    let shown: string | null | undefined;
+    let shown: string | 'missing' | null | undefined;
     void price().then(pr => { shown = pr; if (!busy) fill(shown); });
     redrawPurchase = () => { if (!busy && p.isConnected) fill(shown); };
   }

@@ -94,7 +94,7 @@ left and flight time. Real physics: Kepler orbits, gravity, semi-implicit Euler,
 line that gets shorter in the harder missions.
 Practises ordering, comparing, predicting motion and the solar system. Age 5 and up.
 
-### Moonshot (`moonshot.html`)
+### Raketbouwer / Rocket Builder (`moonshot.html`, tot 2026-12-03 Moonshot)
 A workshop, a grid, and a launch button. A hundred and three parts - cones and fairings and heat
 shields, probes and satellites and telescopes, capsules and cabins and a station module, landers
 and rovers and a space shuttle, twenty-one tanks from a needle to a giant, twenty-two engines from

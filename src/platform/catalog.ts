@@ -432,7 +432,9 @@ export const CATALOG: Entry[] = [
     reads: true, speaks: false, free: false,
   },
   {
-    id: 'moonshot', kind: 'spel', title: 'Moonshot', titleNl: 'Moonshot',
+    // called Moonshot until 2026-12-03: at least two rocket games in the App Store already carry
+    // that name, and a name of our own costs nothing. The id, the page and the save stay `moonshot`.
+    id: 'moonshot', kind: 'spel', title: 'Rocket Builder', titleNl: 'Raketbouwer',
     line: 'A workshop with a hundred parts and nothing locked. Build the rocket you want and fly it.',
     lineNl: 'Een werkplaats met honderd onderdelen en niets op slot. Bouw de raket die jij wilt en vlieg ermee.',
     practises: 'Weighing things up, cause and effect, shape against speed',

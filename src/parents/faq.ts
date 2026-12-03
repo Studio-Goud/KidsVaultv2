@@ -165,11 +165,11 @@ export const QUESTIONS: Question[] = [
     qNl: 'Mijn kind is negen. Is dit niet te kinderachtig?',
     a: [
       'Some of it is. That is why the cards carry a range at both ends and why you can switch subjects off: a nine-year-old who is sent to Letterbos will close the app, and they will be right.',
-      'What is built for that end: Moonshot, where you stage a rocket yourself and it fails for the reason a real one would; Cloudhopper, which is air traffic control; Planetarium; Stroomkring, which is circuits; the animal book, which is a reference work with a few thousand real animals in it; and the discovery journeys.',
+      'What is built for that end: Rocket Builder, where you stage a rocket yourself and it fails for the reason a real one would; Cloudhopper, which is air traffic control; Planetarium; Stroomkring, which is circuits; the animal book, which is a reference work with a few thousand real animals in it; and the discovery journeys.',
     ],
     aNl: [
       'Een deel wel. Daarom staat er op de kaartjes een bereik met twee kanten en kun je onderwerpen uitzetten: een negenjarige die naar Letterbos gestuurd wordt sluit de app, en terecht.',
-      'Wat wél voor die kant gebouwd is: Moonshot, waar je zelf een raket in trappen bouwt en hij mislukt om de reden waarom een echte dat zou doen; Cloudhopper, dat luchtverkeersleiding is; Planetarium; Stroomkring, over schakelingen; het dierenboek, dat een naslagwerk is met een paar duizend echte dieren; en de ontdekreizen.',
+      'Wat wél voor die kant gebouwd is: Raketbouwer, waar je zelf een raket in trappen bouwt en hij mislukt om de reden waarom een echte dat zou doen; Cloudhopper, dat luchtverkeersleiding is; Planetarium; Stroomkring, over schakelingen; het dierenboek, dat een naslagwerk is met een paar duizend echte dieren; en de ontdekreizen.',
     ],
   },
   {

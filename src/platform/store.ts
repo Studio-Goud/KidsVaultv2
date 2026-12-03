@@ -112,13 +112,18 @@ export async function restore(): Promise<boolean> {
 
 /**
  * The price as the App Store gives it, in the currency of the parent's own store ("€ 4,99",
- * "$4.99"). Null where there is no shop, or when the product cannot be found: the button is then
- * not shown, rather than shown with a price somebody typed in here.
+ * "$4.99"), and never a price somebody typed in here.
+ *
+ * `missing` when the App Store answered and has no such product, `null` when it could not be asked.
+ * The two used to be one null, and the parent screen said "the App Store cannot be reached" for
+ * both. On the owner's first TestFlight build the App Store was there and the product was not yet
+ * made in App Store Connect, and that sentence sent him looking in the wrong place.
  */
-export async function price(): Promise<string | null> {
+export async function price(): Promise<string | 'missing' | null> {
   if (!canBuy()) return null;
   try {
     const p = await Native.product();
-    return p.exists && p.displayPrice ? p.displayPrice : null;
+    if (!p.exists) return 'missing';
+    return p.displayPrice ? p.displayPrice : 'missing';
   } catch { return null; }
 }

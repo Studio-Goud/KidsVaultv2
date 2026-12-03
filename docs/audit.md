@@ -47,7 +47,7 @@ spel, waaronder alle niveaunamen, hints, foutmeldingen en uitleg.
 | Voorbeeld | Wat er nu staat | Leesbaar voor een 4-jarige? |
 |---|---|---|
 | Stroomkring | "De batterij zit nog nergens aan vast." | nee |
-| Moonshot | "Tik op een raket, of sleep zelf onderdelen omhoog." | nee |
+| Raketbouwer (was Moonshot) | "Tik op een raket, of sleep zelf onderdelen omhoog." | nee |
 | Rekenrijk | "Splitsen tot 10", "Over het tiental" | nee |
 | Wereldatlas | provincienamen als opdracht | nee |
 

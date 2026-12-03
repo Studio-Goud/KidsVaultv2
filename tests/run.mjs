@@ -3249,7 +3249,7 @@ const group = name => console.log(`\n${name}`);
   is('test_catalog_is_listed_youngest_first',
     CATALOG.every((e, i) => i === 0 || e.from >= CATALOG[i - 1].from), true);
 
-  is('test_catalog_looking_up_a_page_finds_it', byId('moonshot').title, 'Moonshot');
+  is('test_catalog_looking_up_a_page_finds_it', byId('moonshot').title, 'Rocket Builder');
   // the front page is rows now, and every card has exactly one row to be on
   is('test_catalog_every_entry_has_a_kind', CATALOG.every(e => ['spel', 'ontdekreis', 'verhaal'].includes(e.kind)), true);
   is('test_shelves_every_entry_lands_on_exactly_one_row', shelves(CATALOG).reduce((n, r) => n + r.entries.length, 0), CATALOG.length);
