@@ -12,32 +12,35 @@ is. Regel 3 en 4 van CLAUDE.md gelden hier ook: "practice", nooit "learn"; nooit
 **Subtitle** (30): `Puzzles and stories, no ads`
 
 **Promotional Text** (170):
-> Forty-two games, journeys and stories for ages 2 to 8. No ads, no account, no tracking. Six are always free; one purchase opens everything, for good.
+> 42 games, puzzles and stories for ages 2 to 8. No ads. No subscription: 6 are free, and one $4.99 purchase opens everything for good, for the whole family.
 
 **Keywords** (100, comma-separated, no spaces):
 `kids,toddler,preschool,puzzle,jigsaw,tangram,stories,counting,clock,letters,rocket,space,dinosaur`
 
 **Description:**
-> Suri is a meerkat, and he is the whole app: forty-two games, journeys and stories for children from two to eight, made so you can hand over the phone without worrying.
+> The kids app you can hand over without a second thought. No ads, no subscription, no account, and nothing that tries to keep your child playing.
 >
-> GAMES THAT PRACTICE SOMETHING REAL
-> Jigsaw and shape puzzles, a Mars rover you program step by step, bead patterns, a balance scale, find the pair, counting out at the market, telling the time, building words, rhymes, digging up a dinosaur, wiring a circuit, building a rocket that really has to fly, and the whole world on a map.
+> 42 games, puzzles, journeys and stories for ages 2 to 8, with Suri the meerkat as their guide.
 >
-> The games work without reading: a hand shows the first step, and the youngest get a version where nothing can go wrong.
+> WHY PARENTS CHOOSE SURI
+> • No ads, ever. Nothing interrupts a game and nothing is sold to your child.
+> • No subscription. Six things are always free; one purchase of $4.99 opens everything, for good, for the whole family through Family Sharing.
+> • Nothing about your child leaves the phone. No account, no tracking, no data collected.
+> • No tricks to keep them hooked. No streaks, no daily rewards, no coins. Every game has a last round.
+> • Made for children who cannot read yet. A hand shows the first step, and the youngest get a version where nothing can go wrong.
+> • You stay in charge. Behind a parent code: a time limit per child, and what each game practices.
+> • English and Dutch.
+>
+> PUZZLES AND GAMES THAT PRACTICE SOMETHING REAL
+> Jigsaw puzzles that come to life when they are finished, shape puzzles up to a real tangram, a Mars rover you program step by step, bead patterns, a balance scale, find the pair, counting out at the market, telling the time, building words, rhymes, digging up a dinosaur, wiring a circuit, building a rocket that really has to fly, and the whole world on a map.
 >
 > JOURNEYS AND STORIES, TOLD ALOUD
 > Press start and come along: from the sun to the edge of the solar system, down to the deepest place in the sea, back to the time of the dinosaurs, and through your own body. In the stories Suri finds a giant tooth, follows a light in the deep, fetches a lost satellite, gets a tummy ache, cycles to grandma's and is scared of the dark.
 >
-> SIX FREE, ONE PURCHASE
-> Six things are always free, so every age has something to play. One purchase of $4.99 opens everything, once and for good, for the whole family through Family Sharing. No subscription. The purchase is only on the parent screen, behind a code; a child never sees a price.
+> HONEST ABOUT WHAT IT DOES
+> Each game says what it practices, not what your child will learn, because nobody has measured that. Where a number is ours and not research, we say so.
 >
-> WHAT WE PROMISE
-> • No advertising.
-> • No account and no tracking. What your child does stays on this device.
-> • No streaks, no daily rewards, no coins. Every game has a last round.
-> • For parents, behind a code: a time limit per child, and what each thing practices.
-> • English and Dutch.
-> • We say what we do not know. Where a number is ours and not research, it says so.
+> Ages 2 to 8. Some photos in the Animal Book come from Wikimedia Commons and need a connection; everything else works offline.
 
 **Support URL:** `https://kids-vaultv2.vercel.app/`
 **Privacy Policy URL:** `https://kids-vaultv2.vercel.app/privacy.html`
