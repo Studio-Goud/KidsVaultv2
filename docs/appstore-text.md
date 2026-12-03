@@ -1,6 +1,8 @@
 # De tekst voor de App Store
 
-Geschreven op 2026-12-03 voor versie 1.0, met de aankoop, de 42 dingen en de stille spellen. De
+Geschreven op 2026-12-03 voor versie 1.0. Geen exact aantal: de app groeit, en "meer dan 40" blijft waar
+zolang er alleen bij komt. De promotietekst kan Apple zonder keuring veranderen, de beschrijving
+alleen met een nieuwe versie. De
 oudere tekst in `docs/store.md` (voor Google Play) beloofde nog "nothing to buy inside the app" en
 dat alles hardop gezegd wordt; die klopt niet meer en wordt bijgewerkt als Google Play aan de beurt
 is. Regel 3 en 4 van CLAUDE.md gelden hier ook: "practice", nooit "learn"; nooit "approved".
@@ -12,7 +14,7 @@ is. Regel 3 en 4 van CLAUDE.md gelden hier ook: "practice", nooit "learn"; nooit
 **Subtitle** (30): `Puzzles and stories, no ads`
 
 **Promotional Text** (170):
-> 42 games, puzzles and stories for ages 2 to 8. No ads. No subscription: 6 are free, and one $4.99 purchase opens everything for good, for the whole family.
+> Over 40 games, puzzles and stories for ages 2 to 8, and more on the way. No ads. No subscription: one $4.99 purchase opens everything, for good.
 
 **Keywords** (100, comma-separated, no spaces):
 `kids,toddler,preschool,puzzle,jigsaw,tangram,stories,counting,clock,letters,rocket,space,dinosaur`
@@ -20,7 +22,7 @@ is. Regel 3 en 4 van CLAUDE.md gelden hier ook: "practice", nooit "learn"; nooit
 **Description:**
 > The kids app you can hand over without a second thought. No ads, no subscription, no account, and nothing that tries to keep your child playing.
 >
-> 42 games, puzzles, journeys and stories for ages 2 to 8, with Suri the meerkat as their guide.
+> More than 40 games, puzzles, journeys and stories for ages 2 to 8, with Suri the meerkat as their guide, and new ones arriving in free updates.
 >
 > WHY PARENTS CHOOSE SURI
 > • No ads, ever. Nothing interrupts a game and nothing is sold to your child.
