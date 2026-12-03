@@ -1,7 +1,7 @@
 /**
  * The App Store screenshots, made from the real app in a browser.
  *
- * Six per device class (iPhone 6.9" at 1320 x 2868, iPad 13" at 2064 x 2752), in English and Dutch,
+ * Six per device class (iPhone with Dynamic Island, medium display, at 1206 x 2622, which App Store Connect asked for in December 2026; iPad 13" at 2064 x 2752), in English and Dutch,
  * into docs/store/appstore/. A screenshot that no longer matches the app is what a review turns
  * down, so this is a script and not a one-off: run it again after the front page or a shown game
  * changes. Needs the dev server (npm run dev). ONLY=<page> remakes one page.
@@ -11,7 +11,7 @@
 import { chromium, executablePath } from './browser.mjs';
 const OUT = 'docs/store/appstore';
 const BASE = process.env.AUDIT_URL ?? 'http://localhost:5173';
-const DEV = { iphone: { w: 440, h: 956, s: 3 }, ipad: { w: 1032, h: 1376, s: 2 } };
+const DEV = { iphone: { w: 402, h: 874, s: 3 }, ipad: { w: 1032, h: 1376, s: 2 } };
 // every save field a fresh phone would have, plus a few levels open so a card shows progress
 const SAVE = { taught: ['legpuzzel','marsrover','kralen','vormpuzzel','memory','dig','orbit','rhythm','kiekeboe'], sound: true };
 const tapBtn = async (p, h, re) => { const b = (await p.evaluate(h => window[h].debugState().buttons, h)).find(x => re.test(x.id)); if (b) await p.mouse.click(b.x, b.y); return !!b; };
