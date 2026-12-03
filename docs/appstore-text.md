@@ -17,10 +17,12 @@ is. Regel 3 en 4 van CLAUDE.md gelden hier ook: "practice", nooit "learn"; nooit
 > No catch: no ads, no tracking, no subscription. Just fun puzzles, games and stories for ages 2 to 8. One-time payment, yours forever.
 
 **Keywords** (100, comma-separated, no spaces):
-`kids,toddler,preschool,puzzle,jigsaw,tangram,stories,counting,clock,letters,rocket,space,dinosaur`
+`toddler,preschool,puzzle,jigsaw,tangram,no ads,educational,counting,clock,abc,rocket,space,dinosaur`
+
+(Woorden uit de naam, kids, games en stories, telt Apple al mee; die staan er daarom niet nog eens in.)
 
 **Description:**
-> The kids app you can hand over without a second thought. No ads, no subscription, no account, and nothing that tries to keep your child playing.
+> A kids app with no catch. No ads, no tracking, no subscription, and nothing that tries to keep your child playing. Just a phone you can hand over without a second thought.
 >
 > More than 40 games, puzzles, journeys and stories for ages 2 to 8, with Suri the meerkat as their guide, and new ones arriving in free updates.
 >
