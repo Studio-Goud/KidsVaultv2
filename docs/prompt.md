@@ -117,19 +117,21 @@ Bijgewerkt op 2026-12-02, aan het eind van een lange sessie die de app van "ligt
 TestFlight bracht. Begin een nieuwe sessie hier; alles wat daarvoor gebeurde staat in
 `docs/decisions.md` (4 november tot 2 december) en hoeft niet opnieuw uitgezocht.
 
-**Waar het staat.** De app staat in App Store Connect als *Suri: Kids Games & Stories* (app-ID
-6841910049, bundle `com.studiogoud.suri`), build 106 staat in TestFlight. `.github/workflows/ios.yml`
+**Waar het staat (3 december 2026).** Versie 1.0 is op 3 december ingestuurd voor de keuring van de
+App Store, met de aankoop *Suri compleet* (`com.studiogoud.suri.full`, non-consumable, Delen met gezin
+aan) en de build van run 47061797048. De app heet in de winkel *Suri: Kids Games & Stories* (app-ID
+6841910049, bundle `com.studiogoud.suri`). Teksten: `docs/appstore-text.md`; schermafbeeldingen en
+header: `docs/store/appstore/` en `scripts/storeshots.mjs`; hulppagina:
+`https://kids-vaultv2.vercel.app/support.html` (info@studio-goud.nl). `.github/workflows/ios.yml`
 bouwt, tekent en uploadt; de eigenaar start hem met *Run workflow* (een sessie mag dat niet zelf).
-Alle 36 dingen zijn op 5 november door een kind-achtige speelcontrole gegaan en gerepareerd. De
-voorpagina is acht soort-tegels. Engels is Amerikaans gespeld, met een keuze voor Amerikaanse maten.
-Zes dingen zijn gratis, de rest gaat open met één aankoop van €4,99 (`native/suri-store`, StoreKit 2).
+Na `main` (1470c62f) noemt het ouderscherm geen vaste prijs meer; die wijziging zit nog niet in de
+ingestuurde build, dus de eurolanden staan in App Store Connect op €4,99.
 
-### 1. De eerste echte bouw met de aankoop
+### 1. De keuring
 
-Build 107 en later bevat de Swift van `native/suri-store`, die nog nooit gecompileerd is. Faalt de
-bouw, lees de fout met `gh api repos/Studio-Goud/KidsVaultv2/actions/jobs/<job>/logs` en repareer.
-Daarna in TestFlight: kopen (gratis in de sandbox), herstellen, en het slotje dat verdwijnt. Het
-product `com.studiogoud.suri.full` maakt de eigenaar zelf aan (docs/appstore.md).
+Wacht op Apple. Wordt de app afgekeurd, lees het bericht in App Store Connect (*App Review*), los
+het op en stuur dezelfde versie opnieuw in; een nieuwe build is alleen nodig als de code moet
+veranderen. Na goedkeuring gaat hij vanzelf live (*Automatically release*).
 
 ### 2. Wat de eigenaar in TestFlight vindt
 
