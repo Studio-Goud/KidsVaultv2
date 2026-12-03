@@ -14,7 +14,7 @@ is. Regel 3 en 4 van CLAUDE.md gelden hier ook: "practice", nooit "learn"; nooit
 **Subtitle** (30): `Puzzles and stories, no ads`
 
 **Promotional Text** (170):
-> Finally a kids app without the catch: no ads, no subscription, no tracking. Just puzzles, games and stories for ages 2 to 8. Pay once, and it's yours for good.
+> No catch: no ads, no tracking, no subscription. Just fun puzzles, games and stories for ages 2 to 8. One-time payment, yours forever.
 
 **Keywords** (100, comma-separated, no spaces):
 `kids,toddler,preschool,puzzle,jigsaw,tangram,stories,counting,clock,letters,rocket,space,dinosaur`
