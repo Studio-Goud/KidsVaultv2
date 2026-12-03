@@ -218,8 +218,17 @@ brede uitsluiting is nietig), en geen tekst beschermt tegen een claim over merk-
 De pagina beperkt de aansprakelijkheid tot het betaalde bedrag voor zover de wet dat toestaat, legt
 het toezicht bij de ouder, noemt elke bron, en geeft een adres om een probleem te melden. Na te
 kijken door een jurist: die beperking, de keuze voor Nederlands recht, en of de bronnenlijst
-compleet is. Daarnaast: de naam Suri is niet in het merkregister van de VS of de EU opgezocht, en
-er bestaan al raketspellen die Moonshot heten.
+compleet is. Moonshot heet sinds 2026-12-03 Raketbouwer / Rocket Builder, omdat er al raketspellen
+met die naam in de App Store staan.
+
+**De naam Suri in de merkregisters (2026-12-03, zonder jurist).** In het Amerikaanse register
+(USPTO, doorzocht via Justia, de eerste honderd treffers op "suri") staat SURI voor onder meer pasta,
+matrassen, behang, bijtringen (MayApple Baby, klasse 10, ingeschreven), tandenborstels, meubels,
+drank, kleding en kraamzorgproducten; geen enkele voor software, spellen of onderwijs (klassen 9, 28
+en 41). Disney vroeg in 1999 SURI aan voor speelgoed, spellen en drukwerk, maar die aanvraag is in
+2002 vervallen. Het Europese register (EUIPO) en het Benelux-register (BOIP) konden van hieruit niet
+doorzocht worden; daar is nog een zoektocht via TMview nodig. Een merkregister zegt ook niets over
+een naam die zonder inschrijving al in gebruik is.
 
 ## G. Wat de app níét beweert, en zo moet blijven
 
