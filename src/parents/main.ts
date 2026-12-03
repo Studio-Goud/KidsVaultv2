@@ -640,9 +640,12 @@ function promisePanel(): HTMLElement {
 function purchasePanel(): HTMLElement {
   const box = el('div');
   const p = panel(T('Everything in Suri', 'Alles in Suri'),
+    // No price in this sentence: the button carries the App Store's own, in the parent's currency.
+    // A number written here was "$4.99 (€4.99)" while App Store Connect turned $4.99 into €5.99,
+    // and a price in the app that differs from the store is a reason for review to refuse it.
     el('p', 'note', T(
-      'Suri costs $4.99 (€4.99), once. Six things are always free; one purchase opens everything, for good, for the whole family.',
-      'Suri kost €4,99, één keer. Zes dingen zijn altijd gratis; met één aankoop gaat alles open, voor altijd, voor het hele gezin.')),
+      'One purchase, once. Six things are always free; this opens everything, for good, for the whole family.',
+      'Eén aankoop, één keer. Zes dingen zijn altijd gratis; hiermee gaat alles open, voor altijd, voor het hele gezin.')),
     box);
   p.classList.add('purchase');
 
