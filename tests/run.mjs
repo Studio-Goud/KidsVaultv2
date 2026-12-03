@@ -5183,6 +5183,18 @@ const group = name => console.log(`\n${name}`);
   is('test_weegschaal_every_thing_has_a_dutch_name', m.THINGS.every(t => t.nameNl && t.name && t.heft >= 1), true);
 }
 
+// ---------------------------------------------------------------- schuif
+// @@schuif@@ (the schuif agent puts its block here)
+
+// ---------------------------------------------------------------- doolhof
+// @@doolhof@@ (the doolhof agent puts its block here)
+
+// ---------------------------------------------------------------- spiegel
+// @@spiegel@@ (the spiegel agent puts its block here)
+
+// ---------------------------------------------------------------- toren
+// @@toren@@ (the toren agent puts its block here)
+
 rmSync(out, { recursive: true, force: true });
 console.log(`\n${ran - failed}/${ran} checks passed`);
 process.exit(failed ? 1 : 0);
