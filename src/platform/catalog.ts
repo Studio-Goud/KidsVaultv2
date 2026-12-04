@@ -226,6 +226,15 @@ export const CATALOG: Entry[] = [
     reads: false, speaks: false, free: false,
   },
   {
+    id: 'patroon', kind: 'spel', title: "Pattern Train", titleNl: "Patroontrein",
+    line: "Drive the train on: which piece goes in the empty wagon?",
+    lineNl: "Maak de trein af: welk blokje hoort in de lege wagon?",
+    practises: "Noticing what repeats and carrying a pattern on: AB, AAB, ABC, then colour and shape together",
+    practisesNl: "Zien wat zich herhaalt en een patroon voortzetten: AB, AAB, ABC, daarna kleur en vorm samen",
+    from: 3, to: 7, domains: ['rekenen', 'vormen'], nature: 'beide', minutes: [3, 8],
+    reads: false, speaks: false, free: false,
+  },
+  {
     id: 'kralen', kind: 'spel', title: "Bead Patterns", titleNl: "Kralenketting",
     line: "Which bead comes next? Carry the pattern on.",
     lineNl: "Welke kraal komt hierna? Maak het patroon af.",

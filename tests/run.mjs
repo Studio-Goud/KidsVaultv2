@@ -3343,7 +3343,7 @@ const group = name => console.log(`\n${name}`);
     rhythm: 'rhythm/chimesfx', seasons: 'seasons/seasonsfx', tidepool: 'tidepool/tidesfx',
     kiekeboe: 'kiekeboe/kiekeboesfx', vingerverf: 'vingerverf/vingerverfsfx', rijmbos: 'rijmbos/rijmsfx', trommel: 'trommel/trommelsfx',
     liedje: 'liedje/liedjesfx', knikkerbaan: 'knikkerbaan/knikkersfx', schaduw: 'schaduw/schaduwsfx', postbode: 'postbode/postbodesfx',
-    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx', weegschaal: 'weegschaal/weegschaalsfx', schuif: 'schuif/schuifsfx', spiegel: 'spiegel/spiegelsfx', doolhof: 'doolhof/doolhofsfx', toren: 'toren/torensfx', stippen: 'stippen/stippensfx', opruimen: 'opruimen/opruimensfx' };
+    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx', weegschaal: 'weegschaal/weegschaalsfx', schuif: 'schuif/schuifsfx', spiegel: 'spiegel/spiegelsfx', doolhof: 'doolhof/doolhofsfx', toren: 'toren/torensfx', stippen: 'stippen/stippensfx', opruimen: 'opruimen/opruimensfx', patroon: 'patroon/patroonsfx' };
   const text = g => g === 'cloudhopper' ? readFileSync('src/util/audio.ts', 'utf8')
     : g === 'ui' ? readFileSync('src/platform/uisfx.ts', 'utf8')
     : g === 'reis' || g === 'diepzee' || g === 'dino' || g === 'lichaam' ? readFileSync('src/journey/journeysfx.ts', 'utf8')
@@ -5556,6 +5556,52 @@ const group = name => console.log(`\n${name}`);
   is('test_opruimen_easy_session_stays_on_the_first_two_levels', m.sessionLevels(5, true).every(L => L.id <= 2), true);
   is('test_opruimen_start_is_first_unfinished_but_never_the_last_two', [m.startLevel([], false), m.startLevel([true, true], false), m.startLevel(Array(8).fill(true), false)], [0, 2, 5]);
   is('test_opruimen_lines_have_no_exclamation_marks', Object.values(m.LINES).some(l => /!/.test(l.en + l.nl)), false);
+}
+
+// ---------------------------------------------------------------- patroon
+{
+  const m = await bundle('src/games/patroon/model.ts', 'patroonmodel.mjs');
+  group('Patroontrein - carry the pattern on');
+  const SEEDS = 150;
+  const deal = (L, s) => m.makeTrain(L, m.rngFor(L, s * 7919 + 5, s % 4));
+  const every = (pred, levels = m.LEVELS) => levels.every(L => Array.from({ length: SEEDS }, (_, s) => deal(L, s)).every(t => pred(t, L)));
+  is('test_patroon_ladder_has_eight_levels_in_order', m.LEVELS.map(L => L.id).join(), '1,2,3,4,5,6,7,8');
+  is('test_patroon_ladder_grows_in_wagons_and_candidates', [m.LEVELS[0].wagons, m.LEVELS[7].wagons, m.LEVELS[0].candidates, m.LEVELS[7].candidates], [5, 7, 3, 4]);
+  is('test_patroon_ladder_ends_with_gaps_in_the_middle_and_two_attributes', [m.LEVELS[7].gapAt, m.LEVELS[7].vary, m.LEVELS[7].gaps], ['middle', 'both', 2]);
+  is('test_patroon_every_train_follows_its_unit', every(t => m.isPattern(t)), true);
+  is('test_patroon_every_letter_of_the_unit_is_a_different_piece', every(t => m.lettersDiffer(t)), true);
+  is('test_patroon_every_empty_wagon_is_deducible', every(t => m.deducible(t)), true);
+  is('test_patroon_exactly_one_candidate_fits_each_gap', every(t => m.oneRightPerGap(t)), true);
+  is('test_patroon_candidates_are_all_different_pieces', every(t => new Set(t.candidates.map(m.pieceKey)).size === t.candidates.length), true);
+  is('test_patroon_candidate_count_matches_the_level', every((t, L) => t.candidates.length === L.candidates), true);
+  is('test_patroon_gap_count_and_place_match_the_level', every((t, L) => t.gaps.length === L.gaps
+    && (L.gapAt === 'end' ? t.gaps[0] + L.gaps === L.wagons : t.gaps[0] > 0 && t.gaps[L.gaps - 1] < L.wagons - 1)), true);
+  is('test_patroon_wrong_pieces_are_refused_and_right_ones_taken', every(t => t.gaps.every(g =>
+    t.candidates.every(c => m.isRight(t, g, c) === m.samePiece(c, t.wagons[g])))), true);
+  is('test_patroon_a_wagon_that_is_not_empty_takes_nothing', every(t => !m.isRight(t, 0, t.wagons[0])), true);
+  is('test_patroon_both_levels_offer_a_piece_that_shares_one_thing_with_the_answer', every(t => t.vary !== 'both'
+    || t.candidates.some(c => t.gaps.every(g => !m.samePiece(c, t.wagons[g])) && t.gaps.some(g => m.distance(c, t.wagons[g]) === 1))), true);
+  is('test_patroon_colour_levels_keep_one_shape_and_shape_levels_one_colour', every(t => t.vary === 'both'
+    || new Set(t.wagons.map(p => (t.vary === 'colour' ? p.shape : p.colour))).size === 1), true);
+  is('test_patroon_same_seed_gives_the_same_train', JSON.stringify(deal(m.LEVELS[4], 9)), JSON.stringify(deal(m.LEVELS[4], 9)));
+  is('test_patroon_toddler_shape_has_two_pieces_and_still_one_answer', Array.from({ length: SEEDS }, (_, s) =>
+    m.makeTrain(m.LEVELS[m.EASY_LEVEL], m.rngFor(m.LEVELS[0], s, 0), m.EASY_CANDIDATES)).every(t => t.candidates.length === 2 && m.oneRightPerGap(t)), true);
+  // the session: filling every gap with its right piece, one at a time, ends the train
+  is('test_patroon_filling_every_gap_with_the_right_piece_finishes_the_train', every(t => {
+    const filled = t.wagons.map(() => false);
+    let guard = 0;
+    while (!m.isComplete(t, filled) && guard++ < 10) { const g = m.firstOpen(t, filled); if (m.slotFor(t, g) < 0) return false; filled[g] = true; }
+    return m.isComplete(t, filled) && guard === t.gaps.length;
+  }), true);
+  is('test_patroon_a_train_is_not_finished_before_it_starts', every(t => !m.isComplete(t, t.wagons.map(() => false))), true);
+  is('test_patroon_every_level_ends_after_a_set_of_trains', m.LEVELS.every(L => L.trains >= 3 && L.trains <= 6) && m.EASY_TRAINS === 3, true);
+  is('test_patroon_layout_fits_the_widest_train_on_every_screen_shape', [[390, 844], [320, 568], [844, 390], [1024, 1366]].every(([w, h]) => {
+    const L = m.layout(w, h, Math.max(1, Math.min(2.2, Math.min(w, h * 0.72) / 390)), 7, 4);
+    const last = L.wagons[6];
+    return L.span.x >= 0 && L.span.x + L.span.w <= w && L.wagons[0].x >= 0 && L.loco.x + L.loco.w <= w + 0.5
+      && last.y + last.h < L.rail && L.tray.every(p => p.x - L.trayR >= 0 && p.x + L.trayR <= w && p.y + L.trayR <= h)
+      && L.tray[0].y - L.trayR > L.rail;
+  }), true);
 }
 
 rmSync(out, { recursive: true, force: true });
