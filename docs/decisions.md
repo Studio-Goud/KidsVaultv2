@@ -1359,3 +1359,11 @@ Ze zijn stil, betaald, en net als de vorige vier elk door een eigen agent gebouw
 een rondje zijn productkeuzes, geen onderzoek. De hint van de coach bij een sleepbeweging zet zijn
 regel nu het verst van beide uiteinden, omdat die bij Opruimen over de dozen viel. Ze gaan mee met
 versie 1.1.0.
+
+**Inzending opnieuw, met build 111.** Op 4 december zette Apple versie 1.0 op "Rejected" (2.1.0)
+omdat het voor de Kids-categorie antwoord wilde op richtlijn 1.3: analytics, advertenties, delen
+met derden, andere gegevens. Het antwoord: geen van alle; wat de app onthoudt staat op het toestel,
+en de enige verzoeken naar buiten zijn foto's van Wikimedia Commons en StoreKit, met kopen alleen
+achter het ouderslot. Bij het opnieuw insturen is build 108 vervangen door 111, waarin Suri weer
+vertelt. De aankoop "Suri compleet" zit in dezelfde inzending. De drie spellen van 4 december zitten
+niet in 111 en gaan mee met 1.1.0.
