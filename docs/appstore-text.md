@@ -1,5 +1,8 @@
 # De tekst voor de App Store
 
+(Sinds 4 december is in elke soort iets gratis; de tekst hieronder zegt dat al. Versie 1.0 in de winkel
+zegt nog "six things"; pas de beschrijving aan bij versie 1.1.0.)
+
 Geschreven op 2026-12-03 voor versie 1.0. Geen exact aantal: de app groeit, en "meer dan 40" blijft waar
 zolang er alleen bij komt. De promotietekst kan Apple zonder keuring veranderen, de beschrijving
 alleen met een nieuwe versie. De
@@ -28,7 +31,7 @@ is. Regel 3 en 4 van CLAUDE.md gelden hier ook: "practice", nooit "learn"; nooit
 >
 > WHY PARENTS CHOOSE SURI
 > • No ads, ever. Nothing interrupts a game and nothing is sold to your child.
-> • No subscription. Six things are always free; one purchase of $4.99 opens everything, for good, for the whole family through Family Sharing.
+> • No subscription. Something in every kind is always free; one purchase of $4.99 opens everything, for good, for the whole family through Family Sharing.
 > • Nothing about your child leaves the phone. No account, no tracking, no data collected.
 > • No tricks to keep them hooked. No streaks, no daily rewards, no coins. Every game has a last round.
 > • Made for children who cannot read yet. A hand shows the first step, and the youngest get a version where nothing can go wrong.
@@ -70,8 +73,8 @@ is. Regel 3 en 4 van CLAUDE.md gelden hier ook: "practice", nooit "learn"; nooit
 > ONTDEKREIZEN EN VERHALEN, HARDOP VERTELD
 > Druk op start en ga mee: van de zon tot de rand van het zonnestelsel, naar de diepste plek in de zee, terug naar de tijd van de dino's, en door je eigen lichaam. In de verhalen vindt Suri een reuzentand, volgt een lichtje in de diepte, haalt een verloren satelliet op, heeft buikpijn, fietst naar oma en is bang in het donker.
 >
-> ZES GRATIS, ÉÉN AANKOOP
-> Zes dingen zijn altijd gratis, zodat elke leeftijd iets heeft. Met één aankoop van €4,99 gaat alles open, één keer en voor altijd, voor het hele gezin via Delen met gezin. Geen abonnement. Kopen kan alleen op het ouderscherm, achter een code; een kind ziet nooit een prijs.
+> IN ELKE SOORT IETS GRATIS, ÉÉN AANKOOP
+> In elke soort is iets altijd gratis, zodat je alles kunt proberen. Met één aankoop van €4,99 gaat alles open, één keer en voor altijd, voor het hele gezin via Delen met gezin. Geen abonnement. Kopen kan alleen op het ouderscherm, achter een code; een kind ziet nooit een prijs.
 >
 > WAT WE BELOVEN
 > • Geen reclame.

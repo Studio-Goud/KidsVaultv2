@@ -1320,3 +1320,22 @@ Apple ligt, verandert niet.
 de bouwstraat neemt het over; een update moet hoger zijn dan wat in de winkel staat. De eigenaar
 bouwt, maakt in App Store Connect de nieuwe versie aan, kiest de build en stuurt hem in. Wie de
 aankoop heeft, krijgt nieuwe spellen er gratis bij.
+
+## 2026-12-04 — In elke soort iets gratis, en wat er dicht is laten zien aan de ouder
+
+**Besluit van de eigenaar:** in elke soort op de plank moet een spel gratis zijn, en mensen moeten
+uitgelokt worden om alles te kopen. Vier soorten hadden niets gratis; nu wel: De grote reis
+(Ontdekreizen), Rijmbos (Letters en woorden), Torenbouwer (Bouwen en vormen) en Doolhof (Ruimte en
+aarde). Daarmee zijn er tien gratis; een test houdt elke soort aan minstens één.
+
+**Hoe het uitlokken gebeurt:** niet via het kind. Een kind krijgt nooit een prijs te zien of de
+vraag om iets te kopen (regel 2, en Apple's richtlijn 1.3 voor kinderapps). Op het ouderscherm,
+achter de code, staat boven de koopknop nu hoeveel er nog dicht is en hoe het allemaal heet, zodat
+een ouder ziet wat de aankoop opent. Geen aftelling, geen korting, geen urgentie.
+
+**Het geluid in TestFlight.** De eigenaar hoorde in build 109 niets, ook na de reparatie van
+AVAudioSession. De geluidsmotor wordt nu in dezelfde tik hervat en speelt meteen een stil monster
+af, wat WebKit op een iPhone soms vraagt voordat het de uitvoer opent; ook pointerup ontgrendelt nu.
+Op het ouderscherm staat een knop *Geluid testen* die drie tonen en een opgenomen zin afspeelt en
+eronder zegt wat de motor doet, zodat een volgend verslag de oorzaak noemt en niet alleen "stil".
+Of dit het oplost, blijkt pas op de iPhone.

@@ -70,9 +70,12 @@ export interface Entry {
   /** speaks its instructions aloud */
   speaks: boolean;
   /**
-   * Open without the one purchase. Six of them, the owner's choice of 2026-12-02: Kiekeboe,
+   * Open without the one purchase. Six of them first, the owner's choice of 2026-12-02: Kiekeboe,
    * Vingerverf, Opgraving, Marktdag, Klokkijken and Suri en de reuzentand, so that every age from
-   * two to eight has something that is always open. See `open()` and `docs/decisions.md`.
+   * two to eight has something that is always open. On 2026-12-04 the owner added one in every
+   * kind on the shelf that had none: De grote reis, Rijmbos, Torenbouwer and Doolhof, so that a
+   * parent can try every kind before buying. A test holds every kind to at least one free thing.
+   * See `open()` and `docs/decisions.md`.
    */
   free: boolean;
 }
@@ -175,7 +178,7 @@ export const CATALOG: Entry[] = [
     practises: "Balance: what holds a stack up, and building to a goal",
     practisesNl: "Evenwicht: wat een stapel overeind houdt, en bouwen naar een doel",
     from: 2, to: 8, domains: ['techniek', 'vormen'], nature: 'beide', minutes: [4, 12],
-    reads: false, speaks: false, free: false,
+    reads: false, speaks: false, free: true,
   },
   {
     id: 'market', kind: 'spel', title: 'Market Day', titleNl: 'Marktdag',
@@ -256,7 +259,7 @@ export const CATALOG: Entry[] = [
     practises: "Looking ahead along a way, finding a route on a map from above",
     practisesNl: "Vooruitkijken langs een weg, een route vinden op een plattegrond van bovenaf",
     from: 3, to: 8, domains: ['aardrijkskunde', 'natuur'], nature: 'beide', minutes: [3, 10],
-    reads: false, speaks: false, free: false,
+    reads: false, speaks: false, free: true,
   },
   {
     id: 'schuif', kind: 'spel', title: "Slide Puzzle", titleNl: "Schuifpuzzel",
@@ -274,7 +277,7 @@ export const CATALOG: Entry[] = [
     practises: 'Hearing that two whole words end the same way',
     practisesNl: 'Horen dat twee hele woorden op hetzelfde eindigen',
     from: 4, to: 7, domains: ['taal'], nature: 'beide', minutes: [4, 8],
-    reads: false, speaks: true, free: false,
+    reads: false, speaks: true, free: true,
   },
   {
     id: 'schaduw', kind: 'spel', title: 'Shadow Play', titleNl: 'Schaduwspel',
@@ -310,7 +313,7 @@ export const CATALOG: Entry[] = [
     practises: 'Being read to, how far apart things are, the order of the planets',
     practisesNl: 'Luisteren naar een verhaal, hoe ver dingen uit elkaar liggen, de volgorde van de planeten',
     from: 4, to: 8, domains: ['ruimte'], nature: 'leren', minutes: [5, 12],
-    reads: false, speaks: true, free: false,
+    reads: false, speaks: true, free: true,
   },
   {
     id: 'diepzee', kind: 'ontdekreis', title: 'The Deep Sea', titleNl: 'De diepzee',

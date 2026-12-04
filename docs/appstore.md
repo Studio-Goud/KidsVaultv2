@@ -207,7 +207,7 @@ browser en op Android is er geen plug-in en staat alles open; Google Play Billin
 7. **Review Information**: een schermafbeelding van het ouderscherm met de knop *Alles openen voor
    €4,99* (een iPhone-schermafbeelding uit TestFlight), en in de notitie voor de reviewer: "The
    purchase is on the parent screen (For grown-ups). On first opening it asks you to choose a
-   four-digit code; any code works. Six activities are always free; the rest show a padlock."
+   four-digit code; any code works. Ten activities, at least one in every kind, are always free; the rest show a padlock."
 8. **De eerste keer gaat de aankoop samen met een app-versie de review in.** Op de pagina van de
    versie, onder *In-App Purchases and Subscriptions*, het product aanvinken voordat je de versie
    instuurt. Daarna kan het los.

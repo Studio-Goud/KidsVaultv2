@@ -3219,11 +3219,13 @@ const group = name => console.log(`\n${name}`);
     await bundle('src/platform/catalog.ts', 'catalog.mjs');
   group('Platform — the catalogue');
 
-  // the one purchase (2026-12-02): six things always open, the rest behind it
-  const FREE = ['dig', 'kiekeboe', 'vingerverf', 'market', 'tand', 'clock'];
+  // the one purchase (2026-12-02): six things always open, and since 2026-12-04 one in every kind
+  const FREE = ['dig', 'kiekeboe', 'vingerverf', 'market', 'tand', 'clock', 'reis', 'rijmbos', 'toren', 'doolhof'];
   is('test_catalog_every_row_says_whether_it_is_free', CATALOG.every(e => typeof e.free === 'boolean'), true);
-  is('test_catalog_exactly_six_are_free', CATALOG.filter(e => e.free).length, 6);
-  is('test_catalog_the_free_six_are_the_owners_six', CATALOG.filter(e => e.free).map(e => e.id).sort(), FREE.slice().sort());
+  is('test_catalog_exactly_ten_are_free', CATALOG.filter(e => e.free).length, 10);
+  is('test_catalog_every_kind_on_the_shelf_has_something_free',
+    THEMES.filter(t => !CATALOG.some(e => e.free && themeOf(e) === t.id)).map(t => t.id), []);
+  is('test_catalog_the_free_ones_are_the_owners_choice', CATALOG.filter(e => e.free).map(e => e.id).sort(), FREE.slice().sort());
   is('test_catalog_every_age_two_to_eight_has_something_free',
     [2, 3, 4, 5, 6, 7, 8].filter(y => !CATALOG.some(e => e.free && y >= e.from && y <= e.to)), []);
   // no shop on this machine (a browser, or Node here): everything opens
@@ -3232,7 +3234,7 @@ const group = name => console.log(`\n${name}`);
   globalThis.window = { __locked: true };
   is('test_catalog_open_locked_a_free_one_still_opens', open(byId('dig')), true);
   is('test_catalog_open_locked_a_paid_one_is_closed', open(byId('moonshot')), false);
-  is('test_catalog_open_locked_only_the_free_six_open', CATALOG.filter(e => open(e)).length, 6);
+  is('test_catalog_open_locked_only_the_free_ones_open', CATALOG.filter(e => open(e)).length, 10);
   delete globalThis.window;
 
   is('test_catalog_every_id_is_unique', new Set(CATALOG.map(e => e.id)).size, CATALOG.length);

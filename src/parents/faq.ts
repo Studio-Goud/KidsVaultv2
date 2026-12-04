@@ -136,13 +136,13 @@ export const QUESTIONS: Question[] = [
     a: [
       'The making of it: the games, the drawings, the voice, the checking of every fact, and the part nobody sees, which is keeping more than forty things working on every phone shape there is.',
       'It is also the answer to the previous question. An app for children pays for itself in one of two ways, and the other one is your child.',
-      'Suri is one purchase, once. Six things are always free; one purchase opens everything, for good, for the whole family. There is no subscription, so there is nothing to cancel.',
+      'Suri is one purchase, once. Something in every kind is always free; one purchase opens everything, for good, for the whole family. There is no subscription, so there is nothing to cancel.',
       'You buy it on the parent screen, behind your code, through the App Store on an iPhone or iPad; the price on the button is the App Store’s own, in your own currency. Buying on Android is not built yet, and until it is, everything there is open. Nothing in the app asks for a card.',
     ],
     aNl: [
       'Naar het maken ervan: de spellen, de tekeningen, de stem, het nakijken van elk feit, en het deel dat niemand ziet, namelijk meer dan veertig dingen werkend houden op elk telefoonformaat dat er is.',
       'Het is ook het antwoord op de vorige vraag. Een kinderapp verdient zichzelf op één van twee manieren terug, en de andere manier is je kind.',
-      'Suri is één aankoop, één keer. Zes dingen zijn altijd gratis; met één aankoop gaat alles open, voor altijd, voor het hele gezin. Er is geen abonnement, dus er valt ook niets op te zeggen.',
+      'Suri is één aankoop, één keer. In elke soort is iets altijd gratis; met één aankoop gaat alles open, voor altijd, voor het hele gezin. Er is geen abonnement, dus er valt ook niets op te zeggen.',
       'Je koopt het op het ouderscherm, achter je code, via de App Store op een iPhone of iPad; de prijs op de knop is die van de App Store zelf, in je eigen munt. Kopen op Android is nog niet gebouwd, en tot het er is staat daar alles open. Nergens in de app wordt om een pasje gevraagd.',
     ],
   },

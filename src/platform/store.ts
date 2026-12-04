@@ -3,7 +3,7 @@
  *
  * The owner's decision of 2026-12-02: no subscription, one purchase. €4,99 (or $4.99, or what the
  * App Store makes of it in the local currency), once, and everything opens, for good, for the whole
- * family through Family Sharing. Six things are always open whether or not anything is bought;
+ * family through Family Sharing. At least one thing in every kind on the shelf is always open whether or not anything is bought;
  * which six is a field on the catalogue (`free`), and `open()` in `catalog.ts` is the whole of the
  * rule. Why it is one purchase and not a year: `docs/decisions.md`, 2026-12-02.
  *

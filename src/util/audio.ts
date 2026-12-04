@@ -34,7 +34,7 @@ try {
   if (nav.audioSession) nav.audioSession.type = 'playback';
 } catch { /* an older Safari: the silent switch wins, as it always did */ }
 if (typeof document !== 'undefined') {
-  for (const ev of ['touchend', 'click', 'keydown'] as const) {
+  for (const ev of ['touchend', 'pointerup', 'click', 'keydown'] as const) {
     document.addEventListener(ev, () => unlockAudio(), { capture: true, passive: true });
   }
 }
@@ -61,8 +61,33 @@ if (typeof document !== 'undefined') {
   window.addEventListener('blur', () => { if (document.hidden) hush(); });
 }
 
+/**
+ * Play one sample of silence inside the gesture that is unlocking the engine.
+ *
+ * On an iPhone a context that is created or resumed inside a tap is not always allowed to make sound:
+ * WebKit wants something to actually start playing within that same gesture, or it keeps the
+ * output closed. A silent buffer is the smallest thing that counts. Without it the owner heard
+ * nothing in TestFlight (build 109, 2026-12-04), effects or voice, while the browser played both.
+ */
+function kick(c: AudioContext): void {
+  try {
+    const b = c.createBuffer(1, 1, c.sampleRate);
+    const s = c.createBufferSource();
+    s.buffer = b; s.connect(c.destination); s.start(0);
+  } catch { /* nothing to kick with */ }
+}
+
+/** What the engine is doing, for the sound check on the parent screen. */
+export function audioState(): string {
+  const nav = navigator as unknown as { audioSession?: { type: string } };
+  return `engine ${ctx ? ctx.state : 'none'} · session ${nav.audioSession ? nav.audioSession.type : 'n/a'} · sound ${save.sound ? 'on' : 'off'}`;
+}
+
 export function unlockAudio(): void {
-  if (ctx) { if (ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume().catch(() => { /* next tap */ }); return; }
+  if (ctx) {
+    if (ctx.state !== 'running' && ctx.state !== 'closed') { void ctx.resume().catch(() => { /* next tap */ }); kick(ctx); }
+    return;
+  }
   try {
     const w = window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
     const AC = w.AudioContext || w.webkitAudioContext;
@@ -80,6 +105,10 @@ export function unlockAudio(): void {
       b0 = 0.99765 * b0 + white * 0.099046; b1 = 0.963 * b1 + white * 0.2965164; b2 = 0.57 * b2 + white * 1.0526913;
       d[i] = (b0 + b1 + b2 + white * 0.1848) * 0.12; // pink-ish
     }
+    // created inside a tap, but an iPhone may still hand it over suspended: resume it in the same
+    // gesture, and start something, so the output opens now and not on some later tap
+    if (ctx.state !== 'running') void ctx.resume().catch(() => { /* next tap */ });
+    kick(ctx);
   } catch { ctx = null; }
 }
 

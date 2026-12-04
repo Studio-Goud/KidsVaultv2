@@ -1,7 +1,7 @@
 import '../style.css';
 import '@fontsource/nunito/800.css';
 import '@fontsource/nunito/900.css';
-import { CATALOG, byId, domainsPresent, shelf, type Domain } from '../platform/catalog';
+import { CATALOG, byId, domainsPresent, open, shelf, type Domain } from '../platform/catalog';
 import {
   cleanLog, weekOf,
   cleanChild, cleanUsed, dayKey, finished, FRESH_USED, leftToday, limitIsGuidance, limitsFor,
@@ -13,6 +13,7 @@ import { NL, T } from '../util/lang';
 import { phoneLocales, unitsFor } from '../util/units';
 import { eraseAll, persist, save } from '../util/storage';
 import { uiSound } from '../platform/uisfx';
+import { audioContext, audioState, unlockAudio } from '../util/audio';
 import { forgetLine, speakLine } from '../platform/voice';
 import { buy, canBuy, owned, price, refresh, restore, whenOwnedChanges } from '../platform/store';
 
@@ -333,6 +334,39 @@ function overview(): void {
  * Sound and vibration, for the whole app. Both switches were only inside Cloudhopper's own settings,
  * where no parent would look; they write the same two values every game reads.
  */
+/**
+ * "Test the sound": three chimes and one recorded sentence, through the same engine the games and
+ * stories use, and a line underneath that says what the engine is doing.
+ *
+ * The owner heard nothing at all in TestFlight on 2026-12-04, while the browser played everything,
+ * and from a screenshot nobody can tell a phone on silent from an engine iOS kept closed. The line
+ * says which (running or suspended, the session type, the setting), so the next report names the
+ * cause instead of the symptom. It is also simply useful to a parent who wonders if it is the phone.
+ */
+function soundCheck(): HTMLElement {
+  const out = el('p', 'note quiet');
+  const b = button(T('Test the sound', 'Geluid testen'), 'secondary', () => {
+    unlockAudio();
+    uiSound('surprise');
+    const ac = audioContext();
+    // one recorded line, played straight from its file, so the voice path is tested too
+    if (ac) {
+      void fetch('./voice/clips.json').then(r => r.json()).then((m: { en?: { file: string }[]; nl?: { file: string }[] }) => {
+        const list = (NL() ? m.nl : m.en) ?? [];
+        const clip = list[0];
+        if (!clip) return null;
+        return fetch(`./voice/${clip.file}`).then(r => r.arrayBuffer()).then(ab => ac.decodeAudioData(ab)).then(buf => {
+          const src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); src.start();
+        });
+      }).catch(() => { out.textContent = `${audioState()} / voice failed`; });
+    }
+    setTimeout(() => { if (!/failed/.test(out.textContent ?? '')) out.textContent = audioState(); }, 700);
+  });
+  const box = el('div');
+  box.append(b, out);
+  return box;
+}
+
 function feelPanel(): HTMLElement {
   const line = (label: string, key: 'sound' | 'haptics'): HTMLElement => {
     const box = el('input') as HTMLInputElement;
@@ -347,6 +381,7 @@ function feelPanel(): HTMLElement {
   };
   return panel(T('Sound and vibration', 'Geluid en trillen'),
     line(T('Sound', 'Geluid'), 'sound'),
+    soundCheck(),
     line(T('Vibration', 'Trillen'), 'haptics'),
     el('p', 'note quiet', T(
       'A short tap you can feel on buttons, right answers and finished games. On an iPhone in the browser it only works while a finger is on the screen; in the app it always does.',
@@ -637,6 +672,27 @@ function promisePanel(): HTMLElement {
  * no shop (a browser, Android until Google Play Billing is built) the panel explains and says where
  * buying is possible, and everything is open meanwhile.
  */
+/**
+ * What the purchase opens, named, for the parent deciding whether to buy.
+ *
+ * The owner asked on 2026-12-04 how to tempt people into buying everything. Not through the child:
+ * a child is never shown a price or told to ask for one (rule 2, and Apple's guideline 1.3 for
+ * children's apps). The honest place is here, behind the code, where the parent is: every game,
+ * journey and story that is still closed, by name, so the €4,99 has something visible to weigh
+ * against. Nothing about it is urgent, discounted or counting down. Gone once everything is open.
+ */
+function stillClosed(): HTMLElement {
+  const closed = CATALOG.filter(e => !open(e));
+  const box = el('div', 'stillclosed');
+  if (!closed.length) return box;
+  const names = closed.map(e => (NL() ? e.titleNl : e.title));
+  box.append(
+    el('p', 'note', `<b>${T(`${closed.length} more to open`, `Nog ${closed.length} om open te zetten`)}</b>`),
+    el('p', 'note quiet', names.join(' · ')),
+  );
+  return box;
+}
+
 function purchasePanel(): HTMLElement {
   const box = el('div');
   const p = panel(T('Everything in Suri', 'Alles in Suri'),
@@ -644,8 +700,9 @@ function purchasePanel(): HTMLElement {
     // A number written here was "$4.99 (€4.99)" while App Store Connect turned $4.99 into €5.99,
     // and a price in the app that differs from the store is a reason for review to refuse it.
     el('p', 'note', T(
-      'One purchase, once. Six things are always free; this opens everything, for good, for the whole family.',
-      'Eén aankoop, één keer. Zes dingen zijn altijd gratis; hiermee gaat alles open, voor altijd, voor het hele gezin.')),
+      'One purchase, once. Something in every kind is always free; this opens everything, for good, for the whole family.',
+      'Eén aankoop, één keer. In elke soort is iets altijd gratis; hiermee gaat alles open, voor altijd, voor het hele gezin.')),
+    stillClosed(),
     box);
   p.classList.add('purchase');
 

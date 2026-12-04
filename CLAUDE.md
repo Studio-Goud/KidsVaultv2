@@ -6,8 +6,8 @@ itself is `docs/prompt.md`; the reasoning behind every big choice is `docs/decis
 ## What this is
 
 A hub of small things for children of two to eight, sold to parents as one purchase of €4,99
-($4.99), once, everything open for good, six things always free (the owner's decision of
-2026-12-02; `docs/appstore.md` says how it maps onto the stores). English (US) is the first
+($4.99), once, everything open for good, something in every kind always free (the owner's decisions of
+2026-12-02 and 2026-12-04; `docs/appstore.md` says how it maps onto the stores). English (US) is the first
 language of the stores and the default on a phone that is not Dutch; the app speaks both, and in
 code the Dutch is still written first, because the voice pipeline and every spoken line start
 from it.
