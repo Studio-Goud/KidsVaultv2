@@ -292,6 +292,29 @@ export function say(id: string | null, text: string, opts: { rate?: number } = {
   speakNow(id, text, opts.rate ?? 1);
 }
 
+/**
+ * What the voice did, kept for the parent screen's sound check (`voiceLog()`).
+ *
+ * In TestFlight on 2026-12-04 the stories were silent on the owner's iPhone while every browser
+ * played them. Until 2 December a recording that would not play fell back to the phone's own voice,
+ * so a failure there was always hidden; now it is silence, and nothing on a phone says why. Each
+ * step - manifest loaded, which way a line was played, a file that would not decode, a play the
+ * phone refused - is kept in this tab's sessionStorage only, so a screenshot of the sound check
+ * names the cause. Nothing leaves the device (rule 1).
+ */
+const LOG_KEY = 'suri.voicelog';
+export function voiceNote(what: string): void {
+  try {
+    const page = typeof location !== 'undefined' ? pageId(location.pathname) : '?';
+    const list = JSON.parse(sessionStorage.getItem(LOG_KEY) ?? '[]') as string[];
+    list.push(`${page}: ${what}`);
+    sessionStorage.setItem(LOG_KEY, JSON.stringify(list.slice(-12)));
+  } catch { /* no storage: nothing to keep */ }
+}
+export function voiceLog(): string[] {
+  try { return JSON.parse(sessionStorage.getItem(LOG_KEY) ?? '[]') as string[]; } catch { return []; }
+}
+
 /** Counts every request, so a line that waited can tell it has been overtaken. */
 let said = 0;
 
@@ -303,6 +326,7 @@ function speakNow(id: string | null, text: string, rate: number): void {
   const list = named ? [named] : clipsForLine(clips, which, text);
   if (list) { playClips(list, text, rate); return; }
   // nobody recorded it: silence, and a note for `npm run voicecheck` to find
+  voiceNote(`no recording (${which}, ${clips[which].length} loaded): ${text.slice(0, 40)}`);
   noteMiss(text);
 }
 
@@ -329,16 +353,11 @@ function playClips(list: Clip[], text: string, rate: number): void {
     const c = queued.shift();
     if (!c) return;
     const ac = getContext?.() ?? null;
+    if (first) voiceNote(ac ? `play via engine (${ac.state})` : 'play via <audio>, no engine yet');
     if (ac && ac.state !== 'closed') {
       // 'suspended' after hush(), 'interrupted' on an iPhone after a phone call: both need a resume
       if (ac.state !== 'running') void ac.resume().catch(() => { /* waits for the next tap */ });
-      fetching = true;
-      void bufferFor(ac, c.file).then(buf => {
-        if (mine !== said) return;
-        fetching = false;
-        // a file that will not load: drop the rest of the line with the first piece, so nothing is
-        // left queued that nobody will play - a story waits on `isSpeaking()` and would wait forever
-        if (!buf) { buffers.delete(c.file); if (first) { queued = []; noteMiss(text); } else next(false); return; }
+      const startBuf = (buf: AudioBuffer): void => {
         const src = ac.createBufferSource();
         src.buffer = buf;
         src.connect(ac.destination);
@@ -351,6 +370,31 @@ function playClips(list: Clip[], text: string, rate: number): void {
         setTimeout(done, (buf.duration + 2) * 1000);
         // the next piece of the same line, fetched while this one plays, so there is no gap
         if (queued[0]) void bufferFor(ac, queued[0].file);
+      };
+      fetching = true;
+      void bufferFor(ac, c.file).then(buf => {
+        if (mine !== said) return;
+        fetching = false;
+        // a file that will not load: drop the rest of the line with the first piece, so nothing is
+        // left queued that nobody will play - a story waits on `isSpeaking()` and would wait forever
+        if (!buf) { voiceNote(`could not load or decode ${c.file}`); buffers.delete(c.file); if (first) { queued = []; noteMiss(text); } else next(false); return; }
+        if (ac.state === 'running') { startBuf(buf); return; }
+        // Started into an engine that is not running, a line plays to nobody and is gone. Wait for
+        // it to run - the next tap resumes it - four seconds at most, then play regardless.
+        voiceNote(`engine ${ac.state}, waiting`);
+        fetching = true;
+        let went = false;
+        const go = (): void => {
+          if (went || mine !== said) return;
+          if (ac.state !== 'running') return;
+          went = true; fetching = false; ac.removeEventListener('statechange', go); startBuf(buf);
+        };
+        ac.addEventListener('statechange', go);
+        setTimeout(() => {
+          ac.removeEventListener('statechange', go);
+          if (went || mine !== said) return;
+          went = true; fetching = false; voiceNote(`engine still ${ac.state}, played anyway`); startBuf(buf);
+        }, 4000);
       });
       return;
     }
@@ -358,7 +402,7 @@ function playClips(list: Clip[], text: string, rate: number): void {
       const a = new Audio(`./voice/${c.file}`);
       a.addEventListener('ended', () => { release(a); if (playing === a) playing = null; next(false); });
       // a phone that refuses to play before the first touch stays quiet rather than stall the line
-      a.play().catch(() => { if (first && mine === said) { queued = []; playing = null; } });
+      a.play().catch(e => { voiceNote(`<audio> refused: ${String((e as Error)?.name ?? e)}`); if (first && mine === said) { queued = []; playing = null; } });
       playing = a;
     } catch { if (first) queued = []; }
   };
@@ -428,8 +472,8 @@ function ensureManifest(): Promise<void> {
   if (typeof fetch !== 'function') { loaded = true; manifestReady = Promise.resolve(); return manifestReady; }
   manifestReady = fetch('./voice/clips.json')
     .then(r => (r.ok ? r.json() : null))
-    .then(j => { if (j) clips = cleanManifest(j); })
-    .catch(() => { /* nothing recorded yet */ })
+    .then(j => { if (j) clips = cleanManifest(j); voiceNote(`manifest: ${clips.nl.length} nl, ${clips.en.length} en`); })
+    .catch(e => { voiceNote(`manifest failed: ${String((e as Error)?.message ?? e)}`); })
     .finally(() => { loaded = true; });
   return manifestReady;
 }

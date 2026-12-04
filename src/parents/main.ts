@@ -14,7 +14,7 @@ import { phoneLocales, unitsFor } from '../util/units';
 import { eraseAll, persist, save } from '../util/storage';
 import { uiSound } from '../platform/uisfx';
 import { audioContext, audioState, unlockAudio } from '../util/audio';
-import { forgetLine, speakLine } from '../platform/voice';
+import { forgetLine, speakLine, voiceLog } from '../platform/voice';
 import { buy, canBuy, owned, price, refresh, restore, whenOwnedChanges } from '../platform/store';
 
 // the file says `lang="nl"`; the app may be speaking English, and a screen reader goes by this
@@ -360,10 +360,17 @@ function soundCheck(): HTMLElement {
         });
       }).catch(() => { out.textContent = `${audioState()} / voice failed`; });
     }
-    setTimeout(() => { if (!/failed/.test(out.textContent ?? '')) out.textContent = audioState(); }, 700);
+    setTimeout(() => {
+      if (!/failed/.test(out.textContent ?? '')) out.textContent = audioState();
+      // what the voice did in the stories of this visit, newest last, for a screenshot
+      log.textContent = voiceLog().slice(-6).join('\n');
+    }, 700);
   });
+  const log = el('p', 'note quiet');
+  log.style.whiteSpace = 'pre-wrap';
+  log.style.fontSize = '12px';
   const box = el('div');
-  box.append(b, out);
+  box.append(b, out, log);
   return box;
 }
 
