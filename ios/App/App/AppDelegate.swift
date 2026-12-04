@@ -1,4 +1,5 @@
 import UIKit
+import AVFoundation
 import Capacitor
 
 @UIApplicationMain
@@ -7,7 +8,16 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // Suri is audio-first (rule 6 in CLAUDE.md): a four-year-old cannot read, so a story that is
+        // silent is a story that does not work. iOS mutes Web Audio when the side switch is on
+        // silent, and once the first tap has started the sound engine every line of a story plays
+        // through Web Audio; that is the likeliest reason the owner heard no voice in the stories on
+        // his iPhone (2026-12-04, the phone was on silent in his screenshots). The page asks
+        // for "playback" through navigator.audioSession (src/util/audio.ts), which not every
+        // WKWebView honours, so the app says it here as well, the way an audiobook app does. No
+        // background audio mode is declared, so nothing plays on once the app is left.
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [])
+        try? AVAudioSession.sharedInstance().setActive(true)
         return true
     }
 
