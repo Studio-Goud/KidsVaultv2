@@ -224,10 +224,31 @@ function bufferFor(ac: AudioContext, file: string): Promise<AudioBuffer | null> 
   if (hit) return hit;
   // a small cache: a line or two ahead and the ones just said, not the whole app
   if (buffers.size > 60) buffers.delete(buffers.keys().next().value as string);
+  // Each step that can fail says so in the log: on the owner's iPhone on 2026-12-04 every file
+  // "could not load or decode" while the manifest beside it loaded, and which of the two it was
+  // decides the fix.
   const p = fetch(`./voice/${file}`)
-    .then(r => (r.ok ? r.arrayBuffer() : null))
-    .then(ab => (ab ? new Promise<AudioBuffer | null>(res => { ac.decodeAudioData(ab, res, () => res(null)); }) : null))
-    .catch(() => null);
+    .then(r => {
+      if (!r.ok) { voiceNote(`fetch ${file}: status ${r.status}`); return null; }
+      return r.arrayBuffer();
+    })
+    .then(ab => {
+      if (!ab) return null;
+      if (ab.byteLength < 200) { voiceNote(`fetch ${file}: only ${ab.byteLength} bytes`); return null; }
+      return new Promise<AudioBuffer | null>(res => {
+        let settled = false;
+        const fail = (e: unknown): void => {
+          if (settled) return; settled = true;
+          voiceNote(`decode ${file} (${ab.byteLength} bytes): ${String((e as Error)?.message ?? e ?? 'error')}`);
+          res(null);
+        };
+        try {
+          const r = ac.decodeAudioData(ab, b => { if (!settled) { settled = true; res(b); } }, fail);
+          if (r && typeof (r as Promise<AudioBuffer>).catch === 'function') (r as Promise<AudioBuffer>).catch(fail);
+        } catch (e) { fail(e); }
+      });
+    })
+    .catch(e => { voiceNote(`fetch ${file} failed: ${String((e as Error)?.message ?? e)}`); return null; });
   buffers.set(file, p);
   return p;
 }
@@ -377,7 +398,9 @@ function playClips(list: Clip[], text: string, rate: number): void {
         fetching = false;
         // a file that will not load: drop the rest of the line with the first piece, so nothing is
         // left queued that nobody will play - a story waits on `isSpeaking()` and would wait forever
-        if (!buf) { voiceNote(`could not load or decode ${c.file}`); buffers.delete(c.file); if (first) { queued = []; noteMiss(text); } else next(false); return; }
+        // A file the engine cannot take is not given up on: the phone's own player, which decodes
+        // differently, gets the same file. Only if that refuses too is the line dropped.
+        if (!buf) { voiceNote(`engine could not take ${c.file}, trying <audio>`); buffers.delete(c.file); viaElement(c, first); return; }
         if (ac.state === 'running') { startBuf(buf); return; }
         // Started into an engine that is not running, a line plays to nobody and is gone. Wait for
         // it to run - the next tap resumes it - four seconds at most, then play regardless.
@@ -398,11 +421,20 @@ function playClips(list: Clip[], text: string, rate: number): void {
       });
       return;
     }
+    viaElement(c, first);
+  };
+  const viaElement = (c: Clip, first: boolean): void => {
     try {
       const a = new Audio(`./voice/${c.file}`);
       a.addEventListener('ended', () => { release(a); if (playing === a) playing = null; next(false); });
+      a.addEventListener('error', () => {
+        voiceNote(`<audio> could not play ${c.file}: code ${a.error?.code ?? '?'}`);
+        release(a); if (playing === a) playing = null;
+        if (mine !== said) return;
+        if (first) { queued = []; noteMiss(text); } else next(false);
+      });
       // a phone that refuses to play before the first touch stays quiet rather than stall the line
-      a.play().catch(e => { voiceNote(`<audio> refused: ${String((e as Error)?.name ?? e)}`); if (first && mine === said) { queued = []; playing = null; } });
+      a.play().catch(e => { voiceNote(`<audio> refused: ${String((e as Error)?.name ?? e)}`); if (playing === a) playing = null; if (first && mine === said) queued = []; });
       playing = a;
     } catch { if (first) queued = []; }
   };
