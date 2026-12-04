@@ -181,6 +181,15 @@ export const CATALOG: Entry[] = [
     reads: false, speaks: false, free: true,
   },
   {
+    id: 'opruimen', kind: 'spel', title: "Tidy Up", titleNl: "Opruimen",
+    line: "Put every toy in the box it belongs in.",
+    lineNl: "Leg elk speelgoed in de doos waar het bij hoort.",
+    practises: "Sorting by colour, shape, kind and size, and by two of those at once",
+    practisesNl: "Sorteren op kleur, vorm, soort en grootte, en op twee dingen tegelijk",
+    from: 2, to: 6, domains: ['vormen', 'spel'], nature: 'beide', minutes: [3, 8],
+    reads: false, speaks: false, free: false,
+  },
+  {
     id: 'market', kind: 'spel', title: 'Market Day', titleNl: 'Marktdag',
     line: 'Fill the basket with exactly what they asked for, share fairly, and ring the bell.',
     lineNl: 'Vul de mand met precies wat ze vroegen, deel eerlijk, en bel.',

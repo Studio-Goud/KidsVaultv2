@@ -3343,7 +3343,7 @@ const group = name => console.log(`\n${name}`);
     rhythm: 'rhythm/chimesfx', seasons: 'seasons/seasonsfx', tidepool: 'tidepool/tidesfx',
     kiekeboe: 'kiekeboe/kiekeboesfx', vingerverf: 'vingerverf/vingerverfsfx', rijmbos: 'rijmbos/rijmsfx', trommel: 'trommel/trommelsfx',
     liedje: 'liedje/liedjesfx', knikkerbaan: 'knikkerbaan/knikkersfx', schaduw: 'schaduw/schaduwsfx', postbode: 'postbode/postbodesfx',
-    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx', weegschaal: 'weegschaal/weegschaalsfx', schuif: 'schuif/schuifsfx', spiegel: 'spiegel/spiegelsfx', doolhof: 'doolhof/doolhofsfx', toren: 'toren/torensfx', stippen: 'stippen/stippensfx' };
+    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx', weegschaal: 'weegschaal/weegschaalsfx', schuif: 'schuif/schuifsfx', spiegel: 'spiegel/spiegelsfx', doolhof: 'doolhof/doolhofsfx', toren: 'toren/torensfx', stippen: 'stippen/stippensfx', opruimen: 'opruimen/opruimensfx' };
   const text = g => g === 'cloudhopper' ? readFileSync('src/util/audio.ts', 'utf8')
     : g === 'ui' ? readFileSync('src/platform/uisfx.ts', 'utf8')
     : g === 'reis' || g === 'diepzee' || g === 'dino' || g === 'lichaam' ? readFileSync('src/journey/journeysfx.ts', 'utf8')
@@ -5528,6 +5528,34 @@ const group = name => console.log(`\n${name}`);
     return m.isOver(s);
   })(mk()), true);
   is('test_stippen_tail_wag_moves_only_the_tail', (p => { const a = m.wagged(p, Math.PI / 2, 0.14); return [a[0][0] === p.pts[0][0], a[4][1] !== p.pts[4][1]]; })(m.pictureById('fish')), [true, true]);
+}
+
+// ---------------------------------------------------------------- opruimen
+{
+  const m = await bundle('src/games/opruimen/model.ts', 'opruimenmodel.mjs');
+  group('Opruimen - sort the toys into the right box, one right box each');
+  const SEEDS = 200;
+  const all = [...m.LEVELS, ...m.EASY_LEVELS];
+  const rooms = L => Array.from({ length: SEEDS }, (_, s) => m.makeRoom(L, m.roomRng(L, s, s % 5)));
+  const every = (L, pred) => rooms(L).every(pred);
+  is('test_opruimen_ladder_has_eight_levels', m.LEVELS.length, 8);
+  is('test_opruimen_ladder_toys_never_fewer_and_boxes_grow', m.LEVELS.every((L, i) => i === 0 || L.toys >= m.LEVELS[i - 1].toys) && m.LEVELS[7].boxes > m.LEVELS[0].boxes, true);
+  is('test_opruimen_ladder_rules_in_order', m.LEVELS.map(L => L.rule).join(), 'colour,colour,shape,shape,kind,kind,size,colour+size');
+  is('test_opruimen_every_toy_has_exactly_one_right_box', all.every(L => every(L, r => r.toys.every((_, i) => m.rightBox(r, i) >= 0))), true);
+  is('test_opruimen_every_levels_boxes_are_distinguishable', all.every(L => every(L, r => new Set(r.boxes.map(m.boxKey)).size === r.boxes.length && r.boxes.length === L.boxes)), true);
+  is('test_opruimen_every_box_gets_a_toy', all.every(L => every(L, r => r.boxes.every((_, k) => r.toys.some((_, i) => m.rightBox(r, i) === k)))), true);
+  is('test_opruimen_toy_counts_match_the_level', all.every(L => every(L, r => r.toys.length === L.toys)), true);
+  is('test_opruimen_no_room_has_a_red_and_a_green_box', all.every(L => every(L, r => !(r.boxes.some(b => b.marks.colour === 'red') && r.boxes.some(b => b.marks.colour === 'green')))), true);
+  is('test_opruimen_floor_spots_never_overlap', m.LEVELS.every(L => every(L, r => {
+    const cols = m.floorCols(r.toys.length, 390, 500), rows = Math.ceil(r.toys.length / cols);
+    const p = r.toys.map(t => m.floorSpot(t, r.toys.length, cols));
+    return p.every((a, i) => p.every((b, j) => i >= j || Math.hypot((a.x - b.x) * cols, (a.y - b.y) * rows) > 0.62));
+  })), true);
+  is('test_opruimen_session_ends_after_a_set_of_rooms', [m.sessionLevels(0, false).length, m.sessionLevels(0, true).length], [m.SESSION_ROOMS, m.EASY_ROOMS]);
+  is('test_opruimen_session_climbs_two_rooms_to_a_level', m.sessionLevels(0, false).map(L => L.id).join(), '1,1,2,2,3');
+  is('test_opruimen_easy_session_stays_on_the_first_two_levels', m.sessionLevels(5, true).every(L => L.id <= 2), true);
+  is('test_opruimen_start_is_first_unfinished_but_never_the_last_two', [m.startLevel([], false), m.startLevel([true, true], false), m.startLevel(Array(8).fill(true), false)], [0, 2, 5]);
+  is('test_opruimen_lines_have_no_exclamation_marks', Object.values(m.LINES).some(l => /!/.test(l.en + l.nl)), false);
 }
 
 rmSync(out, { recursive: true, force: true });

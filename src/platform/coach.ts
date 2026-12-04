@@ -227,11 +227,18 @@ export class Coach {
       ctx.font = font('900', 14);
       const tw = Math.min(w - 48 * u, ctx.measureText(words).width + 40 * u);
       const near = spot ? centre(spot).y : h / 2;
+      // A drag has two ends. Measured from where it starts alone, a toy at the top sent the line to
+      // the foot, on top of the box it was being dragged to (Opruimen, 2026-12-04); so of the two
+      // places for the line, take the one furthest from the nearer end.
+      const end = b.act === 'drag' && b.to ? b.to() : null;
+      const ys = end ? [near, centre(end).y] : [near];
+      const clear = (y: number): number => Math.min(...ys.map(v => Math.abs(v - y)));
       // A phone on its side has no spare band at the foot - that is where every game keeps its
       // buttons - so on a short screen the line goes to the top and takes the place of whatever
       // instruction was there. It is teaching; the instruction can wait.
       const y = h < 560 * u
         ? 8 * u
+        : end ? (clear(h * 0.12) >= clear(h * 0.8) ? h * 0.12 : h * 0.8)
         : near > h * 0.5 ? h * 0.12 : h * 0.8;
       // Suri stands to the left of what he is saying. He is the answer to the one pillar of
       // learning the whole market is worst at - somebody who responds - and he is why the line is

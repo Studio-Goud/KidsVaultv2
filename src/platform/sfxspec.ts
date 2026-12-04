@@ -416,6 +416,12 @@ export const SFX: Record<string, SfxRow> = {
   'postbode.bell': { prompt: `a soft two-tone doorbell, ding dong, ${SOFT}`, secs: 1.5, max: 1.2 },
   'postbode.right': right('a bright soft wooden marimba double note going up, a small happy success'),
   'postbode.complete': done('a warm gentle marimba and glockenspiel flourish, a small celebration'),
+'opruimen.tap': tap('a soft wooden tap on a toy box'),
+'opruimen.pick': { prompt: `a small soft toy lifted off a wooden floor, a light rustle and knock, ${SOFT}`, secs: 0.5, max: 0.3 },
+'opruimen.drop': { prompt: `a soft toy dropping into a wooden toy box with a gentle thud and a small bounce, ${SOFT}`, secs: 0.6, max: 0.45 },
+'opruimen.nope': wrong('two soft low wooden wobbles, a toy box gently shaking its head, friendly'),
+'opruimen.sparkle': { prompt: `a soft shimmer of tiny glass chimes, a room tidied up, ${SOFT}`, secs: 1.2, max: 1.1 },
+'opruimen.complete': done('a warm gentle marimba and glockenspiel flourish, a playroom all tidy'),
   // ---- Stippen verbinden
   'stippen.tap': tap('a soft wooden tap on a toy'),
   'stippen.join': { prompt: `one small soft wooden pop, a bead clicking gently into place, ${SOFT}`, secs: 0.5, max: 0.2, gain: 0.7 },

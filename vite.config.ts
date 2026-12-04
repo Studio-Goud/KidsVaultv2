@@ -48,6 +48,7 @@ export default defineConfig({
         liedje: resolve(__dirname, 'liedje.html'),
         knikkerbaan: resolve(__dirname, 'knikkerbaan.html'),
         schaduw: resolve(__dirname, 'schaduw.html'),
+        opruimen: resolve(__dirname, 'opruimen.html'),
         stippen: resolve(__dirname, 'stippen.html'),
         toren: resolve(__dirname, 'toren.html'),
         doolhof: resolve(__dirname, 'doolhof.html'),
