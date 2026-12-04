@@ -1344,7 +1344,7 @@ Of dit het oplost, blijkt pas op de iPhone.
 bij elke zin van Suri "could not load or decode", terwijl de motor draaide en de lijst met opnames
 geladen was. Een opname die de motor niet aanneemt, gaat nu alsnog via een `<audio>`-element, dat
 op een iPhone anders decodeert; het logboek noemt voortaan de stap die faalde (ophalen, aantal
-bytes of de decodeerfout). Of dit het oplost en wat de oorzaak was, blijkt uit de volgende build.
+bytes of de decodeerfout). Op 4 december bevestigde de eigenaar in TestFlight dat Suri weer vertelt. Waarom de motor de bestanden weigerde, is niet uitgezocht; het logboek onder *Geluid testen* noemt het als iemand het wil weten.
 
 ## 2026-12-04 — Drie nieuwe spellen: Stippen verbinden, Opruimen, Patroontrein
 
