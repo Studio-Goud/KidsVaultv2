@@ -88,8 +88,10 @@ Alles hieronder is nagelopen, niet aangenomen.
 Vier spellen zijn er op 2026-12-02 bij gekomen: **Legpuzzel** (2-8), **Vormpuzzel** (3-8),
 **Marsrover** (3-8), **Kralenketting** (3-7), **Zoek de twee** (2-7, memory) en **Weegschaal** (3-8), en op 3 december
 **Schuifpuzzel**, **Spiegelvlinder**, **Doolhof** en **Torenbouwer**; zie `docs/decisions.md`. Daarmee
-zijn het er zesenveertig, vijfendertig spellen. De laatste vier zitten nog niet in de build die bij
-Apple ligt; ze gaan mee met versie 1.1.0.
+waren het er zesenveertig. Op 4 december kwamen er drie bij: **Stippen verbinden** (3-7),
+**Opruimen** (2-6, sorteren op kleur, vorm en soort) en **Patroontrein** (3-7, patronen afmaken).
+Nu zijn het er negenenveertig, achtendertig spellen. Alles vanaf Schuifpuzzel zit nog niet in de
+build die bij Apple ligt; het gaat mee met versie 1.1.0.
 
 Acht spellen zijn er op 2026-10-02 bij gekomen: **Kiekeboe** (2-5), **Vingerverf** (2-6),
 **Trommelkring** (2-7), **Liedjesmaker** (2-8), **Postbode Suri** (3-7), **Rijmbos** (4-7),

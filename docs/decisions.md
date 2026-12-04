@@ -1339,3 +1339,23 @@ af, wat WebKit op een iPhone soms vraagt voordat het de uitvoer opent; ook point
 Op het ouderscherm staat een knop *Geluid testen* die drie tonen en een opgenomen zin afspeelt en
 eronder zegt wat de motor doet, zodat een volgend verslag de oorzaak noemt en niet alleen "stil".
 Of dit het oplost, blijkt pas op de iPhone.
+
+**De stem bleef stil, en het ouderscherm zei waarom.** In het logboek onder *Geluid testen* stond
+bij elke zin van Suri "could not load or decode", terwijl de motor draaide en de lijst met opnames
+geladen was. Een opname die de motor niet aanneemt, gaat nu alsnog via een `<audio>`-element, dat
+op een iPhone anders decodeert; het logboek noemt voortaan de stap die faalde (ophalen, aantal
+bytes of de decodeerfout). Of dit het oplost en wat de oorzaak was, blijkt uit de volgende build.
+
+## 2026-12-04 — Drie nieuwe spellen: Stippen verbinden, Opruimen, Patroontrein
+
+| Spel | Leeftijd | Gebieden | Wat het oefent |
+|---|---|---|---|
+| Stippen verbinden | 3-7 | rekenen, vormen | in volgorde tellen tot vijf, tien en twintig; cijfers herkennen |
+| Opruimen | 2-6 | vormen, spel | sorteren op kleur, vorm, soort en grootte |
+| Patroontrein | 3-7 | rekenen, vormen | een herhalend patroon zien en afmaken |
+
+Ze zijn stil, betaald, en net als de vorige vier elk door een eigen agent gebouwd; het aansluiten
+(catalogus, bundel, hub, audit, tests) is daarna één voor één gedaan. De ladders en de lengte van
+een rondje zijn productkeuzes, geen onderzoek. De hint van de coach bij een sleepbeweging zet zijn
+regel nu het verst van beide uiteinden, omdat die bij Opruimen over de dozen viel. Ze gaan mee met
+versie 1.1.0.
