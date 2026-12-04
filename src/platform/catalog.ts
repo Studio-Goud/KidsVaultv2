@@ -262,6 +262,15 @@ export const CATALOG: Entry[] = [
     reads: false, speaks: false, free: true,
   },
   {
+    id: 'stippen', kind: 'spel', title: "Dot to Dot", titleNl: "Stippen verbinden",
+    line: "Join the dots in order and the picture comes alive.",
+    lineNl: "Verbind de stippen op volgorde en het plaatje komt tot leven.",
+    practises: "Counting in order up to five, ten and twenty, recognising numerals",
+    practisesNl: "Tellen op volgorde tot vijf, tien en twintig, cijfers herkennen",
+    from: 3, to: 7, domains: ['rekenen', 'vormen'], nature: 'beide', minutes: [3, 8],
+    reads: false, speaks: false, free: false,
+  },
+  {
     id: 'schuif', kind: 'spel', title: "Slide Puzzle", titleNl: "Schuifpuzzel",
     line: "Slide the pieces until the picture is whole again.",
     lineNl: "Schuif de stukjes tot het plaatje weer klopt.",

@@ -3343,7 +3343,7 @@ const group = name => console.log(`\n${name}`);
     rhythm: 'rhythm/chimesfx', seasons: 'seasons/seasonsfx', tidepool: 'tidepool/tidesfx',
     kiekeboe: 'kiekeboe/kiekeboesfx', vingerverf: 'vingerverf/vingerverfsfx', rijmbos: 'rijmbos/rijmsfx', trommel: 'trommel/trommelsfx',
     liedje: 'liedje/liedjesfx', knikkerbaan: 'knikkerbaan/knikkersfx', schaduw: 'schaduw/schaduwsfx', postbode: 'postbode/postbodesfx',
-    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx', weegschaal: 'weegschaal/weegschaalsfx', schuif: 'schuif/schuifsfx', spiegel: 'spiegel/spiegelsfx', doolhof: 'doolhof/doolhofsfx', toren: 'toren/torensfx' };
+    marsrover: 'marsrover/marsroversfx', kralen: 'kralen/kralensfx', vormpuzzel: 'vormpuzzel/vormpuzzelsfx', legpuzzel: 'legpuzzel/legpuzzelsfx', memory: 'memory/memorysfx', weegschaal: 'weegschaal/weegschaalsfx', schuif: 'schuif/schuifsfx', spiegel: 'spiegel/spiegelsfx', doolhof: 'doolhof/doolhofsfx', toren: 'toren/torensfx', stippen: 'stippen/stippensfx' };
   const text = g => g === 'cloudhopper' ? readFileSync('src/util/audio.ts', 'utf8')
     : g === 'ui' ? readFileSync('src/platform/uisfx.ts', 'utf8')
     : g === 'reis' || g === 'diepzee' || g === 'dino' || g === 'lichaam' ? readFileSync('src/journey/journeysfx.ts', 'utf8')
@@ -5496,6 +5496,38 @@ const group = name => console.log(`\n${name}`);
   const L = m.layout(390, 844 - 0, 1);
   is('test_toren_layout_tray_above_suris_corner', L.tray.y + L.tray.h <= 844 - m.GUIDE_CORNER, true);
   is('test_toren_view_fits_its_box', m.LEVELS.every(lev => { const v = m.viewFor(lev, L.scene); return (lev.view[1] - lev.view[0]) * v.s <= L.scene.w + 1e-6 && (lev.view[3] - lev.view[2]) * v.s <= L.scene.h + 1e-6; }), true);
+}
+
+// ---------------------------------------------------------------- stippen
+{
+  const m = await bundle('src/games/stippen/model.ts', 'stippenmodel.mjs');
+  group('Stippen verbinden — dots match the ladder, are a finger apart, join in order, and the set ends');
+  const used = m.LEVELS.flatMap(l => l.pictures.map(id => [l, m.pictureById(id)]));
+  is('test_stippen_every_picture_has_the_dots_of_its_level', used.filter(([l, p]) => p.pts.length !== l.dots).map(([l, p]) => p.id), []);
+  is('test_stippen_ladder_counts_never_go_down', m.LEVELS.every((l, i) => i === 0 || l.dots >= m.LEVELS[i - 1].dots), true);
+  is('test_stippen_ladder_starts_at_five_and_ends_at_twenty', [m.LEVELS[0].dots, m.LEVELS.at(-1).dots], [5, 20]);
+  is('test_stippen_only_the_first_level_has_pips', m.LEVELS.map(l => l.pips), m.LEVELS.map((l, i) => i === 0));
+  is('test_stippen_no_two_dots_closer_than_a_finger', used.filter(([, p]) => m.minGap(p.pts) < m.MIN_GAP).map(([, p]) => p.id), []);
+  is('test_stippen_all_dots_inside_the_unit_box', used.filter(([, p]) => p.pts.some(([x, y]) => x < 0 || x > 1 || y < 0 || y > 1)).map(([, p]) => p.id), []);
+  is('test_stippen_outlines_do_not_cross_themselves', used.filter(([, p]) => !m.isSimple(p.pts)).map(([, p]) => p.id), []);
+  is('test_stippen_a_crossing_outline_is_caught', m.isSimple([[0, 0], [1, 1], [1, 0], [0, 1]]), false);
+  is('test_stippen_every_level_has_enough_pictures_for_a_set', m.LEVELS.every(l => l.pictures.length >= m.SET_SIZE), true);
+  const mk = () => m.newSession(m.LEVELS[0], 7);
+  is('test_stippen_same_seed_same_set', mk().set.map(p => p.pic.id), mk().set.map(p => p.pic.id));
+  is('test_stippen_dot_one_is_lit_and_two_is_next', (s => [s.joined, m.tapDot(s, 1)])(mk()), [1, 'joined']);
+  is('test_stippen_wrong_dot_changes_nothing', (s => { const r = m.tapDot(s, 3); return [r, s.joined, s.step]; })(mk()), ['wrong', 1, 'dots']);
+  is('test_stippen_joined_dot_is_ignored', (s => { m.tapDot(s, 1); return m.tapDot(s, 0); })(mk()), 'ignored');
+  is('test_stippen_dots_join_in_order_and_the_last_closes', (s => {
+    const n = m.current(s).pts.length; let last = '';
+    for (let i = 1; i < n; i++) last = m.tapDot(s, i);
+    return [last, s.step];
+  })(mk()), ['closed', 'closing']);
+  is('test_stippen_no_tapping_while_the_picture_fills', (s => { const n = m.current(s).pts.length; for (let i = 1; i < n; i++) m.tapDot(s, i); return m.tapDot(s, 0); })(mk()), 'ignored');
+  is('test_stippen_session_ends_after_a_set', (s => {
+    for (let k = 0; k < m.SET_SIZE; k++) { const n = m.current(s).pts.length; for (let i = 1; i < n; i++) m.tapDot(s, i); m.advanceStep(s); m.advanceStep(s); m.nextPicture(s); }
+    return m.isOver(s);
+  })(mk()), true);
+  is('test_stippen_tail_wag_moves_only_the_tail', (p => { const a = m.wagged(p, Math.PI / 2, 0.14); return [a[0][0] === p.pts[0][0], a[4][1] !== p.pts[4][1]]; })(m.pictureById('fish')), [true, true]);
 }
 
 rmSync(out, { recursive: true, force: true });
