@@ -12,17 +12,19 @@
 import { chromium, executablePath } from './browser.mjs';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const DIR = '.cache/audit';
+const DIR = process.env.AUDIT_DIR ?? '.cache/audit';
 const want = process.argv.slice(2).filter(a => !a.startsWith('-'));
-const files = readdirSync(DIR).filter(f => f.endsWith('.png'));
-const sizes = [...new Set(files.map(f => f.split('-')[0]))].filter(s => !want.length || want.includes(s));
+const files = readdirSync(DIR).filter(f => f.endsWith('.png') && !f.startsWith('sheet-'));
+// a size's own name can hold a dash (duo-outer), so it is everything before the page's name
+const sizeOf = f => f.match(/^(duo-[a-z]+|[a-z]+)-/)[1];
+const sizes = [...new Set(files.map(sizeOf))].filter(s => !want.length || want.includes(s));
 
 const browser = await chromium.launch({ executablePath });
 const page = await (await browser.newContext({ deviceScaleFactor: 1 })).newPage();
 await page.setContent('<body style="margin:0"></body>');
 
 for (const size of sizes) {
-  const shots = files.filter(f => f.startsWith(size + '-')).sort();
+  const shots = files.filter(f => sizeOf(f) === size).sort();
   const data = shots.map(f => ({
     name: f.slice(size.length + 1, -4),
     src: 'data:image/png;base64,' + readFileSync(`${DIR}/${f}`).toString('base64'),

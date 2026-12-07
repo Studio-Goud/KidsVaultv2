@@ -175,7 +175,7 @@ await browser.close();
 
 const byKind = {};
 for (const f of faults) (byKind[f.kind] ??= []).push(f);
-console.log(`\n${faults.length} fault${faults.length === 1 ? '' : 's'} across ${pages.length} pages x ${SIZES.length} sizes`);
+console.log(`\n${faults.length} fault${faults.length === 1 ? '' : 's'} across ${pages.length} pages x ${sizes.length} sizes`);
 for (const [kind, list] of Object.entries(byKind)) {
   console.log(`\n--- ${kind} (${list.length})`);
   for (const f of list.slice(0, 40)) console.log(`  ${f.where.padEnd(24)} ${f.detail}`);
