@@ -35,7 +35,8 @@ const FINGER = 30;
 
 const only = process.argv.slice(2).filter(a => !a.startsWith('-'));
 const pages = only.length ? PAGES.filter(([n]) => only.includes(n)) : PAGES;
-let seed = 7;
+// the taps are random but repeatable; --seed=N plays a different game
+let seed = Number(process.argv.find(a => a.startsWith('--seed='))?.slice(7) ?? 7);
 const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
 
 const browser = await chromium.launch({ executablePath });
@@ -68,6 +69,9 @@ for (const [page, handle] of pages) {
       await p.waitForTimeout(250);
     }
     if (p.url() !== url) { await p.goto(url, { waitUntil: 'networkidle' }); await p.waitForTimeout(600); }
+    // let what the last tap set moving come to rest: the rocket's view glides out over a few
+    // hundred ms after a part lands, and a frame of that glide is not where anything stays
+    await p.waitForTimeout(1000);
     const seen = await p.evaluate(h => {
       const st = h && window[h]?.debugState ? window[h].debugState() : null;
       const c = document.querySelector('canvas');

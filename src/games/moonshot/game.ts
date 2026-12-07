@@ -419,7 +419,9 @@ export class Moonshot {
     const bd = designBounds(this.raise ? this.raise.parts : this.design);
     const c0 = Math.max(0, bd.c0 - 1), c1 = Math.min(COLS - 1, bd.c1 + 1);
     const cols = Math.max(3, c1 - c0 + 1);
-    const rows = Math.max(5, Math.min(ROWS, bd.r1 + 1));
+    // r1 already counts the free row above the rocket; one built right up to the ceiling still
+    // gets a row of sky over it, or its nose sits on the very edge of the screen
+    const rows = Math.max(5, Math.min(ROWS + 1, bd.r1 + 1));
     const bw = this.w - 16 * u, bh = b.gridBottom - b.gridTop - 8 * u;
     // A cell is never smaller than 9 px, unless that would push the top of the rocket off the
     // screen: on a short, wide phone (the iPhone Duo's outer display, 466 x 678) the two-row tray
