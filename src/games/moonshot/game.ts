@@ -420,7 +420,9 @@ export class Moonshot {
     const c0 = Math.max(0, bd.c0 - 1), c1 = Math.min(COLS - 1, bd.c1 + 1);
     const cols = Math.max(3, c1 - c0 + 1);
     const rows = Math.max(5, Math.min(ROWS, bd.r1 + 1));
-    const bw = this.w - 16 * u, bh = b.gridBottom - b.gridTop - 8 * u;
+    // 12u rather than 8u: the pad already sits 10u up, so this keeps the top of the tallest rocket
+    // a little clear of the safe line instead of touching it (fold test, iPhone Duo outer display)
+    const bw = this.w - 16 * u, bh = b.gridBottom - b.gridTop - 12 * u;
     const unit = clamp(Math.min(bw / cols, bh / rows), 9, 74 * u);
     const ox = this.w / 2 - ((c0 + c1 + 1) / 2) * unit;
     // the pad sits on the floor of the band; whatever room is left over is sky above the rocket

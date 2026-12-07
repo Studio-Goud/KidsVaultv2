@@ -22,8 +22,11 @@ on:
 
 jobs:
   ipa:
-    # Apple takes nothing built with less than Xcode 26 since April 2026; macos-26 carries it.
-    runs-on: macos-26
+    # Xcode 27. Apple takes nothing older than Xcode 26 since April 2026 and nothing older than 27
+    # from April 2027, and on the iPhone Duo an app built with Xcode 26 does not reach under the
+    # status bar and the camera ("Preparing your app for iPhone Duo", developer.apple.com). GitHub
+    # names this image after its Xcode rather than its macOS.
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
 
