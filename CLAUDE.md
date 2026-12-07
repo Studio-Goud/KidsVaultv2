@@ -66,12 +66,15 @@ Three gates, all of which must be green before a commit claims to be finished:
 ```
 npx tsc --noEmit        # types
 npm test                # about 2100 checks, no browser, tests/run.mjs
-npm run audit           # every page x 5 screen shapes in a real browser, 0 faults
+npm run audit           # every page x 8 screen shapes in a real browser, 0 faults
 ```
 
 `npm run audit` is the one that catches what unit tests cannot: two things drawn in the same
 place, a button under the notch, a control off the edge. It takes about ten minutes. Run it
 before claiming a screen works. `npm run contact` lays its screenshots out for a human to look at.
+Three of the eight shapes are the iPhone Duo (folded, unfolded, unfolded on its side); `npm run fold`
+opens every page folded, plays it, unfolds, turns and folds it again, because that phone changes size
+in the middle of a game.
 
 Beyond the gates: **open the thing in a browser and drive it** before saying it works. Most of
 the faults in this project's history were visible in one screenshot and invisible to every test.

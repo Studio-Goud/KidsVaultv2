@@ -17,6 +17,7 @@
     "sheet": "node scripts/picturesheet.mjs",
     "audit": "node scripts/audit.mjs",
     "contact": "node scripts/contact.mjs",
+    "fold": "node scripts/fold.mjs",
     "voice": "node scripts/voice.mjs",
     "voicecheck": "node scripts/voicecheck.mjs",
     "voicecrawl": "node scripts/voicecrawl.mjs",

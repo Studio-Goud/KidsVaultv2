@@ -11,15 +11,15 @@
  * the audit checks for a single size: nothing thrown, something drawn, and no control the page
  * reports (`debugState().buttons`) outside the screen or under the safe-area insets.
  *
- *   node scripts/fold.mjs                every page
- *   node scripts/fold.mjs moonshot dig   only these
+ *   npm run fold                  every page
+ *   npm run fold -- moonshot dig  only these
  *
- * Needs a server: FOLD_URL (default http://localhost:5173). Chromium from CHROME, as the audit.
+ * Needs a server: FOLD_URL or AUDIT_URL (default http://localhost:5173). The browser is the audit's.
  */
-import { chromium } from 'playwright';
+import { chromium, executablePath } from './browser.mjs';
 import { readFileSync } from 'node:fs';
 
-const BASE = process.env.FOLD_URL ?? 'http://localhost:5173';
+const BASE = process.env.FOLD_URL ?? process.env.AUDIT_URL ?? 'http://localhost:5173';
 // the audit's own list of pages and handles, so the two never drift apart
 const auditSrc = readFileSync(new URL('./audit.mjs', import.meta.url), 'utf8');
 const PAGES = [...new Map([...auditSrc.matchAll(/\['([a-z]+)', (null|'__[a-z]+')/g)]
@@ -38,7 +38,7 @@ const pages = only.length ? PAGES.filter(([n]) => only.includes(n)) : PAGES;
 let seed = 7;
 const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME ?? undefined });
+const browser = await chromium.launch({ executablePath });
 const faults = [];
 for (const [page, handle] of pages) {
   const ctx = await browser.newContext({ viewport: { width: POSES[0].w, height: POSES[0].h }, deviceScaleFactor: 1, locale: 'en-US', hasTouch: true });

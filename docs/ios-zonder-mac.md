@@ -24,11 +24,14 @@ Wat wél telt, is de versie waarmee gebouwd wordt, want Apple weigert anders de 
 - **Sinds 28 april 2026**: alles moet gebouwd zijn met Xcode 26 en de iOS 26-SDK.
 - **Vanaf april 2027**: Xcode 27 en de iOS 27-SDK, en minimaal iOS 15 als doel. Apple waarschuwde
   hier al voor bij build 106 (mails ITMS-90725 en ITMS-90068, 2026-12-02). Suri's minimum staat sinds
-  de aankoop op iOS 15; de bouwstraat moet vóór april 2027 naar Xcode 27.
+  de aankoop op iOS 15. De bouwstraat staat sinds 2026-12-07 op Xcode 27 (de runner `xcode-27`);
+  de eerste run daarop moet nog laten zien dat hij bouwt.
+- **De iPhone Duo** (oktober 2026, opvouwbaar): een app die met Xcode 26 is gebouwd loopt daar niet
+  door onder de statusbalk en de camera. Nog een reden voor Xcode 27.
 
 ## De route: GitHub huurt de Mac
 
-`.github/workflows/ios.yml` is het sjabloon. Hij draait op `macos-26` van GitHub. Dat kost niets
+`.github/workflows/ios.yml` is het sjabloon. Hij draait op `xcode-27` van GitHub (tot 2026-12-07 `macos-26`). Dat kost niets
 zolang de repository openbaar is. Hij doet het volgende:
 
 1. de webbouw en de tests;

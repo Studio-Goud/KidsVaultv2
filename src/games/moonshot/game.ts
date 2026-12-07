@@ -420,10 +420,12 @@ export class Moonshot {
     const c0 = Math.max(0, bd.c0 - 1), c1 = Math.min(COLS - 1, bd.c1 + 1);
     const cols = Math.max(3, c1 - c0 + 1);
     const rows = Math.max(5, Math.min(ROWS, bd.r1 + 1));
-    // 12u rather than 8u: the pad already sits 10u up, so this keeps the top of the tallest rocket
-    // a little clear of the safe line instead of touching it (fold test, iPhone Duo outer display)
-    const bw = this.w - 16 * u, bh = b.gridBottom - b.gridTop - 12 * u;
-    const unit = clamp(Math.min(bw / cols, bh / rows), 9, 74 * u);
+    const bw = this.w - 16 * u, bh = b.gridBottom - b.gridTop - 8 * u;
+    // A cell is never smaller than 9 px, unless that would push the top of the rocket off the
+    // screen: on a short, wide phone (the iPhone Duo's outer display, 466 x 678) the two-row tray
+    // leaves the grid about 235 px, and a rocket built to the full 26 rows then ran up under the
+    // status bar. Smaller cells are better than cells you cannot reach (scripts/fold.mjs found it).
+    const unit = Math.min(clamp(Math.min(bw / cols, bh / rows), 9, 74 * u), bh / rows);
     const ox = this.w / 2 - ((c0 + c1 + 1) / 2) * unit;
     // the pad sits on the floor of the band; whatever room is left over is sky above the rocket
     const oy = b.gridBottom - 10 * u;
@@ -1094,6 +1096,15 @@ export class Moonshot {
     return null;
   }
 
+  /** Land every part of the example still in the air, at once. */
+  private finishRaise(): void {
+    const r = this.raise;
+    if (!r) return;
+    for (; r.i < r.parts.length; r.i++) this.design.push({ ...r.parts[r.i] });
+    this.raise = null;
+    this.remember();
+  }
+
   private onDown(e: PointerEvent): void {
     unlockAudio();
     this.idle = 0;
@@ -1101,6 +1112,11 @@ export class Moonshot {
     const hit = this.hitAt(p);
     if (!hit) { this.drag = null; this.tuning = -1; return; }
     this.held = hit;
+    // A hand on the rocket while an example is still putting itself together means "let me build
+    // on that", so the rest of it lands at once first. Before, the parts still to come were pushed
+    // in on top of whatever the child had just added, two parts in one cell, and the rocket grew
+    // taller than the screen (found by scripts/fold.mjs, tapping the tray during the build-up).
+    if (this.raise && /^(tray:|part:|stow:|delay:|undo$|clear$)/.test(hit)) this.finishRaise();
     if (hit === 'target') { this.picking = true; rocket.tap(); return; }
     if (hit === 'closepick') { this.picking = false; rocket.tap(); return; }
     if (hit.startsWith('pick:')) {
