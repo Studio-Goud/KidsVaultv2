@@ -325,6 +325,8 @@ async function render(voice, dry) {
   const earlier = new Set(kept.map(c => c.id));
   const old = todo.filter(t => earlier.has(lineKey(t))).length;
   console.log(`${all.length} lines, ${current.size} already recorded, ${todo.length} to do (${old} of them still in an earlier voice), ${chars} characters`);
+  // a dry run also says which lines, so it is clear what the credits would be spent on
+  if (dry) for (const t of todo) console.log(`  ${t}`);
   if (dry || !todo.length) return;
 
   mkdirSync(OUT, { recursive: true });
