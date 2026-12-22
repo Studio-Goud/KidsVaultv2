@@ -11,7 +11,7 @@
  */
 
 import { clamp, TAU, type Vec } from '../../util/math';
-import { safeArea, uiScale } from '../../util/ui';
+import { listSqueeze, safeArea, uiScale } from '../../util/ui';
 import { unlockAudio } from '../../util/audio';
 import { levelProgress, persist, recordLevelResult, save } from '../../util/storage';
 import {
@@ -826,7 +826,7 @@ export class Tidepool {
     const listTop = 104 * u;
     const rowsNeeded = Math.ceil(LEVELS.length / cols);
     const needed = rowsNeeded * chh + (rowsNeeded - 1) * pad;
-    const squeeze = Math.min(1, (this.h - listTop - 20 * u) / needed);
+    const squeeze = listSqueeze(this.w, this.h, listTop, needed, total, 20 * u);
 
     ctx.save();
     if (squeeze < 1) {

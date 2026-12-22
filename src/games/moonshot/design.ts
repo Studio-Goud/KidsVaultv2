@@ -1675,9 +1675,9 @@ export const LADDER: Milestone[] = [
     factNl: 'Honderd kilometer hoog. Hierboven is er geen lucht meer om in te vliegen.',
   },
   {
-    speed: 2720, km: 400, name: 'Round the Earth', nameNl: 'Een rondje om de Aarde', stars: 2,
+    speed: 2720, km: 400, name: 'Around the Earth', nameNl: 'Een rondje om de Aarde', stars: 2,
     photo: 'earth',
-    fact: 'The height the space station flies at. It goes round the whole Earth in 90 minutes.',
+    fact: 'The height the space station flies at. It goes around the whole Earth in 90 minutes.',
     factNl: 'De hoogte waarop het ruimtestation vliegt. Het gaat in 90 minuten om de hele Aarde.',
   },
   {

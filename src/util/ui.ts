@@ -99,3 +99,15 @@ if (typeof window !== 'undefined') {
  * game draws to be pressed may start left of this at the bottom of the screen; the audit checks.
  */
 export const GUIDE_KEEP = 62;
+
+/**
+ * How much a grid of level cards has to shrink to fit under its heading: 1 when it fits as it is.
+ * It is drawn from `top`, `width` wide in the middle of a screen of `w` by `h`. A grid that reaches
+ * into the bottom-left corner ends above the guide's button instead of at the edge, or the name on
+ * its last card is behind him (which it was in four games on a 320-point phone).
+ */
+export function listSqueeze(w: number, h: number, top: number, needed: number, width: number, edge: number): number {
+  const s = Math.min(1, (h - top - edge) / needed);
+  const inCorner = top + needed * s > h - GUIDE_KEEP && w / 2 - width * s / 2 < GUIDE_KEEP;
+  return inCorner ? Math.min(s, (h - top - GUIDE_KEEP) / needed) : s;
+}

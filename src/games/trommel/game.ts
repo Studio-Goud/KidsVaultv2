@@ -16,7 +16,7 @@
  */
 
 import { clamp, TAU } from '../../util/math';
-import { safeArea, uiScale } from '../../util/ui';
+import { listSqueeze, safeArea, uiScale } from '../../util/ui';
 import { unlockAudio } from '../../util/audio';
 import { levelProgress, recordLevelResult } from '../../util/storage';
 import {
@@ -671,7 +671,7 @@ export class Trommel {
     const listTop = 104 * u;
     const rows = Math.ceil(LEVELS.length / cols);
     const needed = rows * chh + (rows - 1) * pad;
-    const squeeze = Math.min(1, (this.h - listTop - 20 * u) / needed);
+    const squeeze = listSqueeze(this.w, this.h, listTop, needed, total, 20 * u);
 
     ctx.save();
     if (squeeze < 1) { ctx.translate(this.w / 2, listTop); ctx.scale(squeeze, squeeze); ctx.translate(-this.w / 2, -listTop); }

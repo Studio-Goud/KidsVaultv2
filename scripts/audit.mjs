@@ -226,8 +226,9 @@ for (const size of sizes) {
         // debugState reports canvas coordinates, and the game has shifted its own drawing in by
         // the insets, so the same shift has to be undone to land back on the screen
         x: seen.box.left + inset.left + b.x - FINGER / 2,
-        y: seen.box.top + inset.top + b.y - FINGER / 2,
-        w: FINGER, h: FINGER,
+        // (a card half scrolled out of a list is lower than a finger, and says so itself)
+        y: seen.box.top + inset.top + b.y - Math.min(FINGER, b.h ?? FINGER) / 2,
+        w: FINGER, h: Math.min(FINGER, b.h ?? FINGER),
       }));
 
       for (const c of canvasBtns) {

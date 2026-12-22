@@ -9,7 +9,7 @@
 import { clamp, TAU, type Vec } from '../../util/math';
 import { audioContext } from '../../util/audio';
 import { levelProgress, persist, recordLevelResult, save } from '../../util/storage';
-import { handCursor } from '../../render/look';
+import { fitText, handCursor } from '../../render/look';
 import { drawBody } from './draw';
 import { byId as bodyData } from './bodies';
 import {
@@ -556,24 +556,36 @@ export class MissionScreen {
     const cw = Math.min(170 * u, (w - 32 * u - (cols - 1) * 12 * u) / cols), chh = 92 * u;
     const total = cols * cw + (cols - 1) * 12 * u;
     const x0 = (w - total) / 2;
+    // The whole list has to end above the row of tabs. On a 320-point phone the last two missions
+    // lay underneath it, so there the cards are drawn a little smaller.
+    const rows = Math.ceil(MISSIONS.length / cols), top = 108 * u, gap = 12 * u;
+    const k = Math.min(1, (h - top - 4 * u) / (rows * chh + (rows - 1) * gap));
     MISSIONS.forEach((m, i) => {
       const col = i % cols, row = Math.floor(i / cols);
-      const x = x0 + col * (cw + 12 * u), y = 108 * u + row * (chh + 12 * u);
+      const x = x0 + col * (cw + gap), y = top + row * (chh + gap) * k;
+      const wide = cw / k;                     // the card keeps its width; only what is on it shrinks
       const open = this.unlocked(i);
       const p = levelProgress(saveKey(m));
+      ctx.save();
+      ctx.translate(x, y); ctx.scale(k, k);
       ctx.fillStyle = open ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.05)';
-      ctx.beginPath(); ctx.roundRect(x, y, cw, chh, 16 * u); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(0, 0, wide, chh, 16 * u); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
       ctx.textAlign = 'left';
       ctx.fillStyle = open ? 'rgba(200,216,244,0.6)' : 'rgba(200,216,244,0.3)'; ctx.font = this.font('800', 10);
-      ctx.fillText(`${i + 1}`, x + 12 * u, y + 20 * u);
+      ctx.fillText(`${i + 1}`, 12 * u, 20 * u);
       ctx.fillStyle = open ? '#eaf2ff' : 'rgba(234,242,255,0.4)'; ctx.font = this.font('900', 13);
-      ctx.fillText(nameOf(m), x + 12 * u, y + 40 * u, cw - 24 * u);
+      fitText(ctx, nameOf(m), 12 * u, 40 * u, wide - 24 * u);
       ctx.fillStyle = 'rgba(200,216,244,0.6)'; ctx.font = this.font('700', 9.5);
-      ctx.fillText(`${T('fuel', 'brandstof')} ${m.fuel} · ${m.predict < 10 ? T('short line', 'korte lijn') : T('full line', 'volle lijn')}`, x + 12 * u, y + 58 * u, cw - 24 * u);
-      for (let s = 0; s < 3; s++) star(ctx, x + 18 * u + s * 16 * u, y + 76 * u, 5.5 * u, s < p.stars ? '#e8b437' : 'rgba(255,255,255,0.18)');
-      if (!open) { ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(200,216,244,0.45)'; ctx.font = this.font('800', 9); ctx.fillText(T('finish the one before', 'eerst de vorige'), x + cw - 12 * u, y + 79 * u); }
-      this.hits.push({ id: `mission:${i}`, x, y, w: cw, h: chh });
+      fitText(ctx, `${T('fuel', 'brandstof')} ${m.fuel} · ${m.predict < 10 ? T('short line', 'korte lijn') : T('full line', 'volle lijn')}`, 12 * u, 58 * u, wide - 24 * u);
+      for (let s = 0; s < 3; s++) star(ctx, 18 * u + s * 16 * u, 76 * u, 5.5 * u, s < p.stars ? '#e8b437' : 'rgba(255,255,255,0.18)');
+      if (!open) {
+        // beside the stars, on two lines where one would run through them
+        ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(200,216,244,0.45)'; ctx.font = this.font('800', 9);
+        fitText(ctx, T('finish the one before', 'eerst de vorige'), wide - 12 * u, 79 * u, wide - 74 * u, 2);
+      }
+      ctx.restore();
+      this.hits.push({ id: `mission:${i}`, x, y, w: cw, h: chh * k });
     });
     ctx.textAlign = 'left';
   }

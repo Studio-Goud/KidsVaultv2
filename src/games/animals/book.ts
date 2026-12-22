@@ -200,7 +200,7 @@ export class AnimalBook {
   debugState(): {
     view: View; group: string | null; count: number; shown: number;
     at: number; open: string | null; query: string; seen: number; photos: number;
-    buttons: Array<{ id: string; x: number; y: number }>;
+    buttons: Array<{ id: string; x: number; y: number; h: number }>;
   } {
     return {
       view: this.view,
@@ -212,7 +212,7 @@ export class AnimalBook {
       query: this.query,
       seen: this.seen.size,
       photos: photoCount(),
-      buttons: this.hits.map(b => ({ id: b.id, x: Math.round(b.x + b.w / 2), y: Math.round(b.y + b.h / 2) })),
+      buttons: this.hits.map(b => ({ id: b.id, x: Math.round(b.x + b.w / 2), y: Math.round(b.y + b.h / 2), h: b.h })),
     };
   }
 

@@ -2163,6 +2163,16 @@ const group = name => console.log(`\n${name}`);
     [capitalOf(byId('belgie'), true), capitalOf(byId('belgie'), false)], ['Brussel', 'Brussels']);
 }
 
+// ---------------------------------------------------------------- a list of levels and the guide's corner
+{
+  const { listSqueeze, GUIDE_KEEP } = await bundle('src/util/ui.ts', 'listui.mjs');
+  group('Level lists — the last card is not behind Suri');
+  is('test_list_that_fits_is_not_shrunk', listSqueeze(390, 844, 104, 400, 300, 20), 1);
+  const s = listSqueeze(320, 568, 104, 520, 260, 20);
+  is('test_list_on_a_small_phone_ends_above_the_guide', 104 + 520 * s <= 568 - GUIDE_KEEP + 0.01, true);
+  is('test_list_clear_of_the_corner_keeps_its_room', listSqueeze(844, 390, 104, 300, 500, 20), (390 - 104 - 20) / 300);
+}
+
 // ---------------------------------------------------------------- the English is American
 {
   // The main market is the United States. "Two colours", "The Plough" and "Star Harbour" were still

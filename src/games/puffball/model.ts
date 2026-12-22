@@ -66,7 +66,7 @@ export const LEVELS: Level[] = [
     hintNl: 'Deze komt twee ver. Tel de vakjes voor je stil gaat staan.',
   },
   {
-    id: 'cornerwise', name: 'Round the corner', nameNl: 'Om de hoek',
+    id: 'cornerwise', name: 'Around the corner', nameNl: 'Om de hoek',
     cols: 11, rows: 9, seed: 29, pots: 0.46, reach: 2, puffs: 2, moles: 0, moleSpeed: 0, goal: 'clear',
     hidden: ['reach'],
     hint: 'Spores go straight, never round a corner. Behind a pillar you are safe.',
