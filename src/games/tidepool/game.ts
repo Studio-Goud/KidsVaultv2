@@ -21,7 +21,7 @@ import {
 import { Sea, tide } from './tidesfx';
 import {
   bleedEdges, breathe, chunkyButton, drawStar as drawStarGem, easeOutBack, easeOutCubic,
-  glassPanel, handCursor, heading, hexA, outlinedText, Particles, vignette,
+  fitText, glassPanel, handCursor, heading, hexA, outlinedText, Particles, vignette,
 } from '../../render/look';
 import { creatureShadow, paintCreature, ShoreArt } from './paint';
 import { NL, T } from '../../util/lang';
@@ -733,7 +733,7 @@ export class Tidepool {
       // place; while the sign still flashes they are red, as NEW RULE used to be
       ctx.fillStyle = this.switchFlash > 0 ? '#c9452f' : '#123047';
       ctx.textAlign = 'center';
-      ctx.fillText(this.note, this.w / 2, ny + 20 * u, tw - 22 * u);
+      fitText(ctx, this.note, this.w / 2, ny + 19.5 * u, tw - 22 * u, 2);
       ctx.restore();
     }
 
@@ -747,7 +747,7 @@ export class Tidepool {
     ctx.fillStyle = ink;
     ctx.font = this.font('900', h > 40 * this.u() ? 15 : 12);
     ctx.textAlign = 'center';
-    ctx.fillText(label, x + w / 2, face.y + h * 0.63, w - 18);
+    fitText(ctx, label, x + w / 2, face.y + h * 0.63, w - 18);
     this.hits.push({ id, x, y, w, h });
   }
 
@@ -788,10 +788,10 @@ export class Tidepool {
     const line = this.easy
       ? T('Every creature is in its pool.', 'Elk dier zit in zijn poel.')
       : `${T('right', 'goed')} ${this.correct}  ·  ${T('wrong', 'fout')} ${this.wrong}  ·  ${T('missed', 'gemist')} ${this.missed}`;
-    ctx.fillText(line, this.w / 2, y + (won && !this.easy ? 146 : 108) * u, cw - 40 * u);
+    fitText(ctx, line, this.w / 2, y + (won && !this.easy ? 146 : 108) * u, cw - 40 * u, 2);
     if (!won) {
       ctx.fillStyle = 'rgba(18,48,71,0.6)';
-      ctx.fillText(NL() ? this.level.hintNl : this.level.hint, this.w / 2, y + 140 * u, cw - 40 * u);
+      fitText(ctx, NL() ? this.level.hintNl : this.level.hint, this.w / 2, y + 140 * u, cw - 40 * u, 2);
     }
     ctx.restore();
     const bw = 138 * u, bh = 50 * u, by = y + ch - 78 * u;
@@ -890,7 +890,7 @@ export class Tidepool {
       ctx.textAlign = 'left';
       ctx.fillStyle = open ? '#123047' : 'rgba(18,48,71,0.68)';
       ctx.font = this.font('900', 14);
-      ctx.fillText(nameOf(L), x + 14 * u, y + art + 28 * u, cw - 28 * u);
+      fitText(ctx, nameOf(L), x + 14 * u, y + art + 28 * u, cw - 28 * u);
       for (let sI = 0; sI < 3; sI++) drawStarGem(ctx, x + 22 * u + sI * 20 * u, y + art + 46 * u, 8 * u, sI < p.stars);
 
       if (!open) {

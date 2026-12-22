@@ -82,7 +82,7 @@ export const LEVELS: LevelDef[] = [
     wind: { kmh: 12, gust: 6, dirDeg: 45, wander: 20 }, clouds: 5,
   },
   {
-    id: 'sterren', name: 'Sterrenhaven', nameEn: 'Star Harbour', subtitle: 'Nachtvluchten, helikopters, alles tegelijk', subtitleEn: 'Night flights, helicopters, everything at once',
+    id: 'sterren', name: 'Sterrenhaven', nameEn: 'Star Harbor', subtitle: 'Nachtvluchten, helikopters, alles tegelijk', subtitleEn: 'Night flights, helicopters, everything at once',
     time: 'night', goal: 18, seed: 66,
     islands: [
       { cx: 0.52, cy: 0.82, rx: 0.56, ry: 0.24, seed: 601, style: 'meadow',

@@ -29,7 +29,7 @@ import { speakLine } from '../../platform/voice';
 import { simpleNow } from '../../platform/who';
 import { Coach, type Beat } from '../../platform/coach';
 import {
-  bleedEdges, chunkyButton, drawStar as drawStarGem, easeOutBack, glassPanel, heading, Particles,
+  bleedEdges, chunkyButton, drawStar as drawStarGem, easeOutBack, fitText, glassPanel, heading, Particles,
 } from '../../render/look';
 import {
   analyse, drop, GUIDE_CORNER, goalMet, groupAbove, isFree, landY, layout, LEVELS, LINES, magnetX, sceneBodies,
@@ -782,7 +782,7 @@ export class Toren {
     const face = chunkyButton(ctx, x, y, bw, bh, { tone, pressed: this.held0 === id });
     paintIcon(ctx, icon, x + bw / 2, face.y + bh * 0.36, 13 * u, ink);
     ctx.fillStyle = ink; ctx.font = this.font('900', 12.5); ctx.textAlign = 'center';
-    ctx.fillText(label, x + bw / 2, face.y + bh * 0.82, bw - 10 * u);
+    fitText(ctx, label, x + bw / 2, face.y + bh * 0.82, bw - 10 * u);
     this.hits.push({ id, x, y, w: bw, h: bh });
   }
 
@@ -836,7 +836,8 @@ export class Toren {
     heading(ctx, T('Tower Builder', 'Torenbouwer'), this.w / 2, 44 * u, this.font('900', 25), '#123047');
     ctx.fillStyle = 'rgba(18,48,71,0.75)'; ctx.font = this.font('700', 12.5);
     ctx.fillText(T('Build it so it stands', 'Bouw het zo dat het blijft staan'), this.w / 2, 66 * u, this.w - 140 * u);
-    const cols = this.w >= 700 ? 3 : 2;
+    // in units, like the cards, so an iPad does not get a third column its names do not fit
+    const cols = this.w >= 700 * u ? 3 : 2;
     const pad = 10 * u;
     const cw = Math.min(250 * u, (this.w - 24 * u - (cols - 1) * pad) / cols);
     const chh = 104 * u;
@@ -870,7 +871,7 @@ export class Toren {
       ctx.fillText(String(L.id), x + 22 * u, y + 27.5 * u);
       ctx.textAlign = 'left'; ctx.fillStyle = open ? '#123047' : 'rgba(18,48,71,0.5)';
       ctx.font = this.font('900', 13);
-      ctx.fillText(NL() ? L.nameNl : L.name, x + 42 * u, y + 27 * u, cw - 50 * u);
+      fitText(ctx, NL() ? L.nameNl : L.name, x + 42 * u, y + 26.5 * u, cw - 50 * u, 2);
       ctx.save();
       if (!open) ctx.globalAlpha = 0.45;
       this.drawSample(L, x + cw * 0.42, y + chh - 12 * u, Math.min(13 * u, chh * 0.12));

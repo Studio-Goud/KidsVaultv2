@@ -1367,3 +1367,31 @@ en de enige verzoeken naar buiten zijn foto's van Wikimedia Commons en StoreKit,
 achter het ouderslot. Bij het opnieuw insturen is build 108 vervangen door 111, waarin Suri weer
 vertelt. De aankoop "Suri compleet" zit in dezelfde inzending. De drie spellen van 4 december zitten
 niet in 111 en gaan mee met 1.1.0.
+
+## 2026-12-22 — Kijken in het Engels, en verder dan het eerste scherm
+
+De schermcontrole opende elke pagina in het Nederlands en keek één keer, naar het eerste scherm. De
+hoofdmarkt is Engels en een spel speel je niet op zijn eerste scherm. De controle kan nu ook Engels
+(`--lang=en`), tikt op elke pagina een paar knoppen aan (`--play`) en ziet tekst die afgekapt,
+platgedrukt of onder een hoekknop geschreven is. Wat dat meteen vond, en wat eraan gedaan is:
+
+- **Platgedrukte zinnen.** `fillText` met een maximumbreedte perst letters samen; op een scherm van
+  320 punten tot op de helft. `fitText` in `src/render/look.ts` maakt de tekst iets kleiner of breekt
+  hem in tweeën. De regel van de coach, die elk nieuw spel gebruikt, hoort daarbij.
+- **De iPad.** Zeven niveauschermen telden hun kolommen in pixels terwijl de kaarten met het scherm
+  meegroeien, dus een iPad kreeg vier kolommen dubbel grote kaarten met onleesbare namen.
+- **Knoppen onder knoppen.** In de Wereldatlas viel de omlijnknop op een kleine iPhone onder de
+  terugknop, op de markt hing het telbord onder de knop Dagen, en in Klankhuis lag een vakje van de
+  liedjesmaker onder Suri.
+- **Engels dat geen Amerikaans was.** "Which country has this capital?" bij de staten, "The Plough"
+  (nu The Big Dipper), "Two colours", en in het Engelse Dierenboek de Nederlandse naam onder elk
+  dier. Een test houdt de spelling voortaan vast.
+
+**De Wereldatlas op een telefoon rechtop.** De kaart van Amerika was een strook van 210 punten hoog.
+Een hoog scherm toont nu een deel ervan op ruim dubbele grootte, met de hele kaart klein erboven en
+een kader om het deel dat je ziet; de landen van de wereld ook. De kaart staat op een paar vaste
+standen die elkaar overlappen, nooit gecentreerd op het antwoord, want dan wijst de kaart het aan.
+Dat hij wel de goede helft kiest is een hint, en die is een productkeuze: een staat die je niet kunt
+raken oefent niets. De werelddelen en oceanen blijven heel; die zijn de hele aarde.
+
+Dit zit niet in build 114, die bij Apple ligt, en gaat mee met de eerste update.

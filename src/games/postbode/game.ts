@@ -30,7 +30,7 @@ import {
   geom, paintBag, paintChevron, paintHouse, paintLetter, paintPavement, paintRoad, paintSky,
 } from './paint';
 import {
-  bleedEdges, chunkyButton, drawStar as drawStarGem, easeInOut, easeOutBack, glassPanel, handCursor, heading, Particles,
+  bleedEdges, chunkyButton, drawStar as drawStarGem, easeInOut, easeOutBack, fitText, glassPanel, handCursor, heading, Particles,
 } from '../../render/look';
 import { drawGuide } from '../../platform/guide';
 import { NL, T, lang } from '../../util/lang';
@@ -685,7 +685,7 @@ export class Postbode {
     ctx.fillStyle = 'rgba(18,48,71,0.72)'; ctx.font = this.font('700', 12.5);
     const line = this.easy ? T('Every letter has found its house.', 'Elke brief heeft zijn huis gevonden.')
       : T(`${this.firstTry} of ${this.level.letters} at the first try`, `${this.firstTry} van de ${this.level.letters} meteen goed`);
-    ctx.fillText(line, this.w / 2, y + (this.easy ? 100 : 140) * u, cw - 40 * u);
+    fitText(ctx, line, this.w / 2, y + (this.easy ? 100 : 140) * u, cw - 40 * u, 2);
     ctx.restore();
     // the buttons are not part of the pop, so a tap lands where it is drawn
     const bw = 138 * u, bh = 48 * u, by = y + ch - 70 * u;
@@ -703,7 +703,8 @@ export class Postbode {
     heading(ctx, T('Postman Suri', 'Postbode Suri'), this.w / 2, 46 * u, this.font('900', 26), '#123047');
     ctx.fillStyle = 'rgba(18,48,71,0.75)'; ctx.font = this.font('700', 12.5);
     ctx.fillText(T('Find the house with the number on the letter.', 'Zoek het huis met het nummer van de brief.'), this.w / 2, 68 * u, this.w - 24 * u);
-    const cols = this.w > 600 ? 3 : 1;
+    // in units, like the cards, so an iPad does not get three columns its street names do not fit
+    const cols = this.w > 600 * u ? 3 : 1;
     const pad = 10 * u;
     const cw = Math.min(cols === 1 ? 360 * u : 250 * u, (this.w - 28 * u - (cols - 1) * pad) / cols);
     const chh = 72 * u;
@@ -736,11 +737,11 @@ export class Postbode {
       ctx.fillText(String(L.id), x + 32 * u, y + chh / 2 + 7 * u);
       ctx.textAlign = 'left'; ctx.fillStyle = open ? '#123047' : 'rgba(18,48,71,0.6)';
       ctx.font = this.font('900', 15);
-      ctx.fillText(nameOf(L), x + 62 * u, y + 29 * u, cw - 74 * u);
+      fitText(ctx, nameOf(L), x + 62 * u, y + 29 * u, cw - 74 * u);
       for (let s = 0; s < 3; s++) drawStarGem(ctx, x + 70 * u + s * 20 * u, y + 51 * u, 8 * u, s < p.stars);
       if (!open) {
         ctx.fillStyle = 'rgba(18,48,71,0.55)'; ctx.font = this.font('700', 11);
-        ctx.fillText(T('First the street before it', 'Eerst de vorige straat'), x + 62 * u + 70 * u, y + 55 * u, cw - 150 * u);
+        fitText(ctx, T('First the street before it', 'Eerst de vorige straat'), x + 62 * u + 70 * u, y + 54 * u, cw - 140 * u, 2);
       }
       ctx.restore();
       this.hits.push({

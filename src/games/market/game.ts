@@ -19,7 +19,7 @@ import { levelProgress, persist, recordLevelResult, save } from '../../util/stor
 import { market, Square } from './marketsfx';
 import {
   bleedEdges, breathe, chunkyButton, drawStar as drawStarGem, easeOutBack, easeOutCubic,
-  glassPanel, handCursor, heading, outlinedText, Particles, vignette,
+  fitText, glassPanel, handCursor, heading, outlinedText, Particles, vignette,
 } from '../../render/look';
 import { paintBasket, paintBell, paintCrate, paintCustomer, paintFruit, paintSquare, paintStall, type Mood } from './paint';
 import {
@@ -704,7 +704,11 @@ export class MarketDay {
   private drawChrome(): void {
     const ctx = this.ctx, u = this.u();
     // how far through the day, and the coins taken, on a wooden tally hanging from the awning
-    const tw2 = 148 * u, th = 30 * u, tx = this.w / 2 - tw2 / 2, ty = 44 * u;
+    // (it hangs between the Days button and the round back button, which leave it less than its
+    // full width on a 320-point phone)
+    const free = this.w - 114 - 110 * u;
+    const tw2 = Math.min(148 * u, free), th = 30 * u, ty = 44 * u;
+    const tx = clamp(this.w / 2 - tw2 / 2, 110 * u, 110 * u + free - tw2);
     ctx.save();
     ctx.shadowColor = 'rgba(30,20,10,0.3)';
     ctx.shadowBlur = 12 * u;
@@ -752,7 +756,7 @@ export class MarketDay {
       ctx.roundRect(this.w / 2 - vw / 2, vy, vw, 30 * u, 15 * u);
       ctx.fill();
       ctx.fillStyle = '#fff';
-      ctx.fillText(this.verdictText, this.w / 2, vy + 20 * u, vw - 24 * u);
+      fitText(ctx, this.verdictText, this.w / 2, vy + 19.5 * u, vw - 24 * u, 2);
       ctx.restore();
     } else if (this.noteT > 0 && this.phase === 'play') {
       ctx.save();
@@ -762,7 +766,7 @@ export class MarketDay {
       const vy = 286 * u;
       glassPanel(ctx, this.w / 2 - vw / 2, vy, vw, 30 * u, 15 * u, 0.94);
       ctx.fillStyle = '#123047';
-      ctx.fillText(this.note, this.w / 2, vy + 20 * u, vw - 24 * u);
+      fitText(ctx, this.note, this.w / 2, vy + 19.5 * u, vw - 24 * u, 2);
       ctx.restore();
     }
 
@@ -787,7 +791,7 @@ export class MarketDay {
     ctx.fillStyle = ink;
     ctx.font = this.font('900', h > 40 * this.u() ? 15 : 12);
     ctx.textAlign = 'center';
-    ctx.fillText(label, x + w / 2, face.y + h * 0.63, w - 18);
+    fitText(ctx, label, x + w / 2, face.y + h * 0.63, w - 18);
     this.hits.push({ id, x, y, w, h });
   }
 
@@ -827,7 +831,7 @@ export class MarketDay {
       this.w / 2, y + (won ? 148 : 108) * u, cw - 40 * u);
     if (!won) {
       ctx.fillStyle = 'rgba(18,48,71,0.6)';
-      ctx.fillText(NL() ? this.level.hintNl : this.level.hint, this.w / 2, y + 140 * u, cw - 40 * u);
+      fitText(ctx, NL() ? this.level.hintNl : this.level.hint, this.w / 2, y + 140 * u, cw - 40 * u, 2);
     }
     ctx.restore();
     const bw = 138 * u, bh = 50 * u, by = y + ch - 78 * u;
@@ -929,7 +933,7 @@ export class MarketDay {
       ctx.textAlign = 'left';
       ctx.fillStyle = open ? '#123047' : 'rgba(18,48,71,0.68)';
       ctx.font = this.font('900', 14);
-      ctx.fillText(nameOf(L), x + 14 * u, y + art + 28 * u, cw - 28 * u);
+      fitText(ctx, nameOf(L), x + 14 * u, y + art + 28 * u, cw - 28 * u);
       for (let sI = 0; sI < 3; sI++) drawStarGem(ctx, x + 22 * u + sI * 20 * u, y + art + 46 * u, 8 * u, sI < p.stars);
 
       if (!open) {

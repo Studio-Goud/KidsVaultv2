@@ -27,11 +27,11 @@ import {
 } from '../../render/look';
 import {
   anchorOf, capitalOf, factOf, fit, nameOf, pointInRings, project, spanOf, unproject, NL_WATERS, PROVINCES,
-  type Box, type Feature,
+  type Box, type Feature, type View,
 } from './geo';
 import {
   boardFor, dropTarget, isRight, levelsFor, nextLevel, outlinable, pieceKindFor, poolFor, rngFor,
-  runFor, SEA_OFF, SEA_STORM, starsFor, teachLine, VIEWS, type Level,
+  runFor, SEA_OFF, SEA_STORM, starsFor, teachLine, VIEWS, windowFor, type Level,
 } from './model';
 import {
   drawDesk, drawFlag, drawFlow, drawGraticule, drawHeightMap, drawLine, drawLineAt, drawPieceAt, drawPin,
@@ -66,6 +66,8 @@ interface Layout {
   /** where the fact card and the correction go */
   card: Rect;
   wide: boolean;
+  /** the whole map small, when the board shows a part of it */
+  locator: Box | null;
 }
 
 /** How long the fact card stays up after a right answer, and after a wrong one. */
@@ -76,6 +78,12 @@ interface Flight { from: Vec; to: Vec; t: number; dur: number; into: boolean }
 
 /** How long the outline a city pin lies in stays lit when the pin comes into the hand, in seconds. */
 const REGION_FOR = 2.6;
+
+/** What the round back and home buttons take of the top right corner, in CSS pixels (style.css). */
+const CORNER = 112;
+
+/** How high the small map of the whole is, above a board that shows a part of it. */
+const LOCATOR_H = 58;
 
 export class Atlas {
   private ctx: Ctx;
@@ -117,6 +125,13 @@ export class Atlas {
   /** the feature the map is pointing at right now */
   private shown: Feature | null = null;
   private showT = 0;
+
+  /** the part of the map on a tall screen (`windowFor`), sliding to the next; null is all of it */
+  private cam: View | null = null;
+
+  /** where `cam` is sliding to, and which level, go and screen it was set for */
+  private camTo: View | null = null;
+  private camFor = '';
 
   /** in the look-first round, which place Ruth is telling about */
   private exploreAt = 0;
@@ -176,7 +191,7 @@ export class Atlas {
   debugState(): Record<string, unknown> {
     const L = this.layout();
     const piece = this.piece();
-    const view = VIEWS[this.level.board];
+    const view = this.view();
     const home = piece ? project(anchorOf(piece), view, L.board) : null;
     return {
       phase: this.phase,
@@ -207,6 +222,7 @@ export class Atlas {
         const q = project(anchorOf(f), view, L.board);
         return { id: f.id, x: Math.round(q.x), y: Math.round(q.y) };
       }) : [],
+      window: this.cam ? { lon0: this.cam.lon0, lon1: this.cam.lon1 } : null,
       board: { x: Math.round(L.board.x), y: Math.round(L.board.y), w: Math.round(L.board.w), h: Math.round(L.board.h) },
       buttons: this.hits.map(b => ({ id: b.id, x: Math.round(b.x + b.w / 2), y: Math.round(b.y + b.h / 2) })),
     };
@@ -256,7 +272,7 @@ export class Atlas {
     const pad = 13 * u;
     const wide = w > h * 1.25;
     const top = 58 * u;
-    const view = VIEWS[this.level.board];
+    const view = this.view();
 
     if (wide) {
       // Turned on its side, the column beside the map takes whatever the map does not want. A map
@@ -276,7 +292,7 @@ export class Atlas {
         x: colX, y: hand.y + hand.h + 8 * u, w: colW,
         h: Math.max(84 * u, h - (hand.y + hand.h + 8 * u) - 14 * u),
       };
-      return { area, board: this.boardBox(area, view), prompt, hand, card, wide };
+      return { area, board: this.boardBox(area, view), prompt, hand, card, wide, locator: null };
     }
 
     // Upright, the three bands under the map are all reserved whether or not there is anything in
@@ -291,7 +307,56 @@ export class Atlas {
       x: pad, y: prompt.y + prompt.h + 6 * u, w: w - pad * 2,
       h: card.y - (prompt.y + prompt.h) - 12 * u,
     };
-    return { area, board: this.boardBox(area, view), prompt, hand, card, wide };
+    if (!this.cam) return { area, board: this.boardBox(area, view), prompt, hand, card, wide, locator: null };
+    const room = this.windowRoom(area);
+    const strip: Rect = { x: area.x, y: area.y, w: area.w, h: LOCATOR_H * u };
+    return {
+      area: room, board: this.boardBox(room, view), prompt, hand, card, wide,
+      locator: this.boardBox(strip, VIEWS[this.level.board]),
+    };
+  }
+
+  /** What is on the board: the whole map, or on a tall screen the part `cam` is looking at. */
+  private view(): View { return this.cam ?? VIEWS[this.level.board]; }
+
+  /** What is left of the map's room under the small map of the whole. */
+  private windowRoom(area: Rect): Rect {
+    const used = (LOCATOR_H + 8) * this.u();
+    return { ...area, y: area.y + used, h: area.h - used };
+  }
+
+  /**
+   * Keep the board looking at the part of the map the piece in the hand belongs in. It waits while
+   * the map is still telling about the last piece, so the place being told about does not slide
+   * away; and it slides rather than jumps, because the sliding is what says the two parts are one
+   * country. A new level or a turned phone is not a place to slide from, so there it jumps.
+   */
+  private aim(dt: number): void {
+    if (this.camFor !== this.camKey()) { this.cam = null; this.camTo = null; }
+    const { area, wide } = this.layoutWhole();
+    const room = this.windowRoom(area);
+    const f = this.phase === 'explore' || this.fb !== 'none' ? this.shown : this.piece();
+    const to = wide || room.h <= 0 ? null : windowFor(this.level, f, room.w / room.h, this.camTo);
+    this.camTo = to;
+    if (!to || !this.cam) { this.cam = to; this.camFor = this.camKey(); return; }
+    const k = 1 - Math.exp(-dt * 9);
+    const near = Math.abs(to.lon0 - this.cam.lon0) + Math.abs(to.lon1 - this.cam.lon1) < 0.02;
+    this.cam = near ? to : {
+      ...to,
+      lon0: this.cam.lon0 + (to.lon0 - this.cam.lon0) * k,
+      lon1: this.cam.lon1 + (to.lon1 - this.cam.lon1) * k,
+    };
+  }
+
+  private camKey(): string { return `${this.level.id}:${this.attempt}:${this.w}x${this.h}`; }
+
+  /** The layout as it is with the whole map on the board, which is what decides if a part is better. */
+  private layoutWhole(): Layout {
+    const cam = this.cam;
+    this.cam = null;
+    const L = this.layout();
+    this.cam = cam;
+    return L;
   }
 
   /** The map, fitted into the room it has, so the sea is exactly the shape of the world shown. */
@@ -425,7 +490,7 @@ export class Atlas {
     const p = this.piece();
     if (!p) return;
     const L = this.layout();
-    const to = project(anchorOf(p), VIEWS[this.level.board], L.board);
+    const to = project(anchorOf(p), this.view(), L.board);
     this.flight = { from, to, t: 0, dur: 0.34, into: true };
     this.drag = null;
   }
@@ -434,7 +499,7 @@ export class Atlas {
     const p = this.piece();
     if (!p || this.fb === 'wrong') return;
     const L = this.layout();
-    const world = unproject(at.x, at.y, VIEWS[this.level.board], L.board);
+    const world = unproject(at.x, at.y, this.view(), L.board);
     if (isRight(this.level, p, world)) {
       if (!this.tried) { this.firstTry++; this.streak++; }
       this.fb = 'right';
@@ -448,7 +513,7 @@ export class Atlas {
       this.note = `${nameOf(p, NL())}. ${factOf(p, NL())}`;
       this.noteT = 0;
       this.sayPlace(p);
-      const home = project(anchorOf(p), VIEWS[this.level.board], L.board);
+      const home = project(anchorOf(p), this.view(), L.board);
       this.ps.spawn('spark', home.x, home.y, 14, {
         colour: '#ffd873', speed: 200, size: 7 * this.u(), max: 0.8, spread: TAU,
       });
@@ -508,6 +573,7 @@ export class Atlas {
     this.ps.update(dt);
     this.shake.update(dt);
     this.pop = Math.min(1, this.pop + dt * 2.8);
+    this.aim(dt);
     this.lift = clamp(this.lift + (this.drag || this.flight ? 1 : -1) * dt * 6, 0, 1);
     if (this.flight) {
       this.flight.t += dt;
@@ -552,7 +618,7 @@ export class Atlas {
       const L = this.layout();
       const b = L.board;
       if (p.x < b.x || p.x > b.x + b.w || p.y < b.y || p.y > b.y + b.h) return;
-      const f = dropTarget(this.level, unproject(p.x, p.y, VIEWS[this.level.board], b));
+      const f = dropTarget(this.level, unproject(p.x, p.y, this.view(), b));
       const i = f ? poolFor(this.level).findIndex(g => g.id === f.id) : -1;
       if (i < 0) return;
       atlassfx.tap();
@@ -682,7 +748,7 @@ export class Atlas {
   private drawPlay(): void {
     const ctx = this.ctx, u = this.u();
     const L = this.layout();
-    const view = VIEWS[this.level.board];
+    const view = this.view();
     const piece = this.piece();
 
     this.labels = [];
@@ -815,6 +881,8 @@ export class Atlas {
     this.ps.draw(ctx);
     ctx.restore();
 
+    if (L.locator) this.drawLocator(L.locator, board, placedIds);
+
     if (exploring) { this.drawExplore(L); return; }
 
     // ---- the tray, the piece, and the piece under the finger
@@ -827,6 +895,33 @@ export class Atlas {
     else if (this.fb === 'right' && this.shown) this.drawFactCard(L.card, this.shown, true);
     else if (this.noteT > 0) this.drawNote(L.card);
 
+  }
+
+  /** The whole map small above the board, with a frame round the part the board is showing. */
+  private drawLocator(box: Box, board: Feature[], done: Set<string>): void {
+    const ctx = this.ctx, u = this.u();
+    const all = VIEWS[this.level.board], now = this.view();
+    drawSea(ctx, box, 5 * u);
+    ctx.save();
+    roundRectPath(ctx, box.x, box.y, box.w, box.h, 5 * u);
+    ctx.clip();
+    const shapes = this.level.board === 'us' ? board : [...board, ...this.placed];
+    for (const f of shapes) {
+      drawShape(ctx, f.rings ?? [], all, box, {
+        fill: done.has(f.id) ? f.tone : '#d9cfae', stroke: 'rgba(255,255,255,0.6)', width: 0.5,
+      });
+    }
+    const a = project([now.lon0, now.lat1], all, box), z = project([now.lon1, now.lat0], all, box);
+    ctx.fillStyle = 'rgba(18,48,71,0.28)';
+    ctx.fillRect(box.x, box.y, a.x - box.x, box.h);
+    ctx.fillRect(z.x, box.y, box.x + box.w - z.x, box.h);
+    ctx.restore();
+    ctx.save();
+    ctx.strokeStyle = '#e8a020';
+    ctx.lineWidth = 2.4 * u;
+    roundRectPath(ctx, a.x, a.y, z.x - a.x, z.y - a.y, 5 * u);
+    ctx.stroke();
+    ctx.restore();
   }
 
   /** A piece that is home: filled in its own colour, with its name across it. */
@@ -862,6 +957,9 @@ export class Atlas {
       drawFlag(ctx, fx - fw / 2, fy - fh / 2, fw, fh, f.flag);
       return;
     }
+    // the board may be showing a part of the map, and a name whose place is out of sight would be
+    // pushed back in at the edge, on a state that is not the one it names
+    if (this.cam && (q.x < box.x || q.x > box.x + box.w)) return;
     // a name is only written where the shape can carry one; on a map of Europe that fits a phone,
     // Albania is twenty pixels across and its label would land squarely on Croatia
     if (f.rings?.length && !f.at && f.kind !== 'ocean') {
@@ -1034,7 +1132,9 @@ export class Atlas {
     const cx = r.x + r.w / 2;
     const kind = piece ? pieceKindFor(this.level, piece) : this.level.piece;
     const small = kind === 'name' && piece?.kind !== 'ocean'
-      ? T('Which country has this capital?', 'Welk land heeft deze hoofdstad?')
+      ? this.level.board === 'us'
+        ? T('Which state has this capital?', 'Welke staat heeft deze hoofdstad?')
+        : T('Which country has this capital?', 'Welk land heeft deze hoofdstad?')
       : kind === 'flag'
         ? T('Whose flag is this?', 'Van wie is deze vlag?')
         : T('Put it where it belongs', 'Leg het neer waar het hoort');
@@ -1252,9 +1352,16 @@ export class Atlas {
   private drawChrome(): void {
     const ctx = this.ctx, u = this.u();
     if (this.phase !== 'play' && this.phase !== 'explore') return;
-    this.button('levels', T('Levels', 'Niveaus'), 13 * u, 9 * u, 82 * u, 40 * u);
-    let nx = 13 * u + 89 * u;
     const playing = this.phase === 'play';
+    // On a 320-point phone the row of four ran under the round back button in the corner, and the
+    // outline switch could not be pressed. That back button goes to the same place as Levels, so
+    // where the row does not fit it is Levels that goes.
+    const signs = playing ? 2 + (outlinable(this.level) ? 1 : 0) + (this.level.dykes ? 1 : 0) : 0;
+    let nx = 13 * u;
+    if (nx + 89 * u + signs * 51 * u <= this.w - CORNER) {
+      this.button('levels', T('Levels', 'Niveaus'), nx, 9 * u, 82 * u, 40 * u);
+      nx += 89 * u;
+    }
     // back to the look round, and the hint, in the puzzle only
     if (playing) {
       this.iconButton('explore:again', nx, 9 * u, 'look');

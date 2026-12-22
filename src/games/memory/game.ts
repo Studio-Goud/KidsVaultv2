@@ -27,7 +27,7 @@ import { speakLine } from '../../platform/voice';
 import { simpleNow } from '../../platform/who';
 import { Coach, type Beat } from '../../platform/coach';
 import {
-  bleedEdges, chunkyButton, drawStar as drawStarGem, easeInOut, easeOutBack, glassPanel, heading, Particles,
+  bleedEdges, chunkyButton, drawStar as drawStarGem, easeInOut, easeOutBack, fitText, glassPanel, heading, Particles,
 } from '../../render/look';
 import {
   bring, deal, GUIDE_CORNER, grid, HUG_SECS, hintFor, LEVELS, LINES, newBoard, rngFor, settle, SHOW_MISS, SIMPLE_ROUNDS, starsFor,
@@ -593,7 +593,9 @@ export class Memory {
     heading(ctx, T('Find the Pair', 'Zoek de twee'), this.w / 2, 44 * u, this.font('900', 25), '#1f3a24');
     ctx.fillStyle = 'rgba(31,58,36,0.78)'; ctx.font = this.font('700', 12.5);
     ctx.fillText(line('levels'), this.w / 2, 66 * u, this.w - 140 * u);
-    const cols = this.w >= 700 ? 4 : this.w > 520 ? 3 : 2;
+    // in units, like the cards: counted in pixels, an iPad got four columns of cards drawn twice
+    // as large, and every name on them was pressed flat
+    const cols = this.w >= 700 * u ? 4 : this.w > 520 * u ? 3 : 2;
     const pad = 10 * u;
     const cw = Math.min(250 * u, (this.w - 24 * u - (cols - 1) * pad) / cols);
     const chh = 96 * u;
@@ -627,7 +629,7 @@ export class Memory {
       ctx.fillText(String(L.id), x + 20 * u, y + 25 * u);
       ctx.textAlign = 'left'; ctx.fillStyle = open ? '#1f3a24' : 'rgba(31,58,36,0.55)';
       ctx.font = this.font('900', 13);
-      ctx.fillText(NL() ? L.nameNl : L.name, x + 40 * u, y + 25 * u, cw - 48 * u);
+      fitText(ctx, NL() ? L.nameNl : L.name, x + 40 * u, y + 25 * u, cw - 48 * u);
       this.drawSample(L, x + 12 * u, y + 38 * u, cw - 24 * u, open);
       for (let s = 0; s < 3; s++) drawStarGem(ctx, x + cw - 14 * u - (2 - s) * 17 * u, y + chh - 12 * u, 7 * u, s < p.stars);
       if (!open) this.drawLock(x + 18 * u, y + chh - 14 * u, 7 * u);

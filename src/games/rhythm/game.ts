@@ -26,11 +26,11 @@
  */
 
 import { clamp, TAU, type Vec } from '../../util/math';
-import { safeArea, uiScale } from '../../util/ui';
+import { GUIDE_KEEP, safeArea, uiScale } from '../../util/ui';
 import { unlockAudio } from '../../util/audio';
 import { levelProgress, persist, recordLevelResult, save } from '../../util/storage';
 import {
-  bleedEdges, breathe, chunkyButton, drawStar, easeOutBack, glassPanel, handCursor,
+  bleedEdges, breathe, chunkyButton, drawStar, easeOutBack, fitText, glassPanel, handCursor,
   heading, hexA, outlinedText, Particles, roundRectPath, Shake, vignette,
 } from '../../render/look';
 import {
@@ -1077,7 +1077,7 @@ export class Rhythm {
 
       ctx.fillStyle = open ? '#123047' : 'rgba(18,48,71,0.55)';
       ctx.font = this.font('900', 12.5);
-      ctx.fillText(nameOf(L), x + cw / 2, y + art + 16 * u, cw - 14 * u);
+      fitText(ctx, nameOf(L), x + cw / 2, y + art + 16 * u, cw - 14 * u);
       // nothing is scored in the sequencer, so it shows no stars it could never fill
       if (L.kind !== 'make') {
         for (let sI = 0; sI < 3; sI++) {
@@ -1563,7 +1563,11 @@ export class Rhythm {
     // top of a square a child is aiming at
     const msgY = barY + bh + 17 * u;
     const top = msgY + 22 * u;
-    const bottom = this.h - 12 * u;
+    // Suri's button sits in the bottom left corner. On a tall phone the grid ends well above it; on
+    // a short one its lowest, leftmost square was underneath, and that square could not be pressed.
+    const floor = (this.w - pad * 2 - 14 * u) / SEQ_STEPS * 1.5 * SEQ_PITCHES + top > this.h - GUIDE_KEEP
+      && this.w < this.h ? GUIDE_KEEP : 12 * u;
+    const bottom = this.h - floor;
     const availH = bottom - top;
     // the left-hand gutter carries the colour of each row, because an empty grid has no other
     // way of saying which line is which note
@@ -1659,7 +1663,7 @@ export class Rhythm {
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(255, 246, 214, 0.92)';
     ctx.font = this.font('900', 12);
-    ctx.fillText(nameOf(this.level), lx, 25 * u, Math.max(20, room));
+    fitText(ctx, nameOf(this.level), lx, 25 * u, Math.max(20, room));
     const n = Math.max(1, this.level.rounds);
     const dot = 4.5 * u, gap = 5 * u;
     for (let i = 0; i < n; i++) {
@@ -1685,18 +1689,18 @@ export class Rhythm {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     if (!icon) {
-      ctx.fillText(label, x + w / 2, face.y + h * 0.63, w - 14);
+      fitText(ctx, label, x + w / 2, face.y + h * 0.63, w - 14);
     } else if (h > 64 * u) {
       drawIcon(ctx, icon, x + w / 2, face.y + h * 0.38, h * 0.4, ink);
       ctx.fillStyle = ink;
-      ctx.fillText(label, x + w / 2, face.y + h * 0.86, w - 14);
+      fitText(ctx, label, x + w / 2, face.y + h * 0.86, w - 14);
     } else {
       const s = Math.min(h * 0.46, 20 * u);
       const tw = Math.min(ctx.measureText(label).width, w - s - 22 * u);
       const left = x + (w - (s + 6 * u + tw)) / 2;
       drawIcon(ctx, icon, left + s / 2, face.y + h * 0.5, s, ink);
       ctx.fillStyle = ink;
-      ctx.fillText(label, left + s + 6 * u + tw / 2, face.y + h * 0.63, tw);
+      fitText(ctx, label, left + s + 6 * u + tw / 2, face.y + h * 0.63, tw);
     }
     ctx.textAlign = 'left';
     this.hits.push({ id, x, y, w, h });
@@ -1710,7 +1714,7 @@ export class Rhythm {
    */
   private headX(text: string): number {
     const u = this.u();
-    const right = this.w - 106 * u;
+    const right = this.w - Math.max(118, 106 * u);
     const half = this.ctx.measureText(text).width / 2;
     return Math.max(half + 10 * u, Math.min(this.w / 2, right - half));
   }

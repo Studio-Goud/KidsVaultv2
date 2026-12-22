@@ -27,7 +27,7 @@ import { speakLine } from '../../platform/voice';
 import { simpleNow } from '../../platform/who';
 import { Coach, type Beat } from '../../platform/coach';
 import {
-  bleedEdges, chunkyButton, drawStar as drawStarGem, easeInOut, easeOutBack, glassPanel, heading, Particles,
+  bleedEdges, chunkyButton, drawStar as drawStarGem, easeInOut, easeOutBack, fitText, glassPanel, heading, Particles,
 } from '../../render/look';
 import {
   allPainted, firstShown, GUIDE_CORNER, isFinished, layout, LEVELS, LINES, makePuzzle, mirrorPoint, paint, POTS, rngFor, starsFor,
@@ -246,7 +246,7 @@ export class Spiegel {
       return { x: c.x, y: c.y, r: Math.max(24, L.cell * 0.75) };
     };
     return [
-      { act: 'tap', at: potSpot, say: 'Take this colour.', sayNl: 'Pak deze kleur.' },
+      { act: 'tap', at: potSpot, say: 'Take this color.', sayNl: 'Pak deze kleur.' },
       { act: 'tap', at: cellSpot, say: 'The same on this side.', sayNl: 'Hetzelfde aan deze kant.' },
     ];
   }
@@ -264,7 +264,7 @@ export class Spiegel {
       const L = this.lay(), c = this.cellCentre(L, i);
       return { x: c.x, y: c.y, r: Math.max(24, L.cell * 0.75) };
     };
-    return { act: 'drag', at, to, say: 'This colour goes here.', sayNl: 'Deze kleur hoort hier.' };
+    return { act: 'drag', at, to, say: 'This color goes here.', sayNl: 'Deze kleur hoort hier.' };
   }
 
   private checkFigure(): void {
@@ -601,7 +601,7 @@ export class Spiegel {
     const face = chunkyButton(ctx, x, y, bw, bh, { tone, pressed: this.held0 === id });
     paintIcon(ctx, icon, x + bw / 2, face.y + bh * 0.36, 13 * u, ink);
     ctx.fillStyle = ink; ctx.font = this.font('900', 12.5); ctx.textAlign = 'center';
-    ctx.fillText(label, x + bw / 2, face.y + bh * 0.82, bw - 10 * u);
+    fitText(ctx, label, x + bw / 2, face.y + bh * 0.82, bw - 10 * u);
     this.hits.push({ id, x, y, w: bw, h: bh });
   }
 
@@ -650,7 +650,9 @@ export class Spiegel {
     ctx.fillStyle = 'rgba(43,33,64,0.72)'; ctx.font = this.font('700', 12.5);
     ctx.fillText(T('Make both sides the same.', 'Maak beide kanten hetzelfde.'), this.w / 2, 66 * u, this.w - 140 * u);
     if (!this.samples) this.samples = LEVELS.map(L => makePuzzle(L, rngFor(L, 3, 1)));
-    const cols = this.w >= 700 ? 4 : this.w > 520 ? 3 : 2;
+    // in units, like the cards: counted in pixels, an iPad got four columns of cards drawn twice
+    // as large, and every name on them was pressed flat
+    const cols = this.w >= 700 * u ? 4 : this.w > 520 * u ? 3 : 2;
     const pad = 10 * u;
     const cw = Math.min(250 * u, (this.w - 24 * u - (cols - 1) * pad) / cols);
     const chh = 118 * u;
@@ -684,7 +686,7 @@ export class Spiegel {
       ctx.fillText(String(L.id), x + 22 * u, y + 27.5 * u);
       ctx.textAlign = 'left'; ctx.fillStyle = open ? '#2b2140' : 'rgba(43,33,64,0.55)';
       ctx.font = this.font('900', 13);
-      ctx.fillText(NL() ? L.nameNl : L.name, x + 42 * u, y + 27 * u, cw - 50 * u);
+      fitText(ctx, NL() ? L.nameNl : L.name, x + 42 * u, y + 26.5 * u, cw - 50 * u, 2);
       // the picture: a finished figure of the kind this level makes, with its gaps where the child paints
       const pz = this.samples![i];
       const g = pz.grid, boxW = cw * 0.62, boxH = chh - 72 * u;

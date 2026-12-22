@@ -8,6 +8,7 @@
  */
 
 import { TAU, type Vec } from '../../util/math';
+import { fitText } from '../../render/look';
 import { moonsOf, type Body, type Moon } from './bodies';
 import { drawBody } from './draw';
 import { drawPhoto, moonPhoto } from '../../platform/planetphoto';
@@ -153,7 +154,7 @@ export function drawExplore(
   ctx.fillStyle = 'rgba(255,255,255,0.10)';
   ctx.beginPath(); ctx.roundRect(16 * u, cardY - 20 * u, w - 32 * u, 34 * u, 11 * u); ctx.fill();
   ctx.fillStyle = '#eaf2ff'; ctx.font = font('800', 11.5);
-  ctx.fillText(card, w / 2, cardY + 1 * u, w - 44 * u);
+  fitText(ctx, card, w / 2, cardY + 0.5 * u, w - 44 * u, 2);
 
   // step to the planet before and after
   const bw = 44 * u, bh = 44 * u, by = cy - bh / 2;

@@ -21,7 +21,7 @@ import { unlockAudio } from '../../util/audio';
 import { persist, save } from '../../util/storage';
 import { countFinished } from '../../platform/clock';
 import {
-  bleedEdges, chunkyButton, drawStar, easeOutBack, glassPanel, handCursor, heading,
+  bleedEdges, chunkyButton, drawStar, easeOutBack, fitText, glassPanel, handCursor, heading,
   outlinedText, Particles, Shake, vignette, hexA,
 } from '../../render/look';
 import {
@@ -93,7 +93,7 @@ const JOB_TAGS: Record<string, [string, string]> = {
   airbrake: ['brakes', 'remt'],
   decoupler: ['let go', 'loskoppelen'], 'decoupler-l': ['let go', 'loskoppelen'],
   probe: ['science', 'onderzoek'], 'probe-l': ['science', 'onderzoek'],
-  sat: ['leave it up there', 'laat je achter'],
+  sat: ['stays up', 'blijft boven'],
   telescope: ['science', 'onderzoek'],
   rover: ['drives about', 'rijdt rond'],
   lander: ['lands on legs', 'landt op poten'],
@@ -1818,10 +1818,10 @@ export class Moonshot {
       ctx.fillStyle = 'rgba(226,238,252,0.92)';
       ctx.font = this.font('800', 8);
       ctx.textAlign = 'center';
-      ctx.fillText(nameOf(p), x + cell / 2, ry + rowH - 16 * u, cell - 3 * u);
+      fitText(ctx, nameOf(p), x + cell / 2, ry + rowH - 16 * u, cell - 3 * u);
       ctx.fillStyle = '#ffd86b';
       ctx.font = this.font('900', 9);
-      ctx.fillText(this.tagFor(p), x + cell / 2, ry + rowH - 5 * u, cell - 3 * u);
+      fitText(ctx, this.tagFor(p), x + cell / 2, ry + rowH - 5 * u, cell - 3 * u);
       this.hits.push({ id: `tray:${p.id}`, x, y: ry, w: cell, h: rowH });
     });
 
@@ -2353,7 +2353,8 @@ export class Moonshot {
     const ctx = this.ctx, u = this.u();
     const x = this.w - 15 * u;
     const y0 = b.gridBottom - 8 * u;
-    const y1 = b.gridTop + 26 * u;
+    // the top of the rail is the Moon, and it stays below the round home button
+    const y1 = Math.max(b.gridTop + 26 * u, 66);
     if (y0 - y1 < 90 * u) return;                     // no room for a rail worth reading
     const TOP = 384400000;
     const at = (m: number): number =>

@@ -414,7 +414,7 @@ export const LEVELS: Level[] = [
     ],
   },
   {
-    id: 4, name: 'Round the rock', nameNl: 'Om de rots', line: 'Which way round the rock?', lineNl: 'Langs welke kant om de rots?',
+    id: 4, name: 'Around the rock', nameNl: 'Om de rots', line: 'Which way around the rock?', lineNl: 'Langs welke kant om de rots?',
     mode: 'program', turning: false, repeat: false, slots: 5, years: 5, heading: 1,
     map: [
       '.....',
@@ -453,7 +453,7 @@ export const LEVELS: Level[] = [
     ],
   },
   {
-    id: 8, name: 'Long way round', nameNl: 'De lange weg', line: 'Far away. Use the repeat tiles.', lineNl: 'Ver weg. Gebruik de herhaal-tegels.',
+    id: 8, name: 'Long way around', nameNl: 'De lange weg', line: 'Far away. Use the repeat tiles.', lineNl: 'Ver weg. Gebruik de herhaal-tegels.',
     mode: 'program', turning: false, repeat: true, slots: 8, years: 7, heading: 1,
     map: [
       '.~.....',

@@ -27,7 +27,7 @@ import { simpleNow } from '../../platform/who';
 import { Coach, type Beat } from '../../platform/coach';
 import { drawGuide } from '../../platform/guide';
 import {
-  bleedEdges, chunkyButton, drawStar as drawStarGem, easeInOut, easeOutBack, glassPanel, heading, Particles,
+  bleedEdges, chunkyButton, drawStar as drawStarGem, easeInOut, easeOutBack, fitText, glassPanel, heading, Particles,
 } from '../../render/look';
 import {
   accepts, GUIDE_CORNER, layout, LEVELS, LINES, makePuzzle, rightInTray, rngFor, SIMPLE_LEVEL, starsFor, suriContinues,
@@ -636,7 +636,9 @@ export class Kralen {
     ctx.fillStyle = 'rgba(58,36,16,0.72)'; ctx.font = this.font('700', 12.5);
     ctx.fillText(T('Which bead comes next?', 'Welke kraal komt hierna?'), this.w / 2, 66 * u, this.w - 140 * u);
     if (!this.samples) this.samples = LEVELS.map(L => makePuzzle(L, rngFor(L, 3, 1)));
-    const cols = this.w >= 700 ? 4 : this.w > 520 ? 3 : 2;
+    // in units, like the cards: counted in pixels, an iPad got four columns of cards drawn twice
+    // as large, and every name on them was pressed flat
+    const cols = this.w >= 700 * u ? 4 : this.w > 520 * u ? 3 : 2;
     const pad = 10 * u;
     const cw = Math.min(250 * u, (this.w - 24 * u - (cols - 1) * pad) / cols);
     const chh = 92 * u;
@@ -670,7 +672,7 @@ export class Kralen {
       ctx.fillText(String(L.id), x + 22 * u, y + 27.5 * u);
       ctx.textAlign = 'left'; ctx.fillStyle = open ? '#3a2410' : 'rgba(58,36,16,0.55)';
       ctx.font = this.font('900', 13);
-      ctx.fillText(NL() ? L.nameNl : L.name, x + 42 * u, y + 27 * u, cw - 50 * u);
+      fitText(ctx, NL() ? L.nameNl : L.name, x + 42 * u, y + 27 * u, cw - 50 * u);
       // the picture: a few beads of the kind this level uses, on a bit of string
       this.drawSample(i, x + 12 * u, y + 52 * u, cw - 24 * u, open);
       for (let s = 0; s < 3; s++) drawStarGem(ctx, x + cw - 14 * u - (2 - s) * 17 * u, y + chh - 13 * u, 7 * u, s < p.stars);

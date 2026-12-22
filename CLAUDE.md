@@ -72,6 +72,9 @@ npm run audit           # every page x 8 screen shapes in a real browser, 0 faul
 `npm run audit` is the one that catches what unit tests cannot: two things drawn in the same
 place, a button under the notch, a control off the edge. It takes about ten minutes. Run it
 before claiming a screen works. `npm run contact` lays its screenshots out for a human to look at.
+It opens a page in Dutch and looks once; `npm run audit -- --lang=en --play --jobs=8` plays each page
+for a few taps in English and also finds text that is cut off, pressed flat or under a corner button.
+Run that one too: most faults of 2026-12-22 were only in the other language or a screen further in.
 Three of the eight shapes are the iPhone Duo (folded, unfolded, unfolded on its side); `npm run fold`
 opens every page folded, plays it, unfolds, turns and folds it again, because that phone changes size
 in the middle of a game.

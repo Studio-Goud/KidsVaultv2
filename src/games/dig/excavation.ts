@@ -25,7 +25,7 @@ import { dig } from './digsfx';
 import { drawFossil, fossilPhoto, FOSSILS, loadAllFossils } from './fossilphoto';
 import { buildSite, MAX_DEPTH, progress, soften, starsFor, strike, TOOLS, toolById, unlockLine, type Site, type Tool } from './site';
 import {
-  bleedEdges, breathe, chunkyButton, drawStar as drawStarGem, easeOutBack, glassPanel, handCursor, heading,
+  bleedEdges, breathe, chunkyButton, drawStar as drawStarGem, easeOutBack, besideCorner, fitText, glassPanel, handCursor, heading,
   outlinedText,
   Particles, vignette,
 } from '../../render/look';
@@ -640,7 +640,7 @@ export class DinoDig {
       glassPanel(ctx, this.w / 2 - tw / 2, ny, tw, bh, bh / 2, 0.94);
       ctx.fillStyle = '#4a3823';
       ctx.textAlign = 'center';
-      ctx.fillText(this.note, this.w / 2, ny + bh * 0.67, tw - 22 * u);
+      fitText(ctx, this.note, this.w / 2, ny + bh * 0.65, tw - 22 * u, 2);
       ctx.restore();
     }
 
@@ -702,7 +702,7 @@ export class DinoDig {
     ctx.fillStyle = bad ? '#ffffff' : '#4a3823';
     ctx.font = this.font('900', h > 40 * this.u() ? 15 : 12);
     ctx.textAlign = 'center';
-    ctx.fillText(label, textCx, face.y + h * 0.63, textW);
+    fitText(ctx, label, textCx, face.y + h * 0.63, textW);
     this.hits.push({ id, x, y, w, h });
   }
 
@@ -824,7 +824,7 @@ export class DinoDig {
     const y = this.h - 150 * u;
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(74,56,35,0.78)'; ctx.font = this.font('700', 12.5);
-    ctx.fillText(factOf(d), this.w / 2, 88 * u, this.w - 36 * u);
+    fitText(ctx, factOf(d), this.w / 2, 88 * u, this.w - 36 * u, 2);
 
     const era = ERAS[d.era];
     const label = eraName(d) + ' · ' + d.maFrom + '–' + d.maTo + ' ' + T('million years ago', 'miljoen jaar geleden');
@@ -864,7 +864,7 @@ export class DinoDig {
     const ctx = this.ctx, u = this.u();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#4a3823'; ctx.font = this.font('900', 22);
-    ctx.fillText(T('Your museum', 'Jouw museum'), this.w / 2, 62 * u);
+    ctx.fillText(T('Your museum', 'Jouw museum'), besideCorner(ctx, T('Your museum', 'Jouw museum'), this.w), 62 * u);
     const found = SITES.filter(d => levelProgress(saveKey(d)).completed);
     ctx.fillStyle = 'rgba(74,56,35,0.62)'; ctx.font = this.font('700', 12.5);
     ctx.fillText(found.length + ' / ' + SITES.length + ' ' + T('found', 'gevonden'), this.w / 2, 84 * u);

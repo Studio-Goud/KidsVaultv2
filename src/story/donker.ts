@@ -573,7 +573,7 @@ export class Donker extends Stage {
       ctx.save();
       ctx.globalAlpha = Math.min(1, this.titleT);
       ctx.textAlign = 'center';
-      outlinedText(ctx, NL() ? c.titleNl : c.title, this.w / 2, 40 * u, this.font('900', 20), '#ffffff', 'rgba(20, 30, 70, 0.85)', 6);
+      outlinedText(ctx, NL() ? c.titleNl : c.title, this.titleX(NL() ? c.titleNl : c.title), 40 * u, this.titleFont(20, NL() ? c.titleNl : c.title), '#ffffff', 'rgba(20, 30, 70, 0.85)', 6);
       ctx.restore();
     }
     const id = this.chapterId();

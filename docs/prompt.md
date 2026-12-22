@@ -133,6 +133,16 @@ ingestuurde build, dus de eurolanden staan in App Store Connect op €4,99.
 
 ### 1. De keuring
 
+**Stand op 22 december 2026.** De inzending die nu bij Apple ligt is van 12 december: versie 1.0 met
+build 114 (gebouwd met Xcode 27, met de iPhone Duo) en de aankoop *Suri compleet* erbij. Op 15
+december stonden beide op *Waiting for Review*; daarna is de status niet meer uitgelezen. De
+eigenaar kan dat met *Run workflow* op `.github/workflows/asc-status.yml`. De overeenkomst voor
+betaalde apps, de bank, de belastingformulieren en DAC7 staan op *Active*; de DSA-handelaarsstatus stond
+begin december nog op *In Review* en houdt de app alleen uit de 27 EU-landen. Trek de inzending niet
+nog eens terug: dan begint het wachten opnieuw.
+
+Wat hieronder staat is hoe het daar kwam.
+
 Op 3 december om 12:17 zijn versie 1.0 (build 108) en de aankoop *Suri compleet* samen ingestuurd
 ("2 Items Submitted"); beide staan op *Waiting for Review*. Een eerdere inzending met alleen de app
 is ingetrokken, omdat de eerste non-consumable met een app-versie mee moet.
@@ -180,8 +190,10 @@ in een bestand of in het gesprek.
 ### 5. De Amerikaanse markt
 
 Letterbos heeft een eigen Engelse ladder en de Wereldatlas begint in het Engels bij de staten
-(2 december). Wat nog niet goed is: de kaart van de staten is een lage strook met veel leeg vak,
-en de Engelse woorden van Letterbos wachten op hun opname.
+(2 december). Sinds 22 december toont een telefoon rechtop een deel van die kaart op dubbele
+grootte, met het hele land klein erboven, en kijkt een test of er geen Britse spelling op het scherm
+staat. Wat nog niet goed is: de Engelse woorden van Letterbos wachten op hun opname, en een regel in
+*Suri en het donker* zegt nog "cosy"; die verandert als hij opnieuw wordt opgenomen.
 
 ### 6. Nieuwe spellen
 
@@ -195,8 +207,7 @@ besluit van de eigenaar).
 
 ### Daarna
 
-Google Play Billing voor Android (tot dan is op Android alles open), Xcode 27 in de bouwstraat vóór
-april 2027, en een orthopedagoog die `docs/claims.md` doorneemt.
+Google Play Billing voor Android (tot dan is op Android alles open) en een orthopedagoog die `docs/claims.md` doorneemt.
 
 ## Hoe je hier werkt
 

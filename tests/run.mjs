@@ -2163,6 +2163,30 @@ const group = name => console.log(`\n${name}`);
     [capitalOf(byId('belgie'), true), capitalOf(byId('belgie'), false)], ['Brussel', 'Brussels']);
 }
 
+// ---------------------------------------------------------------- the English is American
+{
+  // The main market is the United States. "Two colours", "The Plough" and "Star Harbour" were still
+  // on the shelf after the first sweep for British spelling (2026-12-22), so the sweep is a check.
+  const { readdirSync, statSync, readFileSync: read } = await import('node:fs');
+  const files = [];
+  const walk = d => { for (const f of readdirSync(d)) { const q = `${d}/${f}`; if (statSync(q).isDirectory()) walk(q); else if (q.endsWith('.ts')) files.push(q); } };
+  walk('src');
+  // `sfxspec.ts` holds orders to the sound maker, not words on the screen. The one "cosy" in the
+  // story of the dark is a recorded line: it changes the next time that line is recorded.
+  const british = /\b(\w*colour\w*|favourite\w*|centre|\w*metres?|neighbour\w*|harbour|aeroplanes?|plough|mum|lorry|maths|tyres?|cosy|pyjamas|sweets|whilst|learnt)\b/i;
+  const found = [];
+  for (const f of files.filter(q => !q.endsWith('/sfxspec.ts'))) {
+    const src = read(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
+    for (const m of src.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)) {
+      // a sentence or a name, not an id: ids are lower case and one word, and never seen
+      if ((/\S \S/.test(m[1]) || /^[A-Z]/.test(m[1])) && british.test(m[1])
+        && m[1] !== 'Look. The room is not dark any more. It is dim and cosy.') found.push(`${f}: ${m[1]}`);
+    }
+  }
+  group('English — American, all of it');
+  is('test_english_no_british_spelling_on_the_screen', found, []);
+}
+
 // ---------------------------------------------------------------- Wereldatlas: the American ladder
 
 {
@@ -2206,6 +2230,42 @@ const group = name => console.log(`\n${name}`);
   is('test_atlas_us_a_state_dropped_on_itself_is_found',
     poolFor(states).filter(f => dropTarget(states, anchorOf(f))?.id !== f.id).map(f => f.en), []);
   is('test_atlas_us_the_board_is_the_fifty_states', boardFor(states).length, 50);
+
+  group('Wereldatlas — a part of the map on a tall screen');
+  {
+    const { windowFor, VIEWS, poolFor, placeable } = mod;
+    const phone = 364 / 450;
+    const inside = (f, w) => {
+      const pts = f.rings?.flat() ?? f.path ?? [f.at];
+      return pts.every(q => (q[0] >= w.lon0 - 1e-6 || w.lon0 <= VIEWS.us.lon0 + 1e-6)
+        && (q[0] <= w.lon1 + 1e-6 || w.lon1 >= VIEWS.us.lon1 - 1e-6));
+    };
+    for (const id of ['us-states', 'us-water', 'us-cities', 'us-capitals']) {
+      const L = levelById(id);
+      is(`test_atlas_window_every_piece_of_${id}_is_whole_in_its_window`,
+        poolFor(L).filter(f => !inside(f, windowFor(L, f, phone))).map(f => f.id), []);
+      is(`test_atlas_window_every_piece_of_${id}_is_whole_coming_from_the_far_side`,
+        poolFor(L).filter(f => !inside(f, windowFor(L, f, phone, windowFor(L, poolFor(L)[0], phone)))).map(f => f.id), []);
+    }
+    const L = levelById('us-states');
+    const by = id => poolFor(L).find(f => f.id === id);
+    const west = windowFor(L, by('us_ca'), phone);
+    is('test_atlas_window_is_about_twice_as_large_on_a_phone',
+      (VIEWS.us.lon1 - VIEWS.us.lon0) / (west.lon1 - west.lon0) > 2, true);
+    is('test_atlas_window_stays_put_for_a_neighbour', windowFor(L, by('us_nv'), phone, west), west);
+    is('test_atlas_window_moves_for_the_other_coast', windowFor(L, by('us_ny'), phone, west).lon0 > west.lon0, true);
+    is('test_atlas_window_does_not_centre_on_the_answer',
+      new Set(poolFor(L).map(f => windowFor(L, f, phone).lon0.toFixed(3))).size <= 4, true);
+    is('test_atlas_window_a_wide_room_keeps_the_whole_map', windowFor(L, by('us_ca'), 1.6), null);
+    is('test_atlas_window_the_provinces_are_never_cut', windowFor(levelById('provincies'), null, phone), null);
+    is('test_atlas_window_the_continents_are_never_cut', windowFor(levelById('werelddelen'), null, phone), null);
+    const W = levelById('wereldlanden');
+    const cut = poolFor(W).filter(f => {
+      const w = windowFor(W, f, phone), xs = f.rings.flat().map(q => q[0]);
+      return Math.min(...xs) < w.lon0 - 1e-6 || Math.max(...xs) > w.lon1 + 1e-6;
+    });
+    is('test_atlas_window_every_country_of_the_world_is_whole_too', cut.map(f => f.id), []);
+  }
 
   group('Wereldatlas — American water, cities and neighbors');
   const water = levelById('us-water'), cities = levelById('us-cities');

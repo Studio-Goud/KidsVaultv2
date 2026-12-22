@@ -14,7 +14,7 @@
 
 import { unlockAudio } from '../util/audio';
 import { GUIDE_KEEP, safeArea, uiScale } from '../util/ui';
-import { bleedEdges, chunkyButton, glassPanel, outlinedText, Particles, vignette } from '../render/look';
+import { besideCorner, bleedEdges, chunkyButton, glassPanel, outlinedText, Particles, vignette } from '../render/look';
 import { NL, T } from '../util/lang';
 import { forgetLine, isSpeaking, sayRecorded, speakLine } from '../platform/voice';
 import { persist, save } from '../util/storage';
@@ -401,13 +401,29 @@ export abstract class Stage {
     }
   }
 
+  /** Where a chapter's name goes: the middle, or left of the home button when it is a long one. */
+  protected titleX(text: string): number {
+    this.titleFont(20, text);
+    return besideCorner(this.ctx, text, this.w, 64);
+  }
+
+  /** A title set as large as it can be with air on both sides: "Suri en het lichtje in de diepte"
+   *  ran off both edges of a 320-point phone. */
+  protected titleFont(size: number, text: string): string {
+    const ctx = this.ctx;
+    ctx.font = this.font('900', size);
+    const w = ctx.measureText(text).width, room = this.w - (size > 20 ? 28 : 76) * this.u();
+    if (w > room) ctx.font = this.font('900', size * room / w);
+    return ctx.font;
+  }
+
   private drawOverlay(inside: boolean): void {
     const ctx = this.ctx, u = this.u();
     if (!this.started) {
       ctx.fillStyle = 'rgba(10, 20, 30, 0.35)';
       ctx.fillRect(0, 0, this.w, this.h);
       ctx.textAlign = 'center';
-      outlinedText(ctx, NL() ? this.title.nl : this.title.en, this.w / 2, this.h * 0.3, this.font('900', 26), '#ffffff', 'rgba(20, 40, 60, 0.9)', 7);
+      outlinedText(ctx, NL() ? this.title.nl : this.title.en, this.w / 2, this.h * 0.3, this.titleFont(26, NL() ? this.title.nl : this.title.en), '#ffffff', 'rgba(20, 40, 60, 0.9)', 7);
       const bw = Math.min(240 * u, this.w - 60 * u), bh = 60 * u;
       this.button('begin', T('Start the story', 'Begin het verhaal'), (this.w - bw) / 2, this.h * 0.62, bw, bh, '#4fae6e', '#ffffff');
       return;
@@ -417,7 +433,7 @@ export abstract class Stage {
       ctx.save();
       ctx.globalAlpha = Math.min(1, this.titleT);
       ctx.textAlign = 'center';
-      outlinedText(ctx, NL() ? c.titleNl : c.title, this.w / 2, 40 * u, this.font('900', 20), '#ffffff', 'rgba(20, 40, 60, 0.85)', 6);
+      outlinedText(ctx, NL() ? c.titleNl : c.title, this.titleX(NL() ? c.titleNl : c.title), 40 * u, this.titleFont(20, NL() ? c.titleNl : c.title), '#ffffff', 'rgba(20, 40, 60, 0.85)', 6);
       ctx.restore();
     }
     const g = this.gauge();
@@ -429,7 +445,7 @@ export abstract class Stage {
     if (this.line) {
       const bx = Math.max(GUIDE_KEEP, 14 * u), bw = this.w - bx - 14 * u;
       ctx.font = this.font('800', 13);
-      const lines = this.wrap(this.line, bw - 28 * u).slice(0, 3);
+      const lines = this.wrap(this.line, bw - 28 * u).slice(0, 6);
       const bh = 22 * u + lines.length * 17 * u;
       const by = this.h - bh - 14 * u;
       glassPanel(ctx, bx, by, bw, bh, 16 * u, 0.9);

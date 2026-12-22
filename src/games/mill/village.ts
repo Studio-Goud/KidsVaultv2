@@ -16,7 +16,7 @@
 
 import { TAU } from '../../util/math';
 import { makeRng } from '../../util/rng';
-import {
+import { besideCorner, 
   blobPath, breathe, contactShadow, Ctx, drawStar, grainOver, heading, roundRectPath, shade, vGrad,
 } from '../../render/look';
 import { persist, save } from '../../util/storage';
@@ -490,7 +490,9 @@ export function paintVillage(
 
   // the barn count, top middle
   ctx.textAlign = 'center';
-  heading(ctx, nl ? 'Het dorp' : 'The village', w / 2, 62 * u, font('900', 26), '#ffffff');
+  ctx.font = font('900', 26);
+  const title = nl ? 'Het dorp' : 'The village';
+  heading(ctx, title, besideCorner(ctx, title, w), 62 * u, ctx.font, '#ffffff');
   const cw = 104 * u, ch = 34 * u, cx0 = w / 2 - cw / 2, cy0 = 74 * u;
   ctx.fillStyle = 'rgba(255, 253, 243, 0.94)';
   roundRectPath(ctx, cx0, cy0, cw, ch, ch / 2);

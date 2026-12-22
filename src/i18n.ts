@@ -538,7 +538,7 @@ const en: Dict = {
   circuitDrawWire: 'Draw a line of wire from one part to the next.',
   circuitGapHere: 'There is a gap in the loop here.',
   circuitSwitchOff: 'This switch is off.',
-  circuitLedBackwards: 'The LED is the wrong way round.',
+  circuitLedBackwards: 'The LED is the wrong way around.',
   circuitShort: 'This is a short circuit: the current goes round everything.',
   circuitFuseBlown: 'The fuse has blown. Put a new one in.',
   circuitBatteryFlat: 'The battery is flat.',

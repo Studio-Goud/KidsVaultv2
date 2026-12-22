@@ -1577,7 +1577,7 @@ export function shapeHint(s: Shape, nl: boolean): string {
   }
   if (s.cols >= 4 && s.fineness < 7) {
     return nl ? 'Breed en laag. De lucht moet er ver omheen.'
-      : 'Wide and low. The air has a long way round it.';
+      : 'Wide and low. The air has a long way around it.';
   }
   if (s.fineness < 4.5) {
     return nl ? 'Kort en dik duwt veel lucht weg. Maak hem langer.'

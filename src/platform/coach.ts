@@ -17,7 +17,7 @@
  */
 
 import {
-  easeInOut, easeOutCubic, glassPanel, handCursor, hexA, type Ctx,
+  easeInOut, easeOutCubic, fitText, glassPanel, handCursor, hexA, type Ctx,
 } from '../render/look';
 import { drawGuide } from './guide';
 import { say } from './voice';
@@ -236,8 +236,11 @@ export class Coach {
       // A phone on its side has no spare band at the foot - that is where every game keeps its
       // buttons - so on a short screen the line goes to the top and takes the place of whatever
       // instruction was there. It is teaching; the instruction can wait.
+      // (Below the round buttons in the corner when the line is long enough to reach them: on an
+      // iPhone Duo held shut the end of every line was behind the way home.)
+      const boxOf = Math.min(w - 24 * u, tw + 52 * u);
       const y = h < 560 * u
-        ? 8 * u
+        ? (w / 2 + boxOf / 2 > w - 118 ? 62 : 8 * u)
         : end ? (clear(h * 0.12) >= clear(h * 0.8) ? h * 0.12 : h * 0.8)
         : near > h * 0.5 ? h * 0.12 : h * 0.8;
       // Suri stands to the left of what he is saying. He is the answer to the one pillar of
@@ -250,7 +253,7 @@ export class Coach {
       ctx.fillStyle = '#12233b';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(words, x + (boxW - guide) / 2, y + 22 * u, boxW - guide - 24 * u);
+      fitText(ctx, words, x + (boxW - guide) / 2, y + 22 * u, boxW - guide - 24 * u, 2);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
 

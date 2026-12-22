@@ -114,7 +114,7 @@ export function colourName(c: Rgb): ColourName {
   if (s < 0.16) {
     if (l > 0.88) return { id: 'white', nl: 'wit', en: 'white' };
     if (l < 0.2) return { id: 'black', nl: 'zwart', en: 'black' };
-    return { id: 'grey', nl: 'grijs', en: 'grey' };
+    return { id: 'grey', nl: 'grijs', en: 'gray' };
   }
   let base: number;
   if (h >= 345 || h < 15) base = 0;

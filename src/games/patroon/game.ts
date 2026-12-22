@@ -29,7 +29,7 @@ import { speakLine } from '../../platform/voice';
 import { simpleNow } from '../../platform/who';
 import { Coach, type Beat } from '../../platform/coach';
 import { drawGuide } from '../../platform/guide';
-import { bleedEdges, chunkyButton, easeInCubic, easeOutBack, easeOutCubic, glassPanel, heading, Particles } from '../../render/look';
+import { bleedEdges, chunkyButton, easeInCubic, easeOutBack, easeOutCubic, fitText, glassPanel, heading, Particles } from '../../render/look';
 import {
   EASY_CANDIDATES, EASY_LEVEL, EASY_TRAINS, firstOpen, GUIDE_CORNER, isComplete, isRight, layout, LEVELS, makeTrain, rngFor, slotFor,
   type Box, type Layout, type Level, type Piece, type Pt, type Train, pieceKey,
@@ -521,7 +521,7 @@ export class Patroon {
     const face = chunkyButton(ctx, x, y, bw, bh, { tone, pressed: this.held0 === id });
     paintIcon(ctx, icon, x + bw / 2, face.y + bh * 0.36, 13 * u, ink);
     ctx.fillStyle = ink; ctx.font = this.font('900', 12.5); ctx.textAlign = 'center';
-    ctx.fillText(label, x + bw / 2, face.y + bh * 0.82, bw - 10 * u);
+    fitText(ctx, label, x + bw / 2, face.y + bh * 0.82, bw - 10 * u);
     this.hits.push({ id, x, y, w: bw, h: bh });
   }
 
@@ -591,7 +591,9 @@ export class Patroon {
     ctx.fillStyle = 'rgba(43,33,64,0.72)'; ctx.font = this.font('700', 12.5);
     ctx.fillText(line('levels'), this.w / 2, 66 * u, this.w - 140 * u);
     if (!this.samples) this.samples = LEVELS.map(L => makeTrain(L, rngFor(L, 3, 1)));
-    const cols = this.w >= 700 ? 4 : this.w > 520 ? 3 : 2;
+    // in units, like the cards: counted in pixels, an iPad got four columns of cards drawn twice
+    // as large, and every name on them was pressed flat
+    const cols = this.w >= 700 * u ? 4 : this.w > 520 * u ? 3 : 2;
     const pad = 10 * u;
     const cw = Math.min(250 * u, (this.w - 24 * u - (cols - 1) * pad) / cols);
     const chh = 96 * u;
@@ -621,7 +623,7 @@ export class Patroon {
       ctx.fillText(String(L.id), x + 22 * u, y + 27.5 * u);
       ctx.textAlign = 'left'; ctx.fillStyle = '#2b2140';
       ctx.font = this.font('900', 13);
-      ctx.fillText(NL() ? L.nameNl : L.name, x + 42 * u, y + 27 * u, cw - 50 * u);
+      fitText(ctx, NL() ? L.nameNl : L.name, x + 42 * u, y + 26.5 * u, cw - 50 * u, 2);
       // the picture: a train of this level with its empty wagons dashed
       const smp = this.samples![i];
       this.miniTrain(smp, x + cw / 2, y + chh - 32 * u, Math.min(28 * u, (cw - 20 * u) / smp.wagons.length), false);

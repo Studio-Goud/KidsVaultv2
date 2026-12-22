@@ -127,7 +127,7 @@ export const PARTS: Spec[] = [
   }),
   P({
     id: 'led', name: 'LED', nameNl: 'Led',
-    note: 'Only lights one way round. Backwards it lets nothing through at all.',
+    note: 'Only lights one way around. Backwards it lets nothing through at all.',
     noteNl: 'Brandt maar één kant op. Achterstevoren laat hij niets door.',
     r: 20, rated: 0.1317, polar: true, load: true,
   }),
@@ -766,7 +766,7 @@ export function faultLine(f: Fault, nl: boolean): string {
     case 'switchoff':
       return nl ? 'Deze schakelaar staat uit.' : 'This switch is off.';
     case 'ledback':
-      return nl ? 'De led zit achterstevoren.' : 'The LED is the wrong way round.';
+      return nl ? 'De led zit achterstevoren.' : 'The LED is the wrong way around.';
     case 'short':
       return nl ? 'Dit is kortsluiting: de stroom gaat om alles heen.'
         : 'This is a short circuit: the current goes round everything.';
@@ -920,7 +920,7 @@ export const PUZZLES: Puzzle[] = [
     id: 'light',
     goal: 'Make the bulb light.',
     goalNl: 'Laat het lampje branden.',
-    hint: 'The current has to leave the battery, go through the bulb and come back. All the way round.',
+    hint: 'The current has to leave the battery, go through the bulb and come back. All the way around.',
     hintNl: 'De stroom moet de batterij uit, door het lampje, en er weer in. Helemaal rond.',
     tray: ['wire', 'bulb', 'clip'],
     start: [at('battery', 2, 2), at('bulb', 6, 2)],
@@ -960,7 +960,7 @@ export const PUZZLES: Puzzle[] = [
     id: 'motor',
     goal: 'Make the motor run one way, and then the other.',
     goalNl: 'Laat de motor de ene kant op draaien, en daarna de andere.',
-    hint: 'Current has a direction. Tap the motor to turn it round and watch which way it spins.',
+    hint: 'Current has a direction. Tap the motor to turn it around and watch which way it spins.',
     hintNl: 'Stroom heeft een richting. Tik op de motor om hem om te draaien en kijk welke kant hij op gaat.',
     tray: ['wire', 'switch', 'motor', 'clip'],
     start: [at('battery', 2, 2), at('motor', 6, 2)],
@@ -988,9 +988,9 @@ export const PUZZLES: Puzzle[] = [
   },
   {
     id: 'led',
-    goal: 'An LED lights one way round only. Show both.',
+    goal: 'An LED only lights one way around. Show both.',
     goalNl: 'Een led brandt maar één kant op. Laat beide kanten zien.',
-    hint: 'Tap the LED to turn it round. One way it lights, the other way nothing happens at all.',
+    hint: 'Tap the LED to turn it around. One way it lights, the other way nothing happens at all.',
     hintNl: 'Tik op de led om hem om te draaien. De ene kant op brandt hij, de andere kant op gebeurt er niets.',
     tray: ['wire', 'led', 'resistor', 'switch', 'clip'],
     start: [at('battery', 2, 2), at('led', 6, 2, 2)],

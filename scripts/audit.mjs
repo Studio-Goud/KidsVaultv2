@@ -23,6 +23,11 @@
  *                                     src/platform/store.ts): padlocks on the shelf. A closed game
  *                                     page sends itself back to the shelf, so audit the shelf.
  *
+ *   npm run audit -- --lang=en   in English, which is the language most phones will open it in
+ *   npm run audit -- --play      also press six random buttons on every page and look after each
+ *                                one: the first screen of a game is seldom the one it is played on
+ *                                (--play=12 for more, --seed=3 for others, --jobs=8 for speed)
+ *
  * Needs the dev server up: npm run dev.
  */
 import { chromium, executablePath } from './browser.mjs';
@@ -80,22 +85,73 @@ const browser = await chromium.launch({
 });
 
 const faults = [];
-const note = (where, kind, detail) => faults.push({ where, kind, detail });
+const said = new Set();
+// a page looked at seven times says the same thing seven times; once is enough
+const note = (where, kind, detail) => {
+  const key = `${where}|${kind}|${detail.replace(/\d+/g, '#')}`;
+  if (said.has(key)) return;
+  said.add(key);
+  faults.push({ where, kind, detail });
+};
+
+const LANG = process.argv.find(a => a.startsWith('--lang='))?.slice(7) ?? 'nl';
+const LOCALE = LANG === 'en' ? 'en-US' : 'nl-NL';
+const playArg = process.argv.find(a => a === '--play' || a.startsWith('--play='));
+const TAPS = playArg ? Number(playArg.split('=')[1] ?? 6) : 0;
+const SEED = Number(process.argv.find(a => a.startsWith('--seed='))?.slice(7) ?? 7);
+const JOBS = Number(process.argv.find(a => a.startsWith('--jobs='))?.slice(7) ?? 1);
+
+/**
+ * Every line the visible canvas wrote in the last moment that ran off the side of it, or that was
+ * squeezed so hard to fit its box that it cannot be read. Dutch and English are not the same
+ * length, and nothing else here would see a sentence with its end cut off.
+ */
+const watchText = () => {
+  const seen = new Map();
+  const real = CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText = function (text, x, y, max) {
+    const s = String(text);
+    if (this.canvas.isConnected && s.trim().length > 2 && this.globalAlpha > 0.3) {
+      const natural = this.measureText(s).width;
+      const w = max === undefined ? natural : Math.min(max, natural);
+      const left = this.textAlign === 'center' ? x - w / 2 : this.textAlign === 'right' || this.textAlign === 'end' ? x - w : x;
+      const m = this.getTransform();
+      const a = m.transformPoint(new DOMPoint(left, y)), b = m.transformPoint(new DOMPoint(left + w, y));
+      const W = this.canvas.width, H = this.canvas.height, k = W / this.canvas.clientWidth || 1;
+      const lo = Math.min(a.x, b.x), hi = Math.max(a.x, b.x);
+      if (a.y > 0 && a.y < H) {
+        if ((lo < -3 * k && hi > 0) || (hi > W + 3 * k && lo < W)) seen.set(`cut: ${s}`, performance.now());
+        const px = Number(/(\d+(?:\.\d+)?)px/.exec(this.font)?.[1] ?? 12) * Math.abs(m.d);
+        const mid = this.textBaseline === 'middle';
+        window.__textBoxes ??= new Map();
+        window.__textBoxes.set(s, { t: performance.now(), x: lo / k, w: (hi - lo) / k, y: (a.y - px * (mid ? 0.35 : 0.7)) / k, h: px * 0.7 / k });
+        if (max !== undefined && natural > max * 1.3) seen.set(`squeezed ${Math.round(natural / max * 100)}%: ${s}`, performance.now());
+      }
+    }
+    return max === undefined ? real.call(this, text, x, y) : real.call(this, text, x, y, max);
+  };
+  window.__textFaults = () => [...seen].filter(([, t]) => performance.now() - t < 200).map(([s]) => s);
+};
 
 // `--sizes=duo-outer,duo-inner` audits only those shapes, for a quick look at one device
 const sizeArg = process.argv.find(a => a.startsWith('--sizes='));
 const sizes = sizeArg ? SIZES.filter(z => sizeArg.slice(8).split(',').includes(z.name)) : SIZES;
+// played, the pictures are not for a person to look at, and a quarter of the pixels leaves the
+// machine room to look at several pages at once
 for (const size of sizes) {
   const ctx = await browser.newContext({
-    viewport: { width: size.w, height: size.h }, deviceScaleFactor: 2,
-    locale: 'nl-NL', ignoreHTTPSErrors: true,
+    viewport: { width: size.w, height: size.h }, deviceScaleFactor: TAPS ? 1 : 2,
+    locale: LOCALE, ignoreHTTPSErrors: true,
   });
   if (size.insets) await ctx.addInitScript(i => { window.__insets = i; }, size.insets);
   // Suri in the corner is there as soon as a game has said anything; the audit shows him from the
   // start, so a button under his corner is found even on a page that has not spoken yet
   await ctx.addInitScript(() => { window.__guideAlways = true; });
+  await ctx.addInitScript(watchText);
   if (LOCKED) await ctx.addInitScript(() => { window.__locked = true; });
-  for (const [page, handle, years] of pages) {
+  const todo = [...pages];
+  const work = async () => { for (let next; (next = todo.shift());) await visit(next); };
+  const visit = async ([page, handle, years]) => {
     const where = `${label(page, years)} @ ${size.name}`;
     const p = await ctx.newPage();
     if (years !== undefined) await p.addInitScript(y => { window.__years = y; }, years);
@@ -107,9 +163,24 @@ for (const size of sizes) {
     } catch (e) {
       note(where, 'load', String(e).split('\n')[0]);
       await p.close();
-      continue;
+      return;
     }
-    await p.waitForTimeout(1800);
+    await p.waitForTimeout(TAPS ? 1200 : 1800);
+    const url = p.url();
+    // the taps are random but the same every run, so a fault found once can be found again
+    let seed = [...page].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, SEED);
+    const rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+
+    for (let tap = 0; tap <= TAPS; tap++) {
+    if (tap) {
+      const bs = await p.evaluate(h => (h && window[h]?.debugState?.().buttons) || [], handle).catch(() => []);
+      const vis = bs.filter(b => b.x > 0 && b.y > 0 && b.x < size.w && b.y < size.h);
+      const b = vis[Math.floor(rnd() * vis.length)];
+      if (!b) break;
+      await p.mouse.click(b.x + (size.insets?.left ?? 0), b.y + (size.insets?.top ?? 0)).catch(() => {});
+      await p.waitForTimeout(550);
+      if (p.url() !== url) break;
+    }
 
     const seen = await p.evaluate(({ handle }) => {
       const g = handle ? window[handle] : null;
@@ -126,10 +197,24 @@ for (const size of sizes) {
           return { id: el.className || el.tagName, x: r.x, y: r.y, w: r.width, h: r.height };
         })
         .filter(r => r.w > 0 && r.h > 0);
-      return { st, box, shift, dom, insets: window.__insets ?? null };
-    }, { handle });
+      return { st, box, shift, dom, insets: window.__insets ?? null, text: window.__textFaults?.() ?? [],
+        words: [...(window.__textBoxes ?? [])].filter(([, b]) => performance.now() - b.t < 200).map(([s, b]) => ({ id: s, ...b })) };
+    }, { handle }).catch(() => null);
+    // a tap that opened another page: that page is looked at in its own turn
+    if (!seen) break;
 
     if (errs.length) note(where, 'console', errs.slice(0, 3).join(' | '));
+    for (const t of seen.text) note(where, 'text', t);
+    // words that run in under the round buttons in the corners: a title laid out to the middle of
+    // the screen forgets them the moment it is longer in the other language
+    for (const w of seen.words) for (const d of seen.dom) {
+      // the Animal Book is one long page that scrolls, and its words pass behind Suri on the way
+      if (page === 'animals' && d.id === 'guidebtn') continue;
+      const wx = seen.box.left + w.x, wy = seen.box.top + w.y;      // canvas to screen, like the button
+      const cx = Math.min(wx + w.w, d.x + d.w) - Math.max(wx, d.x);
+      const cy = Math.min(wy + w.h, d.y + d.h) - Math.max(wy, d.y);
+      if (cx > 5 && cy > 4) note(where, 'text-under-button', `"${w.id}" is under ${d.id}`);
+    }
 
     const st = seen.st;
     const inset = seen.insets ?? { top: 0, bottom: 0, left: 0, right: 0 };
@@ -154,7 +239,8 @@ for (const size of sizes) {
         // matters is a box you can see part of that reaches into a strip the phone has taken.
         const onScreen = c.y < size.h && c.y + c.h > 0 && c.x < size.w && c.x + c.w > 0;
         if (!onScreen) continue;
-        if (c.y < inset.top) note(where, 'under-notch', `${c.id} at y=${Math.round(c.y)} is above the safe top (${inset.top})`);
+        // without a notch there is only the edge of the glass, and a finger may come a hair over it
+        if (c.y < (inset.top || -4)) note(where, 'under-notch', `${c.id} at y=${Math.round(c.y)} is above the safe top (${inset.top})`);
         if (c.y + c.h > size.h - inset.bottom) note(where, 'under-bar', `${c.id} reaches y=${Math.round(c.y + c.h)}, past the safe bottom (${size.h - inset.bottom})`);
         if (c.x < inset.left || c.x + c.w > size.w - inset.right) note(where, 'off-edge', `${c.id} at x=${Math.round(c.x)}`);
       }
@@ -166,9 +252,12 @@ for (const size of sizes) {
       }
     }
 
+    }
+
     await p.screenshot({ path: `${OUT}/${size.name}-${label(page, years)}.png` });
     await p.close();
-  }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, JOBS) }, work));
   await ctx.close();
 }
 await browser.close();

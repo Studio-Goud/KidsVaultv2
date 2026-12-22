@@ -20,7 +20,7 @@ import { makeRng } from '../../util/rng';
 import {
   CONTINENTS, EU_COUNTRIES, EU_VIEW, FLAG_COUNTRIES, NEAR_VIEW, NEIGHBOURS, NL_CITIES,
   NL_VIEW, NL_WATERS, OCEANS, PROVINCES, WORLD_COUNTRIES, WORLD_VIEW,
-  type Feature, type Pt, type View, missDistance, spanOf,
+  type Feature, type Pt, type View, bounds, missDistance, spanOf,
 } from './geo';
 import { NA_COUNTRIES, NA_VIEW, US_CITIES, US_STATES, US_VIEW, US_WATERS } from './us';
 
@@ -248,6 +248,62 @@ function rawPool(level: Level): Feature[] {
     default: return [];
   }
 }
+
+/**
+ * The part of the map a tall screen shows while this piece is in the hand.
+ *
+ * America is twice as wide as it is high and the world more than that, so on a phone held upright
+ * the whole map was a strip 210 pixels high with more empty desk round it than map in it, and Ohio
+ * was the size of a fingernail. A tall screen now shows a part of those two maps at the full
+ * height there is, about twice as large, with the whole map small above it (`drawLocator` in
+ * game.ts) so where that part lies is never lost.
+ *
+ * The part is one of a few fixed stops that overlap, never a frame round the answer: a map that
+ * centred on Kansas would be telling a child where Kansas is. It stays where it is while it can
+ * (`from`), so the map does not slide about under every new piece. Only something too long for
+ * any stop, which is Russia, gets a frame of its own, and then as wide as it needs.
+ *
+ * `aspect` is the width over the height of the room. Null means the whole map is the better view:
+ * the board has no use for this, or the room is wide enough to begin with.
+ */
+export function windowFor(level: Level, f: Feature | null, aspect: number, from: View | null = null): View | null {
+  // the continents and the oceans are the whole earth, and half of it is not a map of them
+  if (level.board !== 'us' && level.id !== 'wereldlanden') return null;
+  const v = VIEWS[level.board];
+  const full = v.lon1 - v.lon0;
+  const width = ((v.lat1 - v.lat0) * aspect) / v.kx;
+  if (!(width > 0) || width > full * WINDOW_BELOW) return null;
+  const n = Math.max(2, Math.ceil((full / width) * 1.4));
+  const stop = (i: number): View => {
+    const lon0 = v.lon0 + ((full - width) * i) / (n - 1);
+    return { ...v, lon0, lon1: lon0 + width };
+  };
+  const stops = Array.from({ length: n }, (_, i) => stop(i));
+  if (!f) return from ? nearestStop(stops, from) : stops[0];
+  const pts = f.rings?.length ? f.rings : f.path ? [f.path] : f.at ? [[f.at]] : [];
+  const b = bounds(pts);
+  const air = f.at ? width * 0.1 : width * 0.02;
+  // the edge of the whole map is as far as any stop goes, so what lies along it needs no air there
+  const holds = (w: View): boolean =>
+    Math.max(b.lon0 - air, v.lon0) >= w.lon0 - 1e-6 && Math.min(b.lon1 + air, v.lon1) <= w.lon1 + 1e-6;
+  if (from) {
+    const same = nearestStop(stops, from);
+    if (holds(same)) return same;
+  }
+  const mid = (b.lon0 + b.lon1) / 2;
+  const off = (w: View): number => Math.abs((w.lon0 + w.lon1) / 2 - mid);
+  const good = stops.filter(holds).sort((p, q) => off(p) - off(q))[0];
+  if (good) return good;
+  const wide = Math.min(full, Math.max(width, (b.lon1 - b.lon0) * 1.08));
+  const lon0 = Math.max(v.lon0, Math.min(v.lon1 - wide, mid - wide / 2));
+  return { ...v, lon0, lon1: lon0 + wide };
+}
+
+/** Show a part of the map only where it is worth it: when that part is under this share of it. */
+const WINDOW_BELOW = 0.62;
+
+const nearestStop = (stops: View[], from: View): View =>
+  stops.reduce((a, b) => (Math.abs(b.lon0 - from.lon0) < Math.abs(a.lon0 - from.lon0) ? b : a));
 
 /** What is drawn under the pieces: the map the level is played on. */
 export function boardFor(level: Level): Feature[] {

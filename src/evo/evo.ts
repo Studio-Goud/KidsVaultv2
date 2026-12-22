@@ -14,7 +14,7 @@
 
 import { unlockAudio } from '../util/audio';
 import { GUIDE_KEEP, safeArea, uiScale } from '../util/ui';
-import { bleedEdges, chunkyButton, glassPanel, outlinedText, Particles, vignette } from '../render/look';
+import { besideCorner, bleedEdges, chunkyButton, fitText, glassPanel, outlinedText, Particles, vignette } from '../render/look';
 import { NL, T } from '../util/lang';
 import { forgetLine, isSpeaking, sayRecorded, speakLine, stopSpeaking } from '../platform/voice';
 import { persist, save } from '../util/storage';
@@ -913,7 +913,7 @@ export class Evo {
       ctx.textAlign = 'center';
       outlinedText(ctx, T('From a cell to you', 'Van cel tot mens'), this.w / 2, this.h * 0.3, this.font('900', 28), '#ffffff', 'rgba(20, 40, 60, 0.9)', 7);
       ctx.font = this.font('800', 14); ctx.fillStyle = 'rgba(255,255,255,0.9)';
-      ctx.fillText(T('The whole story of life, from the very first cell.', 'Het hele verhaal van het leven, vanaf de allereerste cel.'), this.w / 2, this.h * 0.3 + 34 * u, this.w - 40 * u);
+      fitText(ctx, T('The whole story of life, from the very first cell.', 'Het hele verhaal van het leven, vanaf de allereerste cel.'), this.w / 2, this.h * 0.3 + 38 * u, this.w - 40 * u, 2);
       const bw = Math.min(260 * u, this.w - 60 * u), bh = 60 * u;
       this.button('begin', T('Start', 'Begin'), (this.w - bw) / 2, this.h * 0.58, bw, bh, '#4fae6e', '#ffffff');
       const seen = (save.journeys as Record<string, string[]>).evolutie ?? [];
@@ -923,7 +923,9 @@ export class Evo {
     // title and date
     ctx.textAlign = 'center';
     if (this.mode === 'moths') {
-      outlinedText(ctx, T('How does an animal change?', 'Hoe verandert een dier?'), this.w / 2, 40 * u, this.font('900', 19), '#ffffff', 'rgba(20, 40, 60, 0.85)', 6);
+      const q = T('How does an animal change?', 'Hoe verandert een dier?');
+      ctx.font = this.font('900', Math.min(19, 19 * (this.w - 72) / (285 * u)));
+      outlinedText(ctx, q, besideCorner(ctx, q, this.w, 64), 40 * u, ctx.font, '#ffffff', 'rgba(20, 40, 60, 0.85)', 6);
     } else {
       const s = STOPS[this.stopIndex()];
       outlinedText(ctx, NL() ? s.name.nl : s.name.en, this.w / 2, 38 * u, this.font('900', 20), '#ffffff', 'rgba(20, 40, 60, 0.85)', 6);

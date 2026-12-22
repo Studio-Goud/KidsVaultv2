@@ -18,7 +18,7 @@
 import { lang, t } from '../../i18n';
 import { persist, save } from '../../util/storage';
 import { safeArea, uiScale } from '../../util/ui';
-import { chunkyButton, contactShadow, easeOutCubic, grainOver, hexA, roundRectPath, shade, vGrad } from '../../render/look';
+import { chunkyButton, contactShadow, easeOutCubic, fitText, grainOver, hexA, roundRectPath, shade, vGrad } from '../../render/look';
 import { ASPECT, creature, creatureFit } from './creatures';
 import { SIZES, drawCover, onPhoto, photo, photoCount, photoUrl } from '../../platform/photo';
 import { worldMap } from './worldmap';
@@ -61,7 +61,9 @@ interface Bundle {
 const NL = (): boolean => lang() === 'nl';
 const T = (en: string, nl: string): string => (NL() ? nl : en);
 const nameOf = (a: Animal): string => (NL() ? a.n : a.e);
-const otherName = (a: Animal): string => (NL() ? a.e : a.n);
+/** The English name for a Dutch child, who meets it everywhere. An English one has no use for the
+ *  Dutch: until 2026-12-22 "Grote glimworm" stood under the European Glow-worm. */
+const otherName = (a: Animal): string => (NL() ? a.e : '');
 
 const INK = '#173a4f';
 const SOFT = '#4c6f85';
@@ -610,8 +612,9 @@ export class AnimalBook {
     ctx.textAlign = 'left';
     ctx.fillStyle = INK;
     ctx.font = this.font('900', 21);
-    const line = this.wrap(title, this.font('900', 21), room, 1)[0] ?? title;
-    ctx.fillText(line, 16 * u, 28 * u);
+    // a little too long is set a little smaller; "European..." names nothing
+    if (ctx.measureText(title).width * 0.72 <= room) fitText(ctx, title, 16 * u, 28 * u, room);
+    else ctx.fillText(this.wrap(title, this.font('900', 21), room, 1)[0] ?? title, 16 * u, 28 * u);
     ctx.fillStyle = SOFT;
     ctx.font = this.font('700', 12.5);
     ctx.fillText(this.wrap(sub, this.font('700', 12.5), room, 1)[0] ?? sub, 16 * u, 46 * u);
@@ -905,7 +908,7 @@ export class AnimalBook {
     // voice, which is gone since 2026-12-02. With those two sentences on the end, nothing was said
     // at all. They are written under the photograph; `pageLine` in rules.ts still builds them for
     // the day somebody records them.
-    const top = this.header(nameOf(a), otherName(a));
+    const top = this.header(nameOf(a), otherName(a) || a.s);
 
     // Turned sideways there is twice the width and half the height, so the photograph and the
     // names take one column and the cards take the other. One page down the middle of a laptop
@@ -977,8 +980,10 @@ export class AnimalBook {
     }
     ctx.fillStyle = SOFT;
     ctx.font = this.font('800', 14);
-    ctx.fillText(this.wrap(otherName(a), this.font('800', 14), colW, 1)[0] ?? '', pad, y + 12 * u);
-    y += 20 * u;
+    if (otherName(a)) {
+      ctx.fillText(this.wrap(otherName(a), this.font('800', 14), colW, 1)[0] ?? '', pad, y + 12 * u);
+      y += 20 * u;
+    }
     ctx.font = this.font('700', 13);
     ctx.fillStyle = '#7b8f9c';
     ctx.fillText(this.wrap(a.s, this.font('700', 13), colW, 1)[0] ?? '', pad, y + 12 * u);
@@ -1259,7 +1264,7 @@ export class AnimalBook {
     ctx.fillText(this.wrap(nameOf(a), this.font('900', 15), w - h - 20 * u, 1)[0] ?? '', tx, y + h * 0.45);
     ctx.fillStyle = SOFT;
     ctx.font = this.font('700', 11.5);
-    ctx.fillText(this.wrap(`${otherName(a)} · ${a.s}`, this.font('700', 11.5), w - h - 20 * u, 1)[0] ?? '', tx, y + h * 0.75);
+    ctx.fillText(this.wrap(otherName(a) ? `${otherName(a)} · ${a.s}` : a.s, this.font('700', 11.5), w - h - 20 * u, 1)[0] ?? '', tx, y + h * 0.75);
     this.hitIn(`card:${i}`, x, y, w, h, top, bottom);
   }
 }

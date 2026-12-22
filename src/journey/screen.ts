@@ -471,7 +471,7 @@ export class JourneyScreen {
     ctx.fillRect(0, 0, this.w, this.h);
     // left of the back and home buttons, which live in the top right corner of every page
     heading(ctx, NL() ? this.j.titleNl : this.j.title, (this.w - 120 * u) / 2, 34 * u,
-      this.font('900', 17), '#ffffff');
+      this.fitFont('900', 17, NL() ? this.j.titleNl : this.j.title, this.w - 136 * u), '#ffffff');
 
     // everyone whose work is on this page, in full, because some of these licences ask for it.
     // It is measured first because the grid has to leave room for it: lines of credit on a small

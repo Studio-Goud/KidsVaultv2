@@ -119,14 +119,14 @@ export interface Level {
 
 /** Eight levels, ages two to six. The numbers are a product decision, not research. */
 export const LEVELS: readonly Level[] = [
-  { id: 1, name: 'Two colours', nameNl: 'Twee kleuren', rule: 'colour', boxes: 2, toys: 4 },
-  { id: 2, name: 'Three colours', nameNl: 'Drie kleuren', rule: 'colour', boxes: 3, toys: 5 },
+  { id: 1, name: 'Two colors', nameNl: 'Twee kleuren', rule: 'colour', boxes: 2, toys: 4 },
+  { id: 2, name: 'Three colors', nameNl: 'Drie kleuren', rule: 'colour', boxes: 3, toys: 5 },
   { id: 3, name: 'Two shapes', nameNl: 'Twee vormen', rule: 'shape', boxes: 2, toys: 5 },
   { id: 4, name: 'Three shapes', nameNl: 'Drie vormen', rule: 'shape', boxes: 3, toys: 6 },
   { id: 5, name: 'Two kinds', nameNl: 'Twee soorten', rule: 'kind', boxes: 2, toys: 6 },
   { id: 6, name: 'Three kinds', nameNl: 'Drie soorten', rule: 'kind', boxes: 3, toys: 6 },
   { id: 7, name: 'Big and small', nameNl: 'Groot en klein', rule: 'size', boxes: 2, toys: 7 },
-  { id: 8, name: 'Colour and size', nameNl: 'Kleur en grootte', rule: 'colour+size', boxes: 4, toys: 8 },
+  { id: 8, name: 'Color and size', nameNl: 'Kleur en grootte', rule: 'colour+size', boxes: 4, toys: 8 },
 ];
 
 /** For three and under: the first two levels, with a toy fewer, so there is always a quick finish. */

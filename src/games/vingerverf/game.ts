@@ -26,7 +26,7 @@ const HAND_AFTER = 0.8;
  *  "stuck" pause, the same nine seconds as `STUCK_SECONDS` in `src/platform/coach.ts`. */
 const STUCK_AFTER = 9;
 import { unlockAudio } from '../../util/audio';
-import { bleedEdges, chunkyButton, easeInCubic, easeInOut, easeOutBack, grainOver, handCursor, outlinedText } from '../../render/look';
+import { bleedEdges, chunkyButton, easeInCubic, easeInOut, easeOutBack, fitText, grainOver, handCursor, outlinedText } from '../../render/look';
 import { NL, T } from '../../util/lang';
 import { speakLine } from '../../platform/voice';
 import { simpleNow } from '../../platform/who';
@@ -449,7 +449,11 @@ export class Vingerverf {
     chunkyButton(ctx, r.x, r.y, r.w, r.h, { tone, pressed: down });
     ctx.save();
     const dy = down ? 2 : 0;
-    const s = Math.min(r.h * 0.5, 24 * u), ix = r.x + 10 * u + s / 2, iy = r.y + r.h / 2 + dy;
+    const s = Math.min(r.h * 0.5, 24 * u);
+    // the picture is the button; where there is no room for the word it stands in the middle alone
+    ctx.font = this.font('900', 16);
+    const room = r.w - 24 * u - s, worded = ctx.measureText(text).width * 0.75 <= room;
+    const ix = worded ? r.x + 10 * u + s / 2 : r.x + r.w / 2, iy = r.y + r.h / 2 + dy;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     if (icon === 'sheet') {
       // a white sheet with a corner folded over
@@ -476,7 +480,7 @@ export class Vingerverf {
     ctx.font = this.font('900', 16);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#3b2a18';
-    ctx.fillText(text, tx + (r.x + r.w - 8 * u - tx) / 2, r.y + r.h / 2 + dy, r.x + r.w - 8 * u - tx);
+    if (worded) fitText(ctx, text, tx + room / 2, r.y + r.h / 2 + dy, room);
     ctx.restore();
     this.hits.push({ id, ...r });
   }

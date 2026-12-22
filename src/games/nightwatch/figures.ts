@@ -63,7 +63,7 @@ export const FIGURES: Figure[] = [
     edges: [[0, 2], [2, 1], [2, 6], [6, 3], [6, 4], [6, 5]],
   },
   {
-    id: 'plough', name: 'The Plough', nameNl: 'De Ploeg', lore: 'nwLorePlough',
+    id: 'plough', name: 'The Big Dipper', nameNl: 'De Ploeg', lore: 'nwLorePlough',
     stars: [[0.14, 0.62], [0.30, 0.56], [0.46, 0.58], [0.60, 0.48], [0.74, 0.40], [0.80, 0.58], [0.64, 0.66]],
     edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]],
   },

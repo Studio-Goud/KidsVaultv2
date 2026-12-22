@@ -484,6 +484,55 @@ export function heading(ctx: Ctx, text: string, x: number, y: number, font: stri
   ctx.restore();
 }
 
+/**
+ * Text that has to fit a width, without being squashed into it.
+ *
+ * `fillText`'s own maximum width keeps the letters' height and presses them together, and at two
+ * thirds of their width - which is what an English sentence got on a 320-point phone, in a place
+ * laid out for a Dutch word - nobody can read them. So a line that is a little too long is set a
+ * little smaller, and one that is much too long is broken in two (`lines: 2`), the halves as equal
+ * as the words allow, round the middle the single line would have had. Only a word that fits
+ * nowhere is still pressed.
+ */
+export function fitText(ctx: Ctx, text: string, x: number, y: number, maxW: number, lines: 1 | 2 = 1): void {
+  const natural = ctx.measureText(text).width;
+  if (natural <= maxW) { ctx.fillText(text, x, y); return; }
+  const m = /(\d+(?:\.\d+)?)px/.exec(ctx.font);
+  const size = m ? Number(m[1]) : 12;
+  const at = (k: number): string => ctx.font.replace(/(\d+(?:\.\d+)?)px/, `${(size * k).toFixed(2)}px`);
+  const words = text.split(' ');
+  ctx.save();
+  if (lines === 1 || natural * 0.85 <= maxW || words.length < 2) {
+    ctx.font = at(Math.max(0.7, maxW / natural));
+    ctx.fillText(text, x, y, maxW);
+    ctx.restore();
+    return;
+  }
+  let best: [string, string] = [text, ''], bestW = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
+    const w = Math.max(ctx.measureText(a).width, ctx.measureText(b).width);
+    if (w < bestW) { bestW = w; best = [a, b]; }
+  }
+  const k = Math.max(0.7, Math.min(0.9, maxW / bestW));
+  ctx.font = at(k);
+  const lh = size * k * 1.14;
+  ctx.fillText(best[0], x, y - lh / 2, maxW);
+  ctx.fillText(best[1], x, y + lh / 2, maxW);
+  ctx.restore();
+}
+
+/**
+ * Where to centre a heading so it stays out from under the round buttons in the top right corner:
+ * the middle of the screen while there is room, and as far left as it has to be when there is not.
+ * `keep` is what the corner takes in CSS pixels, one button (home) or two (home and back). Set the
+ * font first; a heading that would then run off the left has to be set smaller by its caller.
+ */
+export function besideCorner(ctx: Ctx, text: string, w: number, keep = 118): number {
+  const half = ctx.measureText(text).width / 2;
+  return Math.max(half + 8, Math.min(w / 2, w - keep - half));
+}
+
 /** Text with a light halo behind it, for labels that sit straight on the artwork. */
 export function outlinedText(ctx: Ctx, text: string, x: number, y: number, font: string, fill: string, halo = 'rgba(255,255,255,0.92)', width = 4): void {
   ctx.save();

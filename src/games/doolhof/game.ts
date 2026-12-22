@@ -78,7 +78,7 @@ const ARRIVED: Record<WorldId, [string, string]> = {
 
 function lineFor(l: Level): string {
   const [en, nl] = GOAL_NAME[l.world];
-  if (l.candies) return T(`Fetch the three sweets, then take ${en}.`, `Haal de drie snoepjes, breng dan ${nl}.`);
+  if (l.candies) return T(`Fetch the three candies, then take ${en}.`, `Haal de drie snoepjes, breng dan ${nl}.`);
   if (l.key) return T(`Fetch the key for the door, then take ${en}.`, `Haal de sleutel voor de deur, breng dan ${nl}.`);
   if (l.arrows) return T(`Help ${en}. An arrow goes only one way.`, `Help ${nl}. Een pijl gaat maar één kant op.`);
   return T(`Help ${en}. Draw the way with your finger.`, `Help ${nl}. Trek de weg met je vinger.`);
@@ -289,7 +289,7 @@ export class Doolhof {
       say: 'Draw the way with your finger.', sayNl: 'Trek de weg met je vinger.',
     }]);
     if (m.candies.length) {
-      want('doolhof.candy', [{ act: 'watch', hold: 2.4, at: spotCell(m.candies[0]), say: 'First the sweets.', sayNl: 'Eerst de snoepjes.' }]);
+      want('doolhof.candy', [{ act: 'watch', hold: 2.4, at: spotCell(m.candies[0]), say: 'First the candies.', sayNl: 'Eerst de snoepjes.' }]);
     }
     if (m.key >= 0 && m.door) {
       const d = m.door;

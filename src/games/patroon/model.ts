@@ -66,13 +66,13 @@ export interface Level {
 }
 
 export const LEVELS: Level[] = [
-  { id: 1, name: 'Two colours', nameNl: 'Twee kleuren', vary: 'colour', units: ['AB'], wagons: 5, gaps: 1, gapAt: 'end', candidates: 3, trains: 4 },
+  { id: 1, name: 'Two colors', nameNl: 'Twee kleuren', vary: 'colour', units: ['AB'], wagons: 5, gaps: 1, gapAt: 'end', candidates: 3, trains: 4 },
   { id: 2, name: 'Two shapes', nameNl: 'Twee vormen', vary: 'shape', units: ['AB'], wagons: 5, gaps: 1, gapAt: 'end', candidates: 3, trains: 4 },
   { id: 3, name: 'Double ones', nameNl: 'Dubbele', vary: 'colour', units: ['AAB', 'ABB'], wagons: 6, gaps: 1, gapAt: 'end', candidates: 3, trains: 4 },
   { id: 4, name: 'Three in a row', nameNl: 'Drie op een rij', vary: 'colour', units: ['ABC'], wagons: 7, gaps: 1, gapAt: 'end', candidates: 4, trains: 4 },
   { id: 5, name: 'Two empty wagons', nameNl: 'Twee lege wagons', vary: 'shape', units: ['ABC'], wagons: 7, gaps: 2, gapAt: 'end', candidates: 4, trains: 4 },
   { id: 6, name: 'In pairs', nameNl: 'Twee aan twee', vary: 'colour', units: ['AABB'], wagons: 7, gaps: 2, gapAt: 'end', candidates: 4, trains: 4 },
-  { id: 7, name: 'Colour and shape', nameNl: 'Kleur en vorm', vary: 'both', units: ['AB', 'AAB'], wagons: 6, gaps: 1, gapAt: 'middle', candidates: 4, trains: 4 },
+  { id: 7, name: 'Color and shape', nameNl: 'Kleur en vorm', vary: 'both', units: ['AB', 'AAB'], wagons: 6, gaps: 1, gapAt: 'middle', candidates: 4, trains: 4 },
   { id: 8, name: 'Everything at once', nameNl: 'Alles tegelijk', vary: 'both', units: ['ABC', 'AAB'], wagons: 7, gaps: 2, gapAt: 'middle', candidates: 4, trains: 4 },
 ];
 

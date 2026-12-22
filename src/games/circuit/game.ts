@@ -23,7 +23,7 @@ import { unlockAudio } from '../../util/audio';
 import { persist, save } from '../../util/storage';
 import { countFinished } from '../../platform/clock';
 import {
-  bleedEdges, chunkyButton, drawStar, glassPanel, grainOver, handCursor, hexA,
+  bleedEdges, chunkyButton, drawStar, fitText, glassPanel, grainOver, handCursor, hexA,
   Particles, Shake, vignette,
 } from '../../render/look';
 import {
@@ -1022,7 +1022,7 @@ export class Circuit {
       // drawn a stroke. Now the board itself is lit and the hand draws the whole way round on it
       // (`drawLoopHand`): out of the battery, through the lamp, and back in underneath.
       (this.loopBeat = { act: 'watch', hold: LOOP_SHOW * 2, at: boardSpot,
-        say: 'Draw a line all the way round: out of the battery, through the lamp, and back.',
+        say: 'Draw a line all the way around: out of the battery, through the lamp, and back.',
         sayNl: 'Trek een lijn helemaal rond: uit de batterij, door het lampje, en terug.' }),
     ];
   }
@@ -1086,7 +1086,7 @@ export class Circuit {
       return { act: 'tap', at, say: 'Tap the switch to close it.', sayNl: 'Tik op de schakelaar om hem aan te zetten.' };
     }
     if (f.kind === 'ledback') {
-      return { act: 'tap', at, say: 'Tap the LED to turn it round.', sayNl: 'Tik op de led om hem om te draaien.' };
+      return { act: 'tap', at, say: 'Tap the LED to turn it around.', sayNl: 'Tik op de led om hem om te draaien.' };
     }
     if (f.kind === 'gap' || f.kind === 'loose' || f.kind === 'stray') {
       return { act: 'drag', at, to: at, say: 'Draw the line on from here.', sayNl: 'Trek de lijn hiervandaan verder.' };
@@ -1212,7 +1212,7 @@ export class Circuit {
       ctx.fillText(label, cx, y, lw);
       ctx.fillStyle = tone;
       ctx.font = this.font('900', 12);
-      ctx.fillText(value, cx + lw + 6 * u, y, wEach - lw - 12 * u);
+      fitText(ctx, value, cx + lw + 6 * u, y, wEach - lw - 12 * u);
     };
     cell(0, T('VOLTS', 'SPANNING'), `${num(volts, 1)} V`, volts > 0.1 ? '#e2ecf8' : 'rgba(226,236,248,0.4)');
     cell(1, T('CURRENT', 'STROOM'), `${num(this.sim.drawn, 2)} A`,
@@ -1343,7 +1343,7 @@ export class Circuit {
     ctx.textBaseline = 'middle';
     ctx.font = this.font('800', 11.5);
     ctx.fillStyle = colour;
-    ctx.fillText(text, b.panel.x + b.panel.w / 2, y, b.panel.w - 20 * u);
+    fitText(ctx, text, b.panel.x + b.panel.w / 2, y, b.panel.w - 20 * u, 2);
   }
 
   private drawChip(b: Bands): void {
