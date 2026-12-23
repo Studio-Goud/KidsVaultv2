@@ -91,7 +91,7 @@ versielabel pushen.
 
 De workflow **App Store submit** (`.github/workflows/asc-submit.yml`, `scripts/asc-submit.mjs`) doet het
 met dezelfde sleutel als de bouwstraat: hij kiest de build, schrijft de uitleg in de notitie voor de
-keurder, zet de beelden uit `docs/store/appstore/` op de winkelpagina en dient de afgewezen inzending
+keurder, zet de beelden uit `docs/store/appstore/` op de winkelpagina (alleen voor talen die daar bestaan) en dient de afgewezen inzending
 opnieuw in. Hij kijkt eerst of alles klopt en stopt anders zonder iets te veranderen; met *Really submit*
 uit kijkt hij alleen. Antwoorden op het bericht van de keurder kan Apple's API niet. De uitleg van de
 crash staat vast in het script: pas `NOTE` aan voor een volgende afwijzing.

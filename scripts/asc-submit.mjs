@@ -73,7 +73,9 @@ if (!items.some(x => holds(x, 'inAppPurchaseVersion') && x.attributes.state !== 
 
 const locs = (await get(`/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations?fields[appStoreVersionLocalizations]=locale&limit=50`)).data;
 const locale = { en: locs.find(l => l.attributes.locale === 'en-US'), nl: locs.find(l => l.attributes.locale.startsWith('nl')) };
-if (!locale.en || !locale.nl) stop(`The store page is not there in English and Dutch: ${locs.map(l => l.attributes.locale)}`);
+if (!locale.en) stop(`The store page is not there in English (U.S.): ${locs.map(l => l.attributes.locale)}`);
+// the page was only in English when 1.0 was sent in; the Dutch pictures wait for a Dutch page
+if (!locale.nl) say('no Dutch store page: only the English pictures are placed');
 const library = (await get(`/v1/apps/${APP}/assetLibrary`)).data.id;
 const ref = (await get('/v1/appAssetLibraryRefData')).data[0].attributes;
 const shots = ref.placementTypes.find(t => t.placementTypeId === 'APP_SCREENSHOT');
@@ -90,7 +92,7 @@ function groupFor(dev, [w, h]) {
 }
 
 const wanted = [];
-for (const lang of ['en', 'nl']) {
+for (const lang of ['en', 'nl'].filter(l => locale[l])) {
   const groups = new Map();
   for (const dev of Object.keys(SCREENS)) {
     const files = readdirSync(DIR).filter(f => f.startsWith(`${lang}-${dev}-0`)).sort().map(f => {
