@@ -244,7 +244,8 @@ for (const size of sizes) {
         if (!onScreen) continue;
         // without a notch there is only the edge of the glass, and a finger may come a hair over it
         if (c.y < (inset.top || -4)) note(where, 'under-notch', `${c.id} at y=${Math.round(c.y)} is above the safe top (${inset.top})`);
-        if (c.y + c.h > size.h - inset.bottom) note(where, 'under-bar', `${c.id} reaches y=${Math.round(c.y + c.h)}, past the safe bottom (${size.h - inset.bottom})`);
+        // half a pixel of grace: debugState gives the middle in whole pixels, the height as it is
+        if (c.y + c.h > size.h - inset.bottom + 0.5) note(where, 'under-bar', `${c.id} reaches y=${Math.round(c.y + c.h)}, past the safe bottom (${size.h - inset.bottom})`);
         if (c.x < inset.left || c.x + c.w > size.w - inset.right) note(where, 'off-edge', `${c.id} at x=${Math.round(c.x)}`);
       }
     }
