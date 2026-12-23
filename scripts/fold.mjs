@@ -27,8 +27,8 @@ const PAGES = [...new Map([...auditSrc.matchAll(/\['([a-z]+)', (null|'__[a-z]+')
 
 const POSES = [
   { name: 'dicht', w: 466, h: 678, insets: { top: 44, bottom: 20, left: 0, right: 0 } },
-  { name: 'open', w: 626, h: 890, insets: { top: 32, bottom: 20, left: 0, right: 0 } },
-  { name: 'open-liggend', w: 890, h: 626, insets: { top: 0, bottom: 20, left: 32, right: 0 } },
+  { name: 'open', w: 669, h: 951, insets: { top: 32, bottom: 20, left: 0, right: 0 } },
+  { name: 'open-liggend', w: 951, h: 669, insets: { top: 0, bottom: 20, left: 32, right: 0 } },
   { name: 'weer dicht', w: 466, h: 678, insets: { top: 44, bottom: 20, left: 0, right: 0 } },
 ];
 const FINGER = 30;

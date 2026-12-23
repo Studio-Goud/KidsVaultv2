@@ -104,11 +104,31 @@ export const LAYOUT_TALL: Pos[] = [
   { x: 0.78, y: 0.74 }, // haystack
   { x: 0.50, y: 0.90 }, // rock
   { x: 0.30, y: 0.50 }, // wave
-  { x: 0.50, y: 0.13 }, // cloud
+  { x: 0.50, y: 0.14 }, // cloud
+];
+/**
+ * Upright but not long: a tablet, both displays of the iPhone Duo, an iPhone SE. There the panel at
+ * the top and the thought bubble under it reach as far down as the cloud and the bush of the long
+ * layout, and an animal came out of hiding half behind the words about it (seen on 2026-12-23).
+ */
+export const LAYOUT_SQUARE: Pos[] = [
+  { x: 0.22, y: 0.42 }, // bush
+  { x: 0.20, y: 0.72 }, // barrel
+  { x: 0.76, y: 0.52 }, // blanket
+  { x: 0.78, y: 0.30 }, // door
+  { x: 0.80, y: 0.74 }, // haystack
+  { x: 0.50, y: 0.90 }, // rock
+  { x: 0.47, y: 0.57 }, // wave
+  { x: 0.45, y: 0.23 }, // cloud
 ];
 
 export const isTall = (w: number, h: number): boolean => h > w;
-export const layoutFor = (w: number, h: number): Pos[] => (isTall(w, h) ? LAYOUT_TALL : LAYOUT_WIDE);
+export const layoutFor = (w: number, h: number): Pos[] =>
+  (!isTall(w, h) ? LAYOUT_WIDE : h < w * 1.9 ? LAYOUT_SQUARE : LAYOUT_TALL);
+
+/** What Suri said and what she asks for, top left, in units of `uiScale`: no place may lie under it. */
+export const PANEL = { x: 10, y: 10, w: 196, h: 50 };
+export const WISH = { x: 14, y: 72, r: 32 };
 
 /** The size of a hiding place: from the narrow side, so it fits a phone either way up. */
 export const spotRadius = (w: number, h: number): number => Math.min(w * 0.11, h * 0.095);

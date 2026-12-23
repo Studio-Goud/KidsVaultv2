@@ -1410,3 +1410,9 @@ een sprong van een hoofdversie midden in een keuring raakt meer dan deze ene fou
 niet. De bouwstraat start de app voortaan in een iPad- en een iPhone-simulator met iOS 27 en uploadt
 niets als hij stopt. De beelden daarvan hangen als `suri-launch-…` aan de run. En een build gaat pas
 naar Apple als iemand precies die build op een echt toestel heeft geopend.
+
+**Dezelfde dag, voor de Duo.** De winkelpagina krijgt eigen beelden voor de iPhone Duo. Daarbij bleek dat
+het binnenscherm 669 × 951 punten is en niet 626 × 890, de maat waarop de audit en `npm run fold` tot nu
+toe keken: iOS tekent het op 2007 × 2853 en verkleint dat naar het paneel. Beide zijn aangepast. Op de
+beelden was ook te zien dat in Kiekeboe een dier half achter het tekstvak uit de wolk kwam, op elk scherm
+dat staand en niet lang is (de Duo, een iPad, een iPhone SE). Die schermen hebben nu een eigen indeling.

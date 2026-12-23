@@ -4018,12 +4018,20 @@ const group = name => console.log(`\n${name}`);
   m.tapSpot(r2, 7);
   is('test_kiekeboe_no_target_when_all_found', m.pickTarget(r2, Math.random), -1);
   is('test_kiekeboe_question_only_from_four', [m.asksWhere(null), m.asksWhere(4), m.asksWhere(3), m.asksWhere(2)], [true, true, false, false]);
-  const sizes = [[390, 790], [390, 600], [768, 1024], [844, 350], [844, 390], [667, 375], [1024, 700], [1366, 1024]];
+  const sizes = [[390, 790], [390, 600], [320, 548], [375, 647], [402, 778], [440, 861], [466, 614], [669, 899], [919, 649], [768, 1024], [834, 1112], [844, 350], [844, 390], [667, 375], [1024, 700], [1366, 1024]];
   is('test_kiekeboe_layout_no_overlap_inside_screen', sizes.every(([w, h]) => {
     const rs = m.spotRects(w, h);
     return rs.every(a => a.x >= 0 && a.y >= 0 && a.x + a.w <= w && a.y + a.h <= h)
       && rs.every((a, i) => rs.every((b, j) => i === j || !m.rectsOverlap(a, b)));
   }), true);
+  // upright, an animal must not come out behind the words about it or behind the wish (the Duo, 2026-12-23)
+  const ui = await bundle('src/util/ui.ts', 'kiekeboeui.mjs');
+  is('test_kiekeboe_no_place_under_the_panel_or_the_wish', sizes.filter(([w, h]) => h > w).filter(([w, h]) => {
+    const u = ui.uiScale(w, h), r = m.spotRadius(w, h), P = m.PANEL, W = m.WISH, pw = Math.min(w - 120 * u, P.w * u);
+    const near = (p, x0, y0, x1, y1) => Math.hypot(p.x * w - Math.max(x0, Math.min(x1, p.x * w)), p.y * h - Math.max(y0, Math.min(y1, p.y * h))) < r;
+    return m.layoutFor(w, h).some(p => near(p, P.x * u, P.y * u, P.x * u + pw, (P.y + P.h) * u)
+      || Math.hypot(p.x * w - (W.x + W.r) * u, p.y * h - (W.y + W.r) * u) < r + W.r * u);
+  }), []);
   is('test_kiekeboe_every_animal_has_names', m.ANIMALS.every(a => /^(Een|Het) /.test(a.lineNl) && /^Waar is .*\?$/.test(a.askNl)), true);
 }
 

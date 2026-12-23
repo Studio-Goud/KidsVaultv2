@@ -140,9 +140,12 @@ Engels (U.S.) is de eerste taal; Nederlands komt erbij als vertaling. Geen "leer
 in het Engels (`en-…`) en het Nederlands (`nl-…`), voor de iPhone met Dynamic Island, middelgroot scherm
 (1206 × 2622; daar vroeg App Store Connect in december 2026 om, niet meer naar 6,9 inch) en de iPad
 van 13 inch (2064 × 2752). De voorpagina, de Legpuzzel, Kiekeboe, Marsrover, de Kralenketting
-en Planetarium, gemaakt uit de echte app met `node scripts/storeshots.mjs` (opnieuw op 2026-12-02,
-nu de voorpagina tegels heeft). Apple maakt de kleinere maten
-zelf uit deze. Upload de Engelse bij English (U.S.) en de Nederlandse bij de Nederlandse vertaling.
+en Planetarium, gemaakt uit de echte app met `node scripts/storeshots.mjs` (alles opnieuw op
+2026-12-23). Apple maakt de kleinere maten
+zelf uit deze. Sinds 2026-12-23 ook zes voor elk scherm van de iPhone Duo: buiten
+(`…-duo-outer-…`, 1398 × 2034) en binnen (`…-duo-inner-…`, 2007 × 2853). Wie die uploadt, krijgt op
+de winkelpagina een label dat de app voor de Duo gemaakt is; vanaf april 2027 zijn ze verplicht voor
+apps met de SDK van iOS 27.1 of later (Apple, *Screenshot specifications*). Upload de Engelse bij English (U.S.) en de Nederlandse bij de Nederlandse vertaling.
 
 **Categorie:** *Education*, met *Kids* als tweede. Vink **Made for Kids** aan en kies een
 leeftijdsband; Apple kent *5 and under*, *6–8* en *9–11*, en je mag er één kiezen. Suri is voor

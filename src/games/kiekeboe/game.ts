@@ -24,7 +24,7 @@ import { NL, T } from '../../util/lang';
 import { forgetLine, speakLine } from '../../platform/voice';
 import { yearsNow } from '../../platform/who';
 import {
-  ANIMALS, DONE_AFTER, HIDES, NEXT_QUESTION_AFTER, SCENES, WIGGLE_AFTER, animalInfo, asksWhere, foundCount, layoutFor,
+  ANIMALS, DONE_AFTER, HIDES, NEXT_QUESTION_AFTER, PANEL, SCENES, WIGGLE_AFTER, WISH, animalInfo, asksWhere, foundCount, layoutFor,
   mayClose, newRound, pickTarget, spotRadius, spotRects, tapSpot, type Round, type SceneId,
 } from './model';
 import { horizonOf, paintHide, paintScene, tinter, foundDot } from './paint';
@@ -344,8 +344,8 @@ export class Kiekeboe {
     this.ps.draw(ctx);
 
     // the one thing a grown-up may want to read: what Suri last said, and how many are found
-    const pw = Math.min(w - 120 * u, 196 * u), ph = 50 * u;
-    glassPanel(ctx, 10 * u, 10 * u, pw, ph, 14 * u, 0.82);
+    const pw = Math.min(w - 120 * u, PANEL.w * u), ph = PANEL.h * u;
+    glassPanel(ctx, PANEL.x * u, PANEL.y * u, pw, ph, 14 * u, 0.82);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#123047';
     ctx.font = this.font('800', 12.5);
@@ -366,7 +366,7 @@ export class Kiekeboe {
   private drawWanted(): void {
     if (this.phase !== 'play' || !this.ask || this.target < 0 || this.round.open[this.target]) return;
     const ctx = this.ctx, u = this.u();
-    const r = 32 * u, cx = 10 * u + r + 4 * u, cy = 66 * u + r + 6 * u;
+    const r = WISH.r * u, cx = WISH.x * u + r, cy = WISH.y * u + r;
     const bob = Math.sin(this.t * 2.4) * 2 * u;
     ctx.save();
     ctx.translate(0, bob);

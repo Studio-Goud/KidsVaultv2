@@ -56,12 +56,14 @@ const SIZES = [
   { name: 'land', w: 844, h: 390, insets: { top: 0, bottom: 21, left: 59, right: 59 } },
   { name: 'tablet', w: 834, h: 1112, insets: null },
   // iPhone Duo, the folding iPhone of October 2026: its outer display (466 x 678 points, wider and
-  // shorter than any other iPhone) and its inner display (626 x 890), upright and on its side.
-  // Points are Apple's pixels / 3 (support.apple.com/148588). The insets are an estimate for the
+  // shorter than any other iPhone) and its inner display (669 x 951), upright and on its side.
+  // The inner one is drawn at 2007 x 2853 and scaled down to the panel's 1878 x 2670, so its points
+  // are not its pixels / 3 (App Store Connect's screenshot size, a real one measured by TestMu AI;
+  // until 2026-12-23 this said 626 x 890). The insets are an estimate for the
   // status bar and the corner camera, asymmetric as Apple warns, until we have one in hand.
   { name: 'duo-outer', w: 466, h: 678, insets: { top: 44, bottom: 20, left: 0, right: 0 } },
-  { name: 'duo-inner', w: 626, h: 890, insets: { top: 32, bottom: 20, left: 0, right: 0 } },
-  { name: 'duo-land', w: 890, h: 626, insets: { top: 0, bottom: 20, left: 32, right: 0 } },
+  { name: 'duo-inner', w: 669, h: 951, insets: { top: 32, bottom: 20, left: 0, right: 0 } },
+  { name: 'duo-land', w: 951, h: 669, insets: { top: 0, bottom: 20, left: 32, right: 0 } },
 ];
 
 /** A finger is about this wide. Anything smaller is a button only an adult can hit. */
