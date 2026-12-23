@@ -177,6 +177,8 @@ export const STORY_PAGES: readonly string[] = [
 ];
 export const SPEAKING_GAMES: readonly string[] = ['rijmbos', 'letters', 'animals', 'seasons', 'clock'];
 export const SPEAKING_PAGES: readonly string[] = [...STORY_PAGES, ...SPEAKING_GAMES];
+/** A story that is being tried out on the web and is not in the app or its catalogue (`vite.config.ts`). */
+export const TRIAL_PAGES: readonly string[] = ['noach'];
 
 /** Which page this is: `tand` for `.../tand.html`, `index` for the front page. */
 export function pageId(path: string): string {
@@ -186,7 +188,7 @@ export function pageId(path: string): string {
 
 /** May this page speak at all? */
 export function speaksHere(path: string = typeof location !== 'undefined' ? location.pathname : ''): boolean {
-  return SPEAKING_PAGES.includes(pageId(path));
+  return SPEAKING_PAGES.includes(pageId(path)) || TRIAL_PAGES.includes(pageId(path));
 }
 
 /** Whether anything can be said here right now: a speaking page with recordings in this language. */

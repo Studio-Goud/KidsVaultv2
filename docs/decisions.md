@@ -1469,3 +1469,31 @@ juist te veel. Dat hoort bij de lijst voor de pedagoog en bij de eerste kinderen
 
 Tegelijk stond in het Schaduwspel op een liggende telefoon één Nederlandse zin platgedrukt; die wordt nu
 kleiner gezet in plaats van samengeperst.
+
+## 2026-12-23 — Een proefverhaal: Noach en de ark
+
+De eigenaar wil een verhaal uit de Bijbel proberen, in dezelfde rijkere tekenstijl als Suri en het donker.
+Er is niets besloten over wat er daarna mee gebeurt.
+
+**Het hoort niet bij Suri.** Suri is van elk gezin en komt er niet in voor, en het verhaal staat niet op de
+plank en niet in de catalogus. De pagina wordt alleen op het web gebouwd (`TRIALS` in `vite.config.ts`, op Vercel);
+de build voor de telefoons heeft de pagina niet en haalt ook de opnames eruit, als die er zijn. Een test houdt dat
+zo. Er is geen knop naar huis en geen meerkat in de hoek; op die plek zit een duif die de zin nog eens zegt.
+
+**Het zegt waar het vandaan komt.** De eerste zin is dat het een verhaal uit de Bijbel is. Zo kan een ouder
+kiezen, en zo beweert het niets als feit.
+
+**Wat er niet in zit.** Dat iedereen buiten de ark sterft. Voor een kind van vier is dat te veel, en een verhaal
+dat zegt dat iedereen veilig was zou onwaar zijn. Dus zegt het wie er in de ark is en dat het daar droog is.
+
+**God wordt niet getekend.** Er is licht in de lucht en Noach kijkt omhoog. Voor een deel van de gezinnen die dit
+verhaal vertellen is een afbeelding een bezwaar, en niemand mist hem in het beeld.
+
+**Zes plaatjes in plaats van een wereld om in rond te kijken.** Elk hoofdstuk vraagt één gebaar: tikken om te
+groeten en te bouwen, kiezen wie bij wie hoort, aaien, omhoog vegen, een boog trekken. Niets kan mis: het verkeerde dier
+schudt zijn kop en blijft staan. Zes tikken voor de ark en drie aaien per dier zijn productkeuzes.
+
+**De stem.** De zinnen staan als tekst in beeld tot ze zijn opgenomen: `npm run voice -- render <stem> --trial`
+neemt alleen dit verhaal op, ongeveer 2200 tekens per taal.
+
+Niet nagekeken: door niemand die dit verhaal kent van het vertellen, en door geen kind.

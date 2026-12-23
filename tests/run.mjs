@@ -4360,6 +4360,48 @@ const group = name => console.log(`\n${name}`);
   is('test_verkeer_no_exclamation_marks', steps.some(({ s }) => 'sayNl' in s && /!/.test(s.sayNl + s.say)), false);
 }
 
+// ---------------------------------------------------------------- Noach, the trial that is only on the web
+
+{
+  const { CHAPTERS, ASIDES, KINDS, ROWS, PLANKS, STROKES, HIS_WORDS, GODS_WORDS, nextPlace } = await bundle('src/story/noachscript.ts', 'noachscript.mjs');
+  group('Noach — the trial story, and that it stays out of the app');
+  const steps = CHAPTERS.flatMap(c => c.steps.map(s => ({ c: c.id, s })));
+  const said = steps.filter(({ s }) => 'say' in s).map(({ s }) => s);
+  is('test_noach_every_line_is_said_in_both_languages', said.filter(s => !(s.say && s.sayNl)).length, 0);
+  is('test_noach_the_asides_are_said_in_both_languages', Object.values(ASIDES).every(a => a.say && a.sayNl), true);
+  const known = { noach: ['hello'], ark: ['built'], dieren: ['pair1', 'pair2', 'pair3', 'pair4'], regen: ['calm'], duif: ['fly1', 'fly2'], regenboog: ['rainbow'] };
+  is('test_noach_every_wait_is_one_the_scene_knows',
+    steps.filter(({ c, s }) => 'wait' in s && !known[c].includes(s.wait)).map(({ c, s }) => `${c}:${s.wait}`), []);
+  const scene = readFileSync('src/story/noach.ts', 'utf8');
+  is('test_noach_every_cue_is_one_the_scene_acts_on', steps.filter(({ s }) => 'cue' in s && !scene.includes(`name === '${s.cue}'`)).map(({ s }) => s.cue), []);
+  let p = { chapter: 0, step: 0 }, n = 1;
+  while (nextPlace(p)) { p = nextPlace(p); n++; }
+  is('test_noach_walking_the_script_visits_every_step_once', n, steps.length);
+  is('test_noach_the_last_step_is_the_same_goodbye_as_the_other_stories', CHAPTERS[p.chapter].steps[p.step].sayNl, 'Einde. Zullen we nog een keer gaan?');
+  is('test_noach_the_end_cue_comes_just_before_the_goodbye', CHAPTERS[p.chapter].steps[p.step - 1].cue, 'end');
+  is('test_noach_every_row_holds_the_one_that_is_asked_for_once', KINDS.every((k, i) => ROWS[i].filter(r => r === k).length === 1 && new Set(ROWS[i]).size === 3), true);
+  is('test_noach_the_right_one_is_not_always_in_the_same_place', new Set(KINDS.map((k, i) => ROWS[i].indexOf(k))).size > 1, true);
+  is('test_noach_building_and_stroking_take_a_handful_of_touches', PLANKS <= 6 && STROKES <= 3, true);
+  // it is told as a story from the Bible, and it does not claim more than it tells
+  const first = said[0];
+  is('test_noach_the_first_line_says_it_is_from_the_bible', /Bible/.test(first.say) && /Bijbel/.test(first.sayNl), true);
+  is('test_noach_never_says_that_everybody_was_safe', said.filter(s => /everyone (is|was|stays) safe|everybody (is|was) safe|iedereen (is|was|blijft) veilig/i.test(s.say + s.sayNl)).length, 0);
+  is('test_noach_the_mouth_moves_on_the_same_lines_in_both_languages', said.filter(s => HIS_WORDS.test(s.say) !== HIS_WORDS.test(s.sayNl)).length, 0);
+  is('test_noach_the_light_goes_with_the_same_lines_in_both_languages', said.filter(s => GODS_WORDS.test(s.say) !== GODS_WORDS.test(s.sayNl)).length, 0);
+  is('test_noach_never_says_leert', said.some(s => /\bleer/i.test(s.sayNl) || /\blearn/i.test(s.say)), false);
+  is('test_noach_no_exclamation_marks', said.some(s => /!/.test(s.say + s.sayNl)), false);
+  is('test_noach_suri_is_not_in_it', /\bSuri\b/.test(JSON.stringify(CHAPTERS) + JSON.stringify(ASIDES)), false);
+
+  // a trial is on the web and nowhere else: not on the shelf, not in the build for the phones
+  const { TRIAL_PAGES, SPEAKING_PAGES, speaksHere } = await bundle('src/platform/voice.ts', 'voice-trial.mjs');
+  const { CATALOG } = await bundle('src/platform/catalog.ts', 'catalog-trial.mjs');
+  is('test_trial_pages_are_not_in_the_catalogue', TRIAL_PAGES.filter(id => CATALOG.some(e => e.id === id) || SPEAKING_PAGES.includes(id)), []);
+  is('test_trial_pages_may_speak', TRIAL_PAGES.every(id => speaksHere(`/${id}.html`)), true);
+  const conf = readFileSync('vite.config.ts', 'utf8');
+  is('test_trial_pages_are_only_built_for_the_web', TRIAL_PAGES.every(id => conf.split(`'${id}.html'`).length === 2 && conf.includes(`process.env.VERCEL || process.env.SURI_TRIALS ? { ${id}:`)), true);
+  is('test_trial_pages_ask_search_engines_to_stay_away', TRIAL_PAGES.every(id => /name="robots" content="noindex"/.test(readFileSync(`${id}.html`, 'utf8'))), true);
+}
+
 // ---------------------------------------------------------------- Suri en het donker
 
 {

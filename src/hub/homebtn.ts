@@ -21,7 +21,7 @@ export function soundThenGo(e: Event, href: string, kind: 'home' | 'open' | 'tap
  * Put the forced insets on the page as well, so the buttons the stylesheet places and the chrome
  * the canvas draws are measured against the same edge during an audit.
  */
-function applyForcedInsets(): void {
+export function applyForcedInsets(): void {
   const f = (window as unknown as { __insets?: Record<string, number> }).__insets;
   if (!f) return;
   const r = document.documentElement.style;

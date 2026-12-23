@@ -175,6 +175,12 @@ en zijn geen pedagogische claim. Die horen hier niet thuis, maar wel de vorm erv
   dichtstbijzijnde rijstrook het verkeer van links komt; een bel zegt "hier kom ik". Hoe ver je moet
   draaien om "gekeken" te hebben (`LOOK_YAW`) en hoe lang het rood minstens duurt (`RED_MIN`) zijn
   productkeuzes. Er gebeurt niets engs: geen aanrijding, geen claxon, niemand doet iets fout.
+- **Noach en de ark** is een proef buiten de app en geen feitenverhaal. De eerste zin zegt waar het vandaan
+  komt: uit de Bijbel (Genesis 6 tot en met 9). Weggelaten is dat iedereen buiten de ark sterft; het verhaal
+  zegt dat niet, en beweert ook niet dat iedereen veilig was. Toegevoegd zijn de bange dieren die je aait, de
+  vijf soorten en alles wat Noach zegt. God wordt niet getekend; als hij spreekt is er licht. Wat waar staat en
+  wat niet, staat bovenaan `src/story/noachscript.ts`. Niemand die dit verhaal vaker aan kleuters vertelt heeft
+  het gelezen.
 - **Suri en het donker** is het enige onderdeel over een gevoel en beweert daarom zo min mogelijk.
   Het zegt hardop: bang zijn in het donker is heel gewoon bij kleine kinderen (een van de meest
   voorkomende angsten van de peuter- en kleutertijd); een gevoel heeft een naam en als je de naam

@@ -1,8 +1,28 @@
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
+/**
+ * Trial stories are on the web and never in the app. Vercel says it is Vercel, so only its build has them;
+ * the build for iOS and Android is made without the page, and `noTrials` takes their recordings out of it.
+ */
+const TRIALS = process.env.VERCEL || process.env.SURI_TRIALS ? { noach: resolve(__dirname, 'noach.html') } : {};
+const noTrials = {
+  name: 'no-trials',
+  closeBundle(): void {
+    if (Object.keys(TRIALS).length) return;
+    rmSync(resolve(__dirname, 'dist/voice/trial'), { recursive: true, force: true });
+    const list = resolve(__dirname, 'dist/voice/clips.json');
+    if (!existsSync(list)) return;
+    const m = JSON.parse(readFileSync(list, 'utf8'));
+    for (const l of ['nl', 'en']) m[l] = (m[l] ?? []).filter((c: { file: string }) => !c.file.startsWith('trial/'));
+    writeFileSync(list, JSON.stringify(m, null, 1) + '\n');
+  },
+};
+
 export default defineConfig({
   base: './',
+  plugins: [noTrials],
   build: {
     target: 'es2020',
     outDir: 'dist',
@@ -65,6 +85,7 @@ export default defineConfig({
         privacy: resolve(__dirname, 'privacy.html'),
         terms: resolve(__dirname, 'terms.html'),
         support: resolve(__dirname, 'support.html'),
+        ...TRIALS,
       },
     },
   },

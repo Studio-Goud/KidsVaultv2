@@ -108,6 +108,9 @@ donker** (4-8, een gevoel: bang in het donker, en wat helpt).
 Suri en het donker is op 2026-12-23 opnieuw getekend, met de camera dicht op zijn gezicht als een zin over hem
 gaat. Het is een proef voor de tekenstijl; de andere verhalen hebben hem nog niet.
 
+Er is één proefverhaal dat niet bij de app hoort: **Noach en de ark** (`noach.html`, `src/story/noach*.ts`). Het
+staat alleen op het web, niet op de plank en niet in de build voor iOS en Android; zie `docs/decisions.md`.
+
 **Werkt en is nagelopen:** alle vijftien nieuwe spellen praten en dragen Suri in de hoek.
 Opgraving, Klankhuis, Getijdenpoel en het Dierenboek hebben twee vormen, gekozen op de leeftijd die de ouder invult. De ontdekreis-motor
 draagt vier reizen; een vijfde is een databestand. Het ouderscherm heeft een pincode, per kind

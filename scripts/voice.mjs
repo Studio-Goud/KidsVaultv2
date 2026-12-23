@@ -112,13 +112,13 @@ async function lineKeyFn() {
  * files it pulls in, and only those files are read for lines. That is also why Letterbos' words,
  * the planet rows and the 3737 animal names are no longer on the list: all three belong to games.
  */
-async function speakingFiles() {
+async function speakingFiles(trials = false) {
   const dir = mkdtempSync(join(tmpdir(), 'suri-pages-'));
   const file = join(dir, 'voice.mjs');
   await build({ entryPoints: ['src/platform/voice.ts'], bundle: true, format: 'esm', outfile: file, logLevel: 'warning' });
-  const { SPEAKING_PAGES } = await import(pathToFileURL(file).href);
+  const { SPEAKING_PAGES, TRIAL_PAGES } = await import(pathToFileURL(file).href);
   const files = new Set();
-  for (const page of SPEAKING_PAGES) {
+  for (const page of trials ? TRIAL_PAGES : SPEAKING_PAGES) {
     const html = readFileSync(`${page}.html`, 'utf8');
     const entry = /<script[^>]*src="\/?([^"]+\.ts)"/.exec(html)?.[1];
     if (!entry) throw new Error(`${page}.html has no script entry`);
@@ -305,9 +305,19 @@ async function sample(ids) {
   console.log(`\n${rows.length} samples in ${dir}`);
 }
 
+/**
+ * Every line, and which of them only a trial says. Those are filed under `trial/`, so that the build for the
+ * phones can leave them out in one go (`vite.config.ts`).
+ */
+async function allLines() {
+  const app = harvest(await speakingFiles(), await spokenData()), has = new Set(app);
+  const trial = harvest(await speakingFiles(true)).filter(t => !has.has(t));
+  return { all: [...app, ...trial], trial: new Set(trial) };
+}
+
 async function render(voice, dry) {
   const { lineKey } = await lineKeyFn();
-  const all = harvest(await speakingFiles(), await spokenData());
+  const { all, trial } = await allLines();
   const raw = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : {};
   // before 2026-10-01 the manifest held one voice for both languages, as a string
   const voicesNow = typeof raw._voice === 'object' && raw._voice ? raw._voice : { nl: raw._voice, en: raw._voice };
@@ -320,7 +330,8 @@ async function render(voice, dry) {
     .filter(c => existsSync(join('public/voice', c.file)))
     .map(c => ({ ...c, voice: c.voice ?? voicesNow[LANG], model: c.model ?? raw._model }));
   const current = new Set(kept.filter(c => c.voice === voice && c.model === MODEL).map(c => c.id));
-  const todo = all.filter(t => !current.has(lineKey(t)));
+  // --trial: only what the trial says, so trying a story out costs nothing but that story
+  const todo = all.filter(t => !current.has(lineKey(t)) && (!process.argv.includes('--trial') || trial.has(t)));
   const chars = todo.reduce((a, t) => a + t.length, 0);
   const earlier = new Set(kept.map(c => c.id));
   const old = todo.filter(t => earlier.has(lineKey(t))).length;
@@ -329,7 +340,7 @@ async function render(voice, dry) {
   if (dry) for (const t of todo) console.log(`  ${t}`);
   if (dry || !todo.length) return;
 
-  mkdirSync(OUT, { recursive: true });
+  for (const d of [OUT, `public/voice/trial/${LANG}`]) mkdirSync(d, { recursive: true });
   const rows = [...kept];
   const replace = row => { const i = rows.findIndex(c => c.id === row.id); if (i >= 0) rows[i] = row; else rows.push(row); };
   // The other language is written back with its own stamps filled in, because `_model` below is
@@ -351,8 +362,9 @@ async function render(voice, dry) {
       const id = lineKey(t);
       try {
         const mp3 = await tts(voice, t);
-        writeFileSync(join(OUT, `${id}.mp3`), mp3);
-        replace({ id, file: `${LANG}/${id}.mp3`, secs: Math.round((mp3.length * 8 / (KBPS * 1000)) * 10) / 10, text: t, voice, model: MODEL });
+        const file = `${trial.has(t) ? 'trial/' : ''}${LANG}/${id}.mp3`;
+        writeFileSync(join('public/voice', file), mp3);
+        replace({ id, file, secs: Math.round((mp3.length * 8 / (KBPS * 1000)) * 10) / 10, text: t, voice, model: MODEL });
       } catch (e) {
         failed++;
         console.error(`\n  failed: ${t.slice(0, 60)} - ${String(e.message).slice(0, 160)}`);
@@ -376,8 +388,8 @@ const [cmd, ...rest] = process.argv.slice(2).filter((a, i, all) => !a.startsWith
 if (cmd === 'voices') await voices();
 else if (cmd === 'sample' && rest.length) await sample(rest);
 else if (cmd === 'render' && rest[0]) await render(rest[0], process.argv.includes('--dry'));
-else if (cmd === 'lines') for (const l of harvest(await speakingFiles(), await spokenData())) console.log(l);
+else if (cmd === 'lines') for (const l of (await allLines()).all) console.log(l);
 else {
-  console.log('node scripts/voice.mjs voices | sample <voiceId>... | render <voiceId> [--dry] | lines');
+  console.log('node scripts/voice.mjs voices | sample <voiceId>... | render <voiceId> [--dry] [--trial] | lines');
   process.exit(cmd ? 1 : 0);
 }

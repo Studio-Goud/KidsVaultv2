@@ -97,6 +97,10 @@ export abstract class Stage {
 
   /** A scene that is not a world round you (the inside of the drill): draw it and return true. */
   protected drawScene(): boolean { return false; }
+  /** Where the button to start over stands when it is done: the middle of its top edge. */
+  protected againAt(): Pt { return { x: this.w / 2, y: this.h * 0.2 }; }
+  /** How dark the edges of the picture are: an inside is darker than the open air. */
+  protected edges(inside: boolean): number { return inside ? 0.4 : 0.22; }
   /** More things standing in the world, sorted in with everything else. */
   protected worldItems(_v: View, _pal: Palette): Array<{ d: number; draw: () => void }> { return []; }
   /** Drawn over the world, under the words: light, a box of sand, a lamp beam. */
@@ -366,7 +370,7 @@ export abstract class Stage {
     if (!inside) this.drawWorld();
     this.ps.draw(ctx);
     ctx.restore();
-    vignette(ctx, this.w, this.h, inside ? 0.4 : 0.22);
+    vignette(ctx, this.w, this.h, this.edges(inside));
     this.drawOverlay(inside);
   }
 
@@ -456,7 +460,8 @@ export abstract class Stage {
     this.drawUi();
     if (this.finished) {
       const bw = Math.min(220 * u, this.w - 80 * u), bh = 56 * u;
-      this.button('again', T('Again', 'Nog een keer'), (this.w - bw) / 2, this.h * 0.2, bw, bh, '#4fae6e', '#ffffff');
+      const at = this.againAt();
+      this.button('again', T('Again', 'Nog een keer'), at.x - bw / 2, at.y, bw, bh, '#4fae6e', '#ffffff');
     }
   }
 
