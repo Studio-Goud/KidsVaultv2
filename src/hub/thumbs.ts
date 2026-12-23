@@ -7,6 +7,7 @@
  * worse than no card.
  */
 
+import { T } from '../util/lang';
 import { drawStip } from '../story/spaceart';
 import { drawGerm, drawRedCell, drawWhiteCell } from '../story/buikart';
 import { drawBody as drawEvoBody, extent as evoExtent } from '../evo/body';
@@ -1038,20 +1039,21 @@ export function drawLettersThumb(c: HTMLCanvasElement): void {
   ctx.arc(cx + cw * 0.42, cy + cw * 0.44, cw * 0.26, 0, TAU, true);
   ctx.fill();
 
-  // the three tiles: m, aa, n - the aa one tile with a tie under it
-  const th = h * 0.3, ty = h * 0.55;
-  const units = ['m', 'aa', 'n'];
-  const widths = units.map(u => th * (u.length === 1 ? 0.8 : 1.06));
+  // the three tiles: m, aa, n under the moon - the aa one tile with a tie under it; in English the
+  // same moon is m, oo, n, because a Dutch word on the letters tile reads as a spelling mistake
   const gap = w * 0.018;
-  // the three tiles are hung off the right edge rather than a fixed point, so `n` cannot walk off
-  // the end of a narrow card
+  // 2.66 is the three widths below added up: on a square-ish tile the height alone made them wider
+  // than the room beside the moon, and `n` fell off the edge
+  const th = Math.min(h * 0.3, (w * 0.54 - gap * 2) / 2.66), ty = h * 0.55;
+  const units = ['m', T('oo', 'aa'), 'n'];
+  const widths = units.map(u => th * (u.length === 1 ? 0.8 : 1.06));
   const wide = widths.reduce((a, b) => a + b, 0) + gap * (units.length - 1);
-  let x = Math.max(w * 0.46, w - wide - w * 0.04);
+  let x = w - wide - w * 0.04;
   units.forEach((u, i) => {
     const tw = widths[i];
-    ctx.fillStyle = u === 'aa' ? '#d69a3e' : '#7fa8c0';
+    ctx.fillStyle = u.length > 1 ? '#d69a3e' : '#7fa8c0';
     ctx.beginPath(); ctx.roundRect(x, ty + th * 0.07, tw, th, th * 0.22); ctx.fill();
-    ctx.fillStyle = u === 'aa' ? '#f0b45e' : '#9fc3d8';
+    ctx.fillStyle = u.length > 1 ? '#f0b45e' : '#9fc3d8';
     ctx.beginPath(); ctx.roundRect(x, ty, tw, th, th * 0.22); ctx.fill();
     ctx.fillStyle = '#2d3e2a';
     const fs = Math.round(Math.min(th * (u.length > 1 ? 0.5 : 0.6), (tw * 0.8) / (u.length * 0.6)));

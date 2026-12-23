@@ -419,6 +419,8 @@ html.page canvas { touch-action: auto; }
 .kindpic { display: block; aspect-ratio: 1 / 0.8; background: #0b1236; position: relative; }
 .kindpic canvas { width: 100%; height: 100%; display: block; }
 .kindpic img { width: 100%; height: 100%; display: block; object-fit: contain; padding: 4px; box-sizing: border-box; }
+/* the photograph of Saturn has a black sky of its own; on the navy tile that was a visible box */
+.kindpic:has(img) { background: #000; }
 .kindname {
   display: flex; align-items: center; justify-content: center; text-align: center; min-height: 34px;
   padding: 4px 3px 6px; font-size: clamp(10px, 3vw, 11.5px); font-weight: 900; line-height: 1.15; color: var(--ink);
