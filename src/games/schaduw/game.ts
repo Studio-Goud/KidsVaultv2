@@ -23,6 +23,7 @@ import {
 import { schaduwSfx as sfx } from './schaduwsfx';
 import {
   bleedEdges, chunkyButton, drawStar as drawStarGem, easeOutBack, easeOutCubic, glassPanel, handCursor, heading, outlinedText, Particles,
+  fitText,
 } from '../../render/look';
 import { CAM, drawArrow, drawBeam, drawLamp, drawObject, drawRoom, drawShadow, drawTarget, drawTurntable, drawWall, type Panel } from './paint';
 import { NL, T } from '../../util/lang';
@@ -643,7 +644,7 @@ export class Schaduw {
       ctx.fillText(nameOf(L), x + 14 * u, y + art + 30 * u, cw - 90 * u);
       ctx.fillStyle = 'rgba(43,33,64,0.68)';
       ctx.font = this.font('700', 11);
-      ctx.fillText(lineOf(L), x + 14 * u, y + art + 50 * u, cw - 28 * u);
+      fitText(ctx, lineOf(L), x + 14 * u, y + art + 50 * u, cw - 28 * u, 2);
       for (let sI = 0; sI < 3; sI++) drawStarGem(ctx, x + cw - 64 * u + sI * 20 * u, y + art + 24 * u, 8 * u, sI < p.stars);
       if (!open) {
         // a padlock you cannot miss: on a dark disc, and nearly twice the size it was, because a

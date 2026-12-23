@@ -4363,7 +4363,7 @@ const group = name => console.log(`\n${name}`);
 // ---------------------------------------------------------------- Suri en het donker
 
 {
-  const { CHAPTERS, ASIDES, BREATHS, BREATH_IN, BREATH_OUT, HOLD_SHARE, LIGHTS, nextPlace } = await bundle('src/story/donkerscript.ts', 'donkerscript.mjs');
+  const { CHAPTERS, ABOUT_HIM, HIS_WORDS, ASIDES, BREATHS, BREATH_IN, BREATH_OUT, HOLD_SHARE, LIGHTS, nextPlace } = await bundle('src/story/donkerscript.ts', 'donkerscript.mjs');
   group('Suri en het donker — the story about a feeling holds together');
   const steps = CHAPTERS.flatMap(c => c.steps.map(s => ({ c: c.id, s })));
   is('test_donker_every_line_is_said_in_both_languages',
@@ -4389,6 +4389,14 @@ const group = name => console.log(`\n${name}`);
   is('test_donker_chapters_go_from_bedtime_to_sleep', CHAPTERS.map(c => c.id), ['bedtijd', 'schaduw', 'geluid', 'ademen', 'lichtje', 'slapen']);
   const all = steps.filter(({ s }) => 'sayNl' in s).map(({ s }) => s.sayNl).join(' ');
   // the feeling is allowed, never dismissed
+  // the camera comes back to his face at the line that is about him, not a line before or after it
+  const lineAt = id => CHAPTERS.find(c => c.id === id).steps[ABOUT_HIM[id]]?.sayNl ?? '';
+  is('test_donker_the_camera_comes_back_at_the_line_about_him',
+    [/zegt Suri/.test(lineAt('bedtijd')), /^Suri ademt uit/.test(lineAt('schaduw')), /Suri’s buik/.test(lineAt('geluid'))], [true, true, true]);
+  // his mouth moves on his own words, and on the same lines in both languages
+  const his = steps.map(({ s }) => s).filter(s => 'say' in s);
+  is('test_donker_his_mouth_moves_on_the_same_lines_in_both_languages', his.every(s => HIS_WORDS.test(s.say) === HIS_WORDS.test(s.sayNl)), true);
+  is('test_donker_he_speaks_three_times_himself', his.filter(s => HIS_WORDS.test(s.sayNl)).length, 3);
   is('test_donker_says_being_scared_is_allowed', /Bang zijn mag/.test(all), true);
   is('test_donker_never_says_you_need_not_be_scared', /hoeft niet bang/i.test(all), false);
   // it ends smaller, not gone, with a grown-up nearby: no promise the story cannot keep

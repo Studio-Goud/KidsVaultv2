@@ -56,6 +56,15 @@ export const BREATH_OUT = 4.5;
  */
 export const HOLD_SHARE = 0.6;
 
+/**
+ * From which step a chapter is about Suri again instead of about the room: there the camera comes back
+ * to his face. Kept beside the script because these are places in it, and a test holds them to it.
+ */
+export const ABOUT_HIM = { bedtijd: 8, schaduw: 8, geluid: 8 } as const;
+
+/** The lines Suri says himself: only then does his own mouth move, because the rest is the storyteller. */
+export const HIS_WORDS = /whispers:|says Suri|He says:|fluistert:|zegt Suri|Hij zegt:/;
+
 /** The three night lights a child can pick from, left to right, with the name said aloud. */
 export const LIGHTS = [
   { id: 'geel', nl: 'geel', en: 'yellow', colour: '#ffcf5a' },

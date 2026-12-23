@@ -18,33 +18,58 @@ function fit(c: HTMLCanvasElement): CanvasRenderingContext2D {
 export function drawDarkThumb(c: HTMLCanvasElement): void {
   const ctx = fit(c);
   const w = c.clientWidth || 120, h = c.clientHeight || 90;
+  const oval = (x: number, y: number, rx: number, ry: number, a: number, col: string): void => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, a, 0, TAU); ctx.fill();
+  };
   const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, '#3f4b78'); g.addColorStop(1, '#2a3354');
+  g.addColorStop(0, '#2c3670'); g.addColorStop(1, '#6a5a99');
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = '#3c3650'; ctx.fillRect(0, h * 0.78, w, h * 0.22);
-  // the window with a moon
-  const ww = h * 0.42, wx = w * 0.14, wy = h * 0.12;
-  ctx.fillStyle = '#16204a'; ctx.fillRect(wx, wy, ww, ww);
-  ctx.fillStyle = '#f4efd2'; ctx.beginPath(); ctx.arc(wx + ww * 0.62, wy + ww * 0.36, ww * 0.16, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#16204a'; ctx.beginPath(); ctx.arc(wx + ww * 0.7, wy + ww * 0.3, ww * 0.14, 0, TAU); ctx.fill();
-  ctx.strokeStyle = '#c9cde0'; ctx.lineWidth = Math.max(2, h * 0.03);
-  ctx.strokeRect(wx, wy, ww, ww);
-  ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + ww); ctx.stroke();
-  // the bed, with Suri peeking over the blanket
-  const bx = w * 0.4, by = h * 0.56;
-  ctx.fillStyle = '#c7cbe3'; ctx.beginPath(); ctx.ellipse(bx + w * 0.08, by, w * 0.07, h * 0.09, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#d9a96a'; ctx.beginPath(); ctx.arc(bx + w * 0.08, by - h * 0.03, h * 0.11, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#4a3524';
-  ctx.beginPath(); ctx.ellipse(bx + w * 0.055, by - h * 0.05, h * 0.045, h * 0.035, -0.2, 0, TAU); ctx.ellipse(bx + w * 0.105, by - h * 0.05, h * 0.045, h * 0.035, 0.2, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.beginPath(); ctx.arc(bx + w * 0.055, by - h * 0.05, h * 0.02, 0, TAU); ctx.arc(bx + w * 0.105, by - h * 0.05, h * 0.02, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#45669f';
-  ctx.beginPath(); ctx.roundRect(bx, by, w * 0.5, h * 0.3, h * 0.05); ctx.fill();
-  // a small night light, glowing
-  const lx = w * 0.88, ly = h * 0.8;
-  const glow = ctx.createRadialGradient(lx, ly, 0, lx, ly, h * 0.5);
-  glow.addColorStop(0, 'rgba(255, 207, 90, 0.6)'); glow.addColorStop(1, 'rgba(255, 207, 90, 0)');
-  ctx.fillStyle = glow; ctx.fillRect(lx - h * 0.5, ly - h * 0.5, h, h);
-  ctx.fillStyle = '#ffcf5a'; ctx.beginPath(); ctx.arc(lx, ly, h * 0.09, Math.PI, TAU); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#d9d2c4'; ctx.fillRect(lx - h * 0.11, ly, h * 0.22, h * 0.03);
+  // moonlight on the wall, in the panes of a window
+  ctx.fillStyle = 'rgba(196, 214, 255, 0.2)';
+  for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+    const x = w * 0.55 + i * h * 0.26 - j * h * 0.05, y = h * 0.04 + j * h * 0.3;
+    ctx.beginPath(); ctx.moveTo(x + h * 0.045, y); ctx.lineTo(x + h * 0.285, y); ctx.lineTo(x + h * 0.24, y + h * 0.27); ctx.lineTo(x, y + h * 0.27); ctx.closePath(); ctx.fill();
+  }
+  // the night light, off to the side, and its stars
+  const lx = w * 0.9, ly = h * 0.6;
+  const glow = ctx.createRadialGradient(lx, ly, 0, lx, ly, h * 0.62);
+  glow.addColorStop(0, 'rgba(255, 207, 90, 0.75)'); glow.addColorStop(1, 'rgba(255, 207, 90, 0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#ffe9a8';
+  for (const [x, y, r] of [[0.62, 0.16, 0.035], [0.8, 0.3, 0.045], [0.12, 0.14, 0.035], [0.94, 0.12, 0.03]]) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i / 10) * TAU, rr = h * r * (i % 2 ? 0.46 : 1); ctx.lineTo(w * x + Math.cos(a) * rr, h * y + Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = '#ffcf5a'; ctx.beginPath(); ctx.arc(lx, ly, h * 0.075, Math.PI, TAU); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#7b5a62'; ctx.fillRect(lx - h * 0.16, ly, h * 0.4, h * 0.5);
+  // the head of the bed, and the pillow
+  ctx.fillStyle = '#7a5a5c'; ctx.beginPath(); ctx.roundRect(w * 0.03, h * 0.14, w * 0.66, h, h * 0.24); ctx.fill();
+  ctx.strokeStyle = '#97767a'; ctx.lineWidth = Math.max(1, h * 0.02); ctx.stroke();
+  oval(w * 0.33, h * 0.56, w * 0.27, h * 0.19, -0.06, '#d3d8f0');
+  // Suri, looking over the blanket
+  const x = w * 0.34, y = h * 0.5, s = h * 0.021;
+  for (const d of [-1, 1]) { oval(x + d * 12.5 * s, y - 6 * s, 7 * s, 6 * s, d * 0.5, '#a67d4f'); oval(x + d * 12 * s, y - 6 * s, 4 * s, 3.4 * s, d * 0.5, '#64493a'); }
+  oval(x, y - 2 * s, 13 * s, 12 * s, 0, '#cfa26a');
+  for (const d of [-1, 1]) {
+    oval(x + d * 6 * s, y - 4 * s, 6.1 * s, 4.8 * s, d * 0.22, '#4a3524');
+    oval(x + d * 6 * s, y - 4 * s, 3.3 * s, 3.5 * s, 0, '#ffffff');
+    oval(x + (d * 6 + 1) * s, y - 4 * s, 2.1 * s, 2.1 * s, 0, '#2e2119');
+    oval(x + (d * 6 + 0.3) * s, y - 4.8 * s, 0.75 * s, 0.75 * s, 0, '#ffffff');
+    ctx.strokeStyle = '#4a3524'; ctx.lineWidth = 1.7 * s; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x + d * 9.6 * s, y - 9.4 * s); ctx.quadraticCurveTo(x + d * 6.4 * s, y - 11.8 * s, x + d * 3.1 * s, y - 12.4 * s); ctx.stroke();
+  }
+  oval(x, y + 2.9 * s, 2.7 * s, 2 * s, 0, '#2e2119');
+  // the quilt, with his paws over the edge
+  const top = y + 5 * s, cols = ['#5273b4', '#6b63ac', '#7d95c9', '#46639c'], cw = w * 0.1, ch = h * 0.17;
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(0, top + h * 0.03); ctx.quadraticCurveTo(w * 0.4, top - h * 0.05, w * 0.74, top + h * 0.05); ctx.lineTo(w * 0.74, h); ctx.lineTo(0, h); ctx.closePath(); ctx.clip();
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) {
+    ctx.fillStyle = cols[(i * 3 + j * 5) % 4]; ctx.fillRect(i * cw, top - h * 0.05 + j * ch, cw + 1, ch + 1);
+    if ((i + j) % 2 === 0) oval((i + 0.5) * cw, top - h * 0.05 + (j + 0.5) * ch, h * 0.02, h * 0.02, 0, 'rgba(230, 232, 255, 0.4)');
+  }
+  ctx.restore();
+  ctx.strokeStyle = '#e2e4f6'; ctx.lineWidth = h * 0.06; ctx.lineCap = 'butt';
+  ctx.beginPath(); ctx.moveTo(0, top + h * 0.045); ctx.quadraticCurveTo(w * 0.4, top - h * 0.035, w * 0.74, top + h * 0.065); ctx.stroke();
+  for (const d of [-1, 1]) oval(x + d * 9.6 * s, top + 1.2 * s, 3.7 * s, 3 * s, d * 0.2, '#a67d4f');
 }

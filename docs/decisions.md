@@ -1442,3 +1442,30 @@ kinderen ermee gespeeld hebben.
 
 **Op de plank** staat Suri nu zelf bovenaan, bewegend, in plaats van het icoon. De tegel Verhalen toont de
 Reuzentand, die gratis is, in plaats van een hengelaarsvis met tanden.
+
+## 2026-12-23 — Suri en het donker opnieuw getekend: zijn gezicht dichtbij
+
+De eigenaar liet een populair verhalenkanaal zien en koos daaruit de manier van tekenen, om die eerst op dit
+ene verhaal te proberen. Overgenomen is het vakwerk: gezichten van dichtbij, wenkbrauwen die iets zeggen,
+diepte en licht. Geen figuur, geen achtergrond en geen kleur komt van dat kanaal.
+
+**De camera gaat naar zijn gezicht.** Het verhaal gaat over een gevoel, en Suri was op een telefoon een
+kopje van een paar millimeter. Als een zin over hem gaat staat de camera nu dichtbij; als het kind iets
+moet zoeken of aanwijzen staat hij weer op de hele kamer, en hij beweegt niet terwijl er gezocht wordt.
+Waar hij terugkomt staat bij het script (`ABOUT_HIM`), en een test houdt die plek bij de juiste zin.
+
+**Zijn mond beweegt alleen op zijn eigen zinnen.** Dat zijn er drie (`HIS_WORDS`). De rest zegt de
+verteller, en een Suri die meepraat met een zin over zichzelf klopt niet.
+
+**De strakke buik is een knoop van licht** die per hoofdstuk losser wordt en aan het eind nog flauw te zien
+is. Kleiner, niet weg: hetzelfde besluit als in het script, nu ook in beeld.
+
+**De schaduw is even groot gebleven** en staat nu achter het bed op de vloer in plaats van hoog op de muur.
+Als het kind weet dat het de jas is, wordt hij lichter en blijft hij hangen als gewone schaduw. De kamer
+kreeg wat er in een kinderkamer hoort: maanlicht door het raam, behang, een lappendeken, een konijn.
+
+Tekst en stem zijn niet veranderd. Wat we niet weten: of een bang kind een gezicht zo dichtbij fijn vindt of
+juist te veel. Dat hoort bij de lijst voor de pedagoog en bij de eerste kinderen die meekijken.
+
+Tegelijk stond in het Schaduwspel op een liggende telefoon één Nederlandse zin platgedrukt; die wordt nu
+kleiner gezet in plaats van samengeperst.
