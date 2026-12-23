@@ -137,8 +137,10 @@ ingestuurde build, dus de eurolanden staan in App Store Connect op €4,99.
 het openen, iPad Air met iPadOS 27.3). Oorzaak: build 114 was de eerste met Xcode 27, en iOS 27 stopt
 een app die met die SDK is gebouwd en geen *scene* heeft (Apple, TN3187). Build 115 heeft dezelfde
 fout; niet indienen. De reparatie staat in `ios/App/App/AppDelegate.swift` en `Info.plist`, en de bouwstraat start de
-app nu eerst in een iPad- en een iPhone-simulator (`scripts/ios-launch.sh`). Volgende stap: de
-eigenaar bouwt 116, opent hem zelf via TestFlight, kiest hem bij versie 1.0 en dient opnieuw in. De
+app nu eerst in een iPad- en een iPhone-simulator (`scripts/ios-launch.sh`). Build 116 start daar op
+iOS 27.2 en opende goed op de iPhone van de eigenaar. Hij is op 23 december om 20:54 UTC opnieuw
+ingediend, samen met de aankoop, met de workflow *App Store submit*: **Waiting for Review**. De
+winkelpagina bestaat alleen in het Engels; een Nederlandse kan later. De
 DSA-handelaarsstatus stond begin december nog op *In Review* en houdt de app alleen uit de 27
 EU-landen.
 
