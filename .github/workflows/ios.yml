@@ -49,6 +49,23 @@ jobs:
           echo "SURI_BUILD=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
           xcodebuild -version
 
+      # Started before it is signed: a build that crashes on launch must not reach Apple again, as
+      # number 114 did. scripts/ios-launch.sh says what it looks at.
+      - name: Start the app in a simulator
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/sim" \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet build
+          scripts/ios-launch.sh "$RUNNER_TEMP/sim/Build/Products/Release-iphonesimulator/App.app" \
+            com.studiogoud.suri "$RUNNER_TEMP/launch"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suri-launch-${{ github.run_number }}
+          path: ${{ runner.temp }}/launch
+          if-no-files-found: ignore
+
       - name: App Store Connect key
         env:
           KEY_BASE64: ${{ secrets.APPLE_API_KEY_BASE64 }}

@@ -133,13 +133,14 @@ ingestuurde build, dus de eurolanden staan in App Store Connect op €4,99.
 
 ### 1. De keuring
 
-**Stand op 22 december 2026.** De inzending die nu bij Apple ligt is van 12 december: versie 1.0 met
-build 114 (gebouwd met Xcode 27, met de iPhone Duo) en de aankoop *Suri compleet* erbij. Op 15
-december stonden beide op *Waiting for Review*; daarna is de status niet meer uitgelezen. De
-eigenaar kan dat met *Run workflow* op `.github/workflows/asc-status.yml`. De overeenkomst voor
-betaalde apps, de bank, de belastingformulieren en DAC7 staan op *Active*; de DSA-handelaarsstatus stond
-begin december nog op *In Review* en houdt de app alleen uit de 27 EU-landen. Trek de inzending niet
-nog eens terug: dan begint het wachten opnieuw.
+**Stand op 23 december 2026.** Apple heeft versie 1.0 met build 114 afgewezen (2.1(a), de app crasht bij
+het openen, iPad Air met iPadOS 27.3). Oorzaak: build 114 was de eerste met Xcode 27, en iOS 27 stopt
+een app die met die SDK is gebouwd en geen *scene* heeft (Apple, TN3187). Build 115 heeft dezelfde
+fout; niet indienen. De reparatie staat in `ios/App/App/AppDelegate.swift` en `Info.plist`, en de bouwstraat start de
+app nu eerst in een iPad- en een iPhone-simulator (`scripts/ios-launch.sh`). Volgende stap: de
+eigenaar bouwt 116, opent hem zelf via TestFlight, kiest hem bij versie 1.0 en dient opnieuw in. De
+DSA-handelaarsstatus stond begin december nog op *In Review* en houdt de app alleen uit de 27
+EU-landen.
 
 Wat hieronder staat is hoe het daar kwam.
 

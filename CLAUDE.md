@@ -82,6 +82,10 @@ in the middle of a game.
 Beyond the gates: **open the thing in a browser and drive it** before saying it works. Most of
 the faults in this project's history were visible in one screenshot and invisible to every test.
 
+None of this starts the app itself, and Apple rejected build 114 because it crashed on launch. The iOS
+build does (`scripts/ios-launch.sh`, an iPad and an iPhone simulator on iOS 27) before it uploads; never
+submit a build nobody has opened on a real device.
+
 Test naming: `test_[system]_[scenario]_[expected_result]`, per `.claude/rules/test-standards.md`.
 
 ## Writing

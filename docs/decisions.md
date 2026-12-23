@@ -1395,3 +1395,18 @@ Dat hij wel de goede helft kiest is een hint, en die is een productkeuze: een st
 raken oefent niets. De werelddelen en oceanen blijven heel; die zijn de hele aarde.
 
 Dit zit niet in build 114, die bij Apple ligt, en gaat mee met de eerste update.
+
+## 2026-12-23 — Afgewezen omdat de app crashte bij het openen
+
+Apple opende build 114 op een iPad Air met iPadOS 27.3 en de app stopte meteen (richtlijn 2.1(a)). De
+crashlogboeken van Apple zijn niet bekeken; de oorzaak volgt uit Apple's eigen technote TN3187: een
+app die met de SDK van iOS 27 is gebouwd en zijn venster nog op de app delegate heeft, start niet
+meer. Build 114 was de eerste met Xcode 27 en had geen scene.
+
+**Gekozen:** de scene zelf toevoegen en op Capacitor 7 blijven. Capacitor kan het vanaf 8.5 zelf, maar
+een sprong van een hoofdversie midden in een keuring raakt meer dan deze ene fout.
+
+**Waarom niemand het zag:** alle controles draaien in een browser, en die kent de app om de pagina heen
+niet. De bouwstraat start de app voortaan in een iPad- en een iPhone-simulator met iOS 27 en uploadt
+niets als hij stopt. De beelden daarvan hangen als `suri-launch-…` aan de run. En een build gaat pas
+naar Apple als iemand precies die build op een echt toestel heeft geopend.

@@ -2173,6 +2173,21 @@ const group = name => console.log(`\n${name}`);
   is('test_list_clear_of_the_corner_keeps_its_room', listSqueeze(844, 390, 104, 300, 500, 20), (390 - 104 - 20) / 300);
 }
 
+// ---------------------------------------------------------------- the app starts on iOS 27
+{
+  // Built with Xcode 27, an app without a scene is stopped by iOS before its first frame. Apple
+  // rejected 1.0 (114) for it on 2026-12-23; nothing here looked at the app around the page.
+  const { readFileSync: read } = await import('node:fs');
+  const plist = read('ios/App/App/Info.plist', 'utf8'), swift = read('ios/App/App/AppDelegate.swift', 'utf8');
+  const named = /UISceneDelegateClassName<\/key>\s*<string>\$\(PRODUCT_MODULE_NAME\)\.(\w+)</.exec(plist)?.[1];
+  group('iOS — the app has a scene to start in');
+  is('test_ios_info_plist_names_a_scene_delegate', named, 'SceneDelegate');
+  is('test_ios_the_scene_delegate_exists', new RegExp(`class ${named}: UIResponder, UIWindowSceneDelegate`).test(swift), true);
+  is('test_ios_the_scene_has_its_storyboard', /UISceneStoryboardFile<\/key>\s*<string>Main</.test(plist), true);
+  const yml = read('.github/workflows/ios.yml', 'utf8');
+  is('test_ios_build_starts_the_app_before_it_uploads', yml.indexOf('scripts/ios-launch.sh "') > 0 && yml.indexOf('scripts/ios-launch.sh "') < yml.indexOf('name: Archive'), true);
+}
+
 // ---------------------------------------------------------------- the English is American
 {
   // The main market is the United States. "Two colours", "The Plough" and "Star Harbour" were still
