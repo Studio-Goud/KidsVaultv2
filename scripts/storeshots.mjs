@@ -33,7 +33,7 @@ const b = await chromium.launch({ executablePath });
 for (const lang of chosen(['en', 'nl'])) for (const dev of chosen(Object.keys(DEV))) {
   const d = DEV[dev];
   const ctx = await b.newContext({ viewport: { width: d.w, height: d.h }, deviceScaleFactor: d.s, locale: lang === 'en' ? 'en-US' : 'nl-NL', hasTouch: false });
-  await ctx.addInitScript(s => { const k='cloudhopper.save.v1'; const old = JSON.parse(localStorage.getItem(k) || '{}'); localStorage.setItem(k, JSON.stringify({ ...old, ...s })); window.__years = 6; }, SAVE);
+  await ctx.addInitScript(s => { const k='cloudhopper.save.v1'; const old = JSON.parse(localStorage.getItem(k) || '{}'); localStorage.setItem(k, JSON.stringify({ ...old, ...s })); window.__years = 6; window.__welcome = 0; }, SAVE);
   for (const [name, page, h, setup] of SHOTS.filter(x => !process.env.ONLY || x[1] === process.env.ONLY)) {
     const p = await ctx.newPage();
     if (page === 'index') await p.addInitScript(() => { delete window.__years; });

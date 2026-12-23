@@ -62,6 +62,11 @@ export interface Child {
   limits: Limits | null;
   /** the parent asked for a warning before the end, against the research */
   warn: boolean;
+  /**
+   * The parent chose no limit at all: the day never ends by itself. Not a very large number in
+   * `limits`, because then the screen would say "240 minutes" where the parent said "none".
+   */
+  unlimited?: boolean;
 }
 
 /**
@@ -144,8 +149,9 @@ export function useToday(used: Used, today: string): Used {
 
 export const limitsFor = (c: Child): Limits => c.limits ?? limitsForAge(c.years);
 
-/** How many minutes are left today. Never below zero. */
+/** How many minutes are left today. Never below zero, and never fewer for a child without a limit. */
 export function leftToday(used: Used, c: Child, today: string): number {
+  if (c.unlimited) return Infinity;
   const u = useToday(used, today);
   return Math.max(0, limitsFor(c).perDay - u.minutes);
 }
@@ -215,6 +221,7 @@ export function cleanChild(raw: unknown): Child | null {
     domains: Array.isArray(r.domains) ? (r.domains.filter(x => typeof x === 'string') as Domain[]) : [],
     limits,
     warn: r.warn === true,
+    ...(r.unlimited === true ? { unlimited: true } : {}),
   };
 }
 

@@ -46,6 +46,9 @@ const PAGES = [
   // The same pages again as a particular age, through the `__years` hook in src/platform/who.ts.
   // A toddler shape and a split shelf are different screens, and neither is seen without a profile.
   ['index', null, 3], ['index', null, 8], ['dig', '__dig', 2], ['rhythm', '__rhythm', 2], ['tidepool', '__tide', 2], ['animals', '__animals', 2], ['kiekeboe', '__kiekeboe', 2], ['vingerverf', '__verf', 2], ['trommel', '__trommel', 2], ['liedje', '__liedje', 2], ['postbode', '__post', 2], ['patroon', '__patroon', 3], ['opruimen', '__opruim', 2], ['stippen', '__stippen', 3], ['toren', '__toren', 2], ['doolhof', '__doolhof', 2], ['spiegel', '__spiegel', 2], ['schuif', '__schuif', 2], ['weegschaal', '__weeg', 2], ['memory', '__memory', 2], ['legpuzzel', '__legpuzzel', 2], ['vormpuzzel', '__vormpuzzel', 2], ['kralen', '__kralen', 2], ['marsrover', '__rover', 3],
+  // The first opening, one screen at a time, through the `__welcome` hook in src/hub/main.ts. Every
+  // other visit to the front page has it switched off, so the shelf itself is still looked at.
+  ['index', null, undefined, 1], ['index', null, undefined, 2], ['index', null, undefined, 3],
 ];
 
 /** The shapes a child actually holds, and the one that has a notch in it. */
@@ -72,7 +75,7 @@ const FINGER = 30;
 const only = process.argv.slice(2).filter(a => !a.startsWith('-'));
 const LOCKED = process.argv.includes('--locked');
 const pages = only.length ? PAGES.filter(([n]) => only.includes(n)) : PAGES;
-const label = (page, years) => (years === undefined ? page : `${page}-${years}y`);
+const label = (page, years, start) => (start ? `${page}-start${start}` : years === undefined ? page : `${page}-${years}y`);
 
 const overlap = (a, b) => {
   const x = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
@@ -153,10 +156,11 @@ for (const size of sizes) {
   if (LOCKED) await ctx.addInitScript(() => { window.__locked = true; });
   const todo = [...pages];
   const work = async () => { for (let next; (next = todo.shift());) await visit(next); };
-  const visit = async ([page, handle, years]) => {
-    const where = `${label(page, years)} @ ${size.name}`;
+  const visit = async ([page, handle, years, start]) => {
+    const where = `${label(page, years, start)} @ ${size.name}`;
     const p = await ctx.newPage();
     if (years !== undefined) await p.addInitScript(y => { window.__years = y; }, years);
+    await p.addInitScript(s => { window.__welcome = s; }, start ?? 0);
     const errs = [];
     p.on('pageerror', e => errs.push(e.message));
     p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
@@ -258,7 +262,7 @@ for (const size of sizes) {
 
     }
 
-    await p.screenshot({ path: `${OUT}/${size.name}-${label(page, years)}.png` });
+    await p.screenshot({ path: `${OUT}/${size.name}-${label(page, years, start)}.png` });
     await p.close();
   };
   await Promise.all(Array.from({ length: Math.max(1, JOBS) }, work));

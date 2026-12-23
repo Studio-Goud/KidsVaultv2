@@ -3638,6 +3638,37 @@ const group = name => console.log(`\n${name}`);
 // ---------------------------------------------------------------- The door to the parent's app
 
 {
+  const { AGES, dayChoices, firstChild, firstThing, isFirstStart } = await bundle('src/platform/firststart.ts', 'firststart.mjs');
+  const { cleanChild, limitsFor, limitsForAge, spent, isLastGo } = await bundle('src/platform/session.ts', 'session-first.mjs');
+  group('Platform — the first opening');
+  const fresh = { family: { children: [] } };
+  is('test_first_start_an_empty_app_is_welcomed', isFirstStart(fresh), true);
+  is('test_first_start_skipping_is_remembered', isFirstStart({ ...fresh, welcomed: true }), false);
+  is('test_first_start_a_family_with_a_child_is_past_it', isFirstStart({ family: { children: [{ id: 'k' }] } }), false);
+  is('test_first_start_the_middle_choice_is_the_number_for_the_age', AGES.every(a => dayChoices(a)[1] === limitsForAge(a).perDay), true);
+  is('test_first_start_the_choices_go_up', AGES.every(a => { const [x, y, z] = dayChoices(a); return x > 0 && x < y && y < z; }), true);
+
+  // what is written down survives the cleaner every page reads it through
+  const read = (years, minutes) => cleanChild(JSON.parse(JSON.stringify(firstChild('k', years, minutes))));
+  is('test_first_start_each_choice_is_the_day_the_child_gets',
+    AGES.every(a => dayChoices(a).every(m => limitsFor(read(a, m)).perDay === m)), true);
+  is('test_first_start_a_sitting_fits_in_the_day', AGES.every(a => dayChoices(a).every(m => limitsFor(read(a, m)).perSitting <= m)), true);
+  is('test_first_start_the_advice_grows_along_with_the_age', read(4, 30).limits, null);
+
+  is('test_first_start_no_day_opens_with_the_last_one',
+    AGES.some(a => dayChoices(a).some(m => isLastGo({ date: '2026-12-23', minutes: 0, finished: 0 }, read(a, m), '2026-12-23', 6))), false);
+
+  const day = { date: '2026-12-23', minutes: 9999, finished: 0 };
+  is('test_first_start_no_limit_never_ends_the_day', spent(day, read(5, null), '2026-12-23'), false);
+  is('test_first_start_no_limit_never_announces_a_last_one', isLastGo(day, read(5, null), '2026-12-23', 6), false);
+  is('test_first_start_a_chosen_time_does_end_the_day', spent(day, read(5, 60), '2026-12-23'), true);
+  is('test_clean_only_a_real_true_takes_the_limit_away', 'unlimited' in cleanChild({ id: 'a', unlimited: 'yes' }), false);
+
+  is('test_first_start_the_first_thing_is_free_and_fits_the_age',
+    AGES.every(a => { const e = firstThing(a); return e.free && e.from <= a && e.to >= a; }), true);
+}
+
+{
   const G = await bundle('src/platform/gate.ts', 'gate.mjs');
   const { scramble, looksLikePin, tooEasy, TOO_EASY, needsSetup, waitingFor, tryPin, setPin,
     cleanGate, FRESH_GATE, TRIES, COOLDOWN } = G;

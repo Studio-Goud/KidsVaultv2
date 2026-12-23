@@ -35,7 +35,7 @@ export interface SaveData {
    * code on the door. See `src/platform/session.ts` and `src/platform/gate.ts`.
    */
   family: {
-    children: Array<{ id: string; name: string; years: number; domains: string[]; limits: { perDay: number; perSitting: number } | null; warn: boolean }>;
+    children: Array<{ id: string; name: string; years: number; domains: string[]; limits: { perDay: number; perSitting: number } | null; warn: boolean; unlimited?: boolean }>;
     /** whose turn it is; empty when nobody has been chosen yet */
     playing: string;
     /** minutes and finished things, per child, for today */
@@ -91,6 +91,8 @@ export interface SaveData {
    * bought", because a value nobody wrote must not open the app.
    */
   full?: boolean;
+  /** The first opening (`src/platform/firststart.ts`) has been seen or skipped, and is not shown again. */
+  welcomed?: boolean;
 }
 
 const KEY = 'cloudhopper.save.v1';
@@ -190,6 +192,7 @@ export function loadSave(): SaveData {
       circuit: circuitSlice(d.circuit, got.circuit),
       journeys: journeySlice(got.journeys),
       full: got.full === true,
+      welcomed: got.welcomed === true,
     };
   } catch { return defaults(); }
 }

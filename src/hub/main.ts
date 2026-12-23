@@ -41,6 +41,8 @@ import { playingChild, yearsNow } from '../platform/who';
 import { persist, save } from '../util/storage';
 import { cleanChild } from '../platform/session';
 import { soundThenGo } from './homebtn';
+import { isFirstStart } from '../platform/firststart';
+import { showWelcome } from './welcome';
 
 // the file says `lang="nl"`; the app may be speaking English, and a screen reader goes by this
 document.documentElement.lang = NL() ? 'nl' : 'en';
@@ -225,13 +227,39 @@ const root = document.getElementById('hub')!;
 const head = document.createElement('header');
 head.className = 'hubtop';
 head.innerHTML = `
-  <img class="mark" src="./icons/icon-192.png" alt="" width="56" height="56" />
+  <button type="button" class="mark" aria-label="Suri"><canvas></canvas></button>
   <div class="name">
     <div class="word">Suri</div>
     <div class="tag">${T('Games that practice something real', 'Spellen die iets echts oefenen')}</div>
   </div>
   <a class="grownups" href="./parents.html">${T('For grown-ups', 'Voor ouders')}</a>`;
 root.appendChild(head);
+/**
+ * Suri himself, standing at the top of the shelf, where his picture used to be a flat icon. He is
+ * who the app is named after, and on the page a child sees most he did not move. A tap makes him
+ * cheer, and that is all it does.
+ */
+{
+  const b = head.querySelector('.mark') as HTMLButtonElement;
+  const c = b.querySelector('canvas') as HTMLCanvasElement;
+  const ctx = c.getContext('2d');
+  let glad = 0, t = 0, last = performance.now();
+  b.addEventListener('click', () => { uiSound('tap'); glad = 1.4; });
+  const paint = (now: number): void => {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now; t += dt; glad = Math.max(0, glad - dt);
+    const w = c.clientWidth, h = c.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (ctx && w) {
+      if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const hop = glad > 0 ? Math.abs(Math.sin(t * 9)) * h * 0.05 : 0;
+      drawGuide(ctx, w * 0.54, h * 0.97 - hop, h * 1.2, { pose: glad > 0 ? 'cheer' : 'watch', t });
+    }
+    requestAnimationFrame(paint);
+  };
+  requestAnimationFrame(paint);
+}
 const grown = head.querySelector('.grownups') as HTMLAnchorElement;
 grown.addEventListener('click', e => soundThenGo(e, grown.href, 'tap'));
 
@@ -287,7 +315,7 @@ if (family.length > 1 && save.family.picker !== false) {
  * lands on the same kind.
  */
 const TILE_ART: Record<Theme, string> = {
-  dieren: 'kiekeboe', maken: 'vingerverf', verhalen: 'lichtje', ontdekreizen: 'reis',
+  dieren: 'kiekeboe', maken: 'vingerverf', verhalen: 'tand', ontdekreizen: 'reis',
   taal: 'letters', rekenen: 'market', bouwen: 'moonshot', ruimte: 'orbit',
 };
 
@@ -406,3 +434,10 @@ startClock();
 // family, refunded); the cards are drawn again only when the answer changed
 whenOwnedChanges(() => showKind(chosen));
 void refresh();
+
+// the first opening comes before the shelf. `__welcome` is a debug hook like `__years`: 0 keeps it
+// away, 1 to 3 opens one of its screens
+const forcedStep = (window as unknown as { __welcome?: number }).__welcome;
+if (forcedStep === undefined ? years === null && isFirstStart(save) : forcedStep > 0) {
+  showWelcome(root, (box, e) => picture(box, ART[e.id] ?? {}), forcedStep === 2 || forcedStep === 3 ? forcedStep : 1);
+}

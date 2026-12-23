@@ -1416,3 +1416,29 @@ het binnenscherm 669 × 951 punten is en niet 626 × 890, de maat waarop de audi
 toe keken: iOS tekent het op 2007 × 2853 en verkleint dat naar het paneel. Beide zijn aangepast. Op de
 beelden was ook te zien dat in Kiekeboe een dier half achter het tekstvak uit de wolk kwam, op elk scherm
 dat staand en niet lang is (de Duo, een iPad, een iPhone SE). Die schermen hebben nu een eigen indeling.
+
+## 2026-12-23 — De eerste keer openen: Suri eerst, en dan pas de plank
+
+De eigenaar koos voor een nieuwe start van de app. De belofte die Suri anders maakt dan de rest is dat
+hij vanzelf stopt, zonder aftellen. Die belofte werkte bij bijna niemand: de klok doet niets voordat een
+ouder een kind heeft ingevuld, en dat kon alleen achter een knop, een nieuwe code en nog een knop.
+
+**Gekozen:** drie korte schermen, één keer. Suri vraagt de leeftijd, dan hoelang een dag duurt terwijl hij
+slaapt (zo ziet de ouder hoe het afloopt), en dan is er één ding om te spelen in plaats van een plank vol.
+Overslaan kan, en dan wordt er niet nog eens om gevraagd.
+
+**Geen naam.** Die is nergens voor nodig. Wie er een wil, geeft hem op het ouderscherm.
+
+**"Geen limiet" is een echte keuze.** Wie zijn leeftijd invult zou anders ongevraagd een limiet krijgen. Het
+staat als eigen waarde bij het kind (`unlimited`) en niet als een heel groot getal, en het ouderscherm
+heeft er een vinkje voor. Zonder limiet zegt het ouderscherm dat Suri niet vanzelf gaat slapen.
+
+**De tijden.** De middelste knop is het getal uit `session.ts`: tot en met zes het advies van het NJi,
+daarboven ons eigen getal, en dat staat er ook bij. De twee knoppen ernaast zijn een productkeuze.
+
+**Het eerste ding is een gok.** Kiekeboe voor twee en drie, Opgraving voor vier en vijf, de Reuzentand
+vanaf zes. Alle drie gratis en passend bij de leeftijd. Of het de beste eerste indruk is weten we pas als
+kinderen ermee gespeeld hebben.
+
+**Op de plank** staat Suri nu zelf bovenaan, bewegend, in plaats van het icoon. De tegel Verhalen toont de
+Reuzentand, die gratis is, in plaats van een hengelaarsvis met tanden.

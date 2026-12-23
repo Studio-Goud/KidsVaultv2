@@ -54,6 +54,10 @@ hardop gezegd, want een vierjarige leest niet.
 
 Alles hieronder is nagelopen, niet aangenomen.
 
+**De eerste keer openen** (2026-12-23, voor versie 1.1): Suri vraagt de leeftijd en de tijd per dag, en
+geeft dan één ding om te spelen (`src/hub/welcome.ts`, regels in `src/platform/firststart.ts`). Nog niet
+met echte kinderen of ouders getest, en niet in build 116.
+
 **Zesendertig dingen, van jong naar oud:**
 
 | | | leeftijd | |

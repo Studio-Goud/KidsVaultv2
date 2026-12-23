@@ -46,7 +46,7 @@ for (const [page, handle] of pages) {
   // the insets are read once per page load by some games and live by others; set them as a getter
   // the test can change, the way a phone's change when it is unfolded
   await ctx.addInitScript(i => { window.__insetsNow = i; Object.defineProperty(window, '__insets', { get: () => window.__insetsNow, configurable: true }); }, POSES[0].insets);
-  await ctx.addInitScript(() => { window.__guideAlways = true; });
+  await ctx.addInitScript(() => { window.__guideAlways = true; window.__welcome = 0; });
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));

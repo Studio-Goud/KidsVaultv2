@@ -293,9 +293,11 @@ function overview(): void {
     const b = el('button', `kid${save.family.playing === c.id ? ' on' : ''}`);
     b.type = 'button';
     b.innerHTML = `<div class="who"><b>${c.name || T('Without a name', 'Zonder naam')}</b>
-      <span>${c.years} ${T('years', 'jaar')} &middot; ${T('today', 'vandaag')} ${u.minutes} ${T('of', 'van')} ${lim.perDay} ${T('min', 'min')}</span></div>`;
+      <span>${c.years} ${T('years', 'jaar')} &middot; ${T('today', 'vandaag')} ${u.minutes} ${c.unlimited ? '' : `${T('of', 'van')} ${lim.perDay} `}${T('min', 'min')}</span></div>`;
     b.addEventListener('click', () => childScreen(c.id));
     kids.appendChild(b);
+    // a bar that fills up says there is an end; without a limit there is none to show
+    if (c.unlimited) continue;
     const bar = el('div', 'bar');
     bar.appendChild(el('i')).setAttribute('style', `width:${Math.round(100 - (left / lim.perDay) * 100)}%`);
     kids.appendChild(bar);
@@ -551,6 +553,21 @@ function childScreen(id: string): void {
   const dayLine = el('div', 'line');
   dayLine.append(el('label', '', T('Per day', 'Per dag')), day, dayOut);
 
+  const none = el('input');
+  none.type = 'checkbox';
+  none.id = 'unlimited';
+  none.checked = c.unlimited === true;
+  none.addEventListener('change', () => {
+    if (none.checked) c.unlimited = true; else delete c.unlimited;
+    write();
+    childScreen(id);
+  });
+  const noneLine = el('div', 'line');
+  const noneLabel = el('label');
+  noneLabel.htmlFor = 'unlimited';
+  noneLabel.textContent = T('No limit', 'Geen limiet');
+  noneLine.append(noneLabel, none);
+
   const advice = limitIsGuidance(c.years)
     ? T(
       `The Nederlands Jeugdinstituut advises ${limitsForAge(c.years).perDay} minutes a day at this age.`,
@@ -592,12 +609,16 @@ function childScreen(id: string): void {
   show(
     el('h1', '', c.name || T('This child', 'Dit kind')),
     panel(T('Who', 'Wie'), whoLine),
-    panel(T('How long', 'Hoe lang'), dayLine,
+    // without a limit there is no number to set and no end to warn for, so neither is shown
+    panel(T('How long', 'Hoe lang'), ...(c.unlimited ? [noneLine, el('p', 'note quiet', T(
+      'Suri does not go to sleep by himself now. Switch this off and there is a time per day again.',
+      'Suri gaat nu niet vanzelf slapen. Zet dit uit, dan is er weer een tijd per dag.'))] : [dayLine,
       el('p', 'note quiet', advice),
+      noneLine,
       warnLine,
       el('p', 'note quiet', T(
         'Off is the researched setting (Hiniker and others, CHI 2016): a warning before the end made the handover harder, not easier; a last game that finishes properly works better. On, Suri says "two more minutes" once, out loud.',
-        'Uit is de onderzochte stand (Hiniker e.a., CHI 2016): een waarschuwing vooraf bleek het stoppen juist moeilijker te maken; een laatste spelletje dat netjes afloopt werkt beter. Aan betekent dat Suri één keer hardop "nog twee minuten" zegt.'))),
+        'Uit is de onderzochte stand (Hiniker e.a., CHI 2016): een waarschuwing vooraf bleek het stoppen juist moeilijker te maken; een laatste spelletje dat netjes afloopt werkt beter. Aan betekent dat Suri één keer hardop "nog twee minuten" zegt.'))])),
     panel(T('What is on offer', 'Wat er te doen is'),
       el('p', 'note', T(
         'Nothing chosen means everything. Choose one or more and the rest is put away.',
