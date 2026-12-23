@@ -1,0 +1,35 @@
+# Hands a rejected version back to Apple with a new build, a note to the reviewer and the store
+# pictures. Only when someone presses Run workflow. scripts/asc-submit.mjs says what it checks first.
+name: App Store submit
+
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "Build number to submit"
+        required: true
+        default: "116"
+      submit:
+        description: "Really submit (off: only look, change nothing)"
+        type: boolean
+        default: true
+
+# two of these at once would place every picture twice
+concurrency: asc-submit
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Submit
+        env:
+          APPLE_API_KEY_BASE64: ${{ secrets.APPLE_API_KEY_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          BUILD: ${{ inputs.build }}
+          SUBMIT: ${{ inputs.submit }}
+        run: node scripts/asc-submit.mjs

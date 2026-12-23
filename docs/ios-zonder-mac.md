@@ -87,6 +87,15 @@ versielabel pushen.
   Wat Apple bij Suri over 1.3 vroeg en hoe dat is opgelost, staat in `docs/decisions.md`.
 - **Leeftijdsband** (*Made for Kids*): kan na goedkeuring niet meer terug.
 
+## Opnieuw indienen na een afwijzing
+
+De workflow **App Store submit** (`.github/workflows/asc-submit.yml`, `scripts/asc-submit.mjs`) doet het
+met dezelfde sleutel als de bouwstraat: hij kiest de build, schrijft de uitleg in de notitie voor de
+keurder, zet de beelden uit `docs/store/appstore/` op de winkelpagina en dient de afgewezen inzending
+opnieuw in. Hij kijkt eerst of alles klopt en stopt anders zonder iets te veranderen; met *Really submit*
+uit kijkt hij alleen. Antwoorden op het bericht van de keurder kan Apple's API niet. De uitleg van de
+crash staat vast in het script: pas `NOTE` aan voor een volgende afwijzing.
+
 ## Fouten die we tegenkwamen, met de oplossing
 
 | Melding | Oorzaak | Oplossing |
@@ -97,6 +106,7 @@ versielabel pushen.
 | Bundle ID "is not available" bij registreren | cloud signing had hem al aangemaakt ("XC …") | overslaan, hij staat al in de lijst |
 | `The job was not acquired by Runner ... after multiple attempts` | GitHub had geen vrije Mac | opnieuw starten |
 | Geen stem op de iPhone, wel in de browser | met de schakelaar op stil dempt iOS Web Audio | `AVAudioSession` op `.playback` in `AppDelegate.swift`, plus `navigator.audioSession.type = 'playback'` in de pagina |
+| Afgewezen: *crashed on launch* (2.1(a)), build 114 | gebouwd met Xcode 27 zonder scene; iOS 27 stopt zo'n app (TN3187) | `UIApplicationSceneManifest` in `Info.plist` en een `SceneDelegate`; de bouwstraat start de app nu eerst in een simulator |
 | "App niet beschikbaar in jouw land" in de App Store | de app is nog niet goedgekeurd | wachten; de keuring duurde bij Suri dagen, niet uren |
 
 ## Een nieuwe app, kort
