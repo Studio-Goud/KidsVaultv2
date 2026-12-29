@@ -10,6 +10,10 @@
  * chosen, a note already written and a picture already in place are left alone. The submission is
  * the last step, so a run that fails halfway has submitted nothing.
  *
+ * On 2026-12-28 build 116 was sent back for one thing: the promotional image of the purchase was the app
+ * icon (guideline 2.3.2). Apple says it may be deleted if the purchase is not promoted, and it is not, so
+ * DROP_IMAGE=true takes it away. The picture itself is not lost: it is the icon in public/icons.
+ *
  * Answering the reviewer's message itself is not in Apple's API, so the explanation goes in the notes
  * for the reviewer, which they read with every submission.
  *
@@ -20,8 +24,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { APP, call, get, sleep } from './asc.mjs';
 
 const VERSION = '1.0', BUILD = String(process.env.BUILD ?? '').trim(), SUBMIT = process.env.SUBMIT === 'true';
+const DROP = process.env.DROP_IMAGE === 'true';
 const POLL = Number(process.env.ASC_POLL ?? 5000);
 const DIR = 'docs/store/appstore';
+const IMAGE_NOTE = 'The promotional image of the in-app purchase was the same as the app icon (guideline 2.3.2). We have deleted it, because we do not plan to promote the in-app purchase.';
 const NOTE = `Build ${BUILD} fixes the crash on launch reported for build 114 (guideline 2.1(a)). Build 114 was built with the iOS 27 SDK but had not yet adopted the UIScene life cycle, so it stopped at launch on iPadOS 27. We have tested that build ${BUILD} launches, in the iOS 27 simulator (iPad and iPhone) and on an iPhone.`;
 /** which folder of pictures belongs to which screen, in Apple's words */
 const SCREENS = {
@@ -70,6 +76,18 @@ const iaps = (await get(`/v1/apps/${APP}/inAppPurchasesV2?fields[inAppPurchases]
 for (const x of iaps) say(`purchase ${x.attributes.name}: ${x.attributes.state}`);
 if (!items.some(x => holds(x, 'inAppPurchaseVersion') && x.attributes.state !== 'REMOVED')
   && !iaps.some(x => ['WAITING_FOR_REVIEW', 'IN_REVIEW', 'APPROVED'].includes(x.attributes.state))) stop('The purchase is not part of the submission.');
+
+// what the reviewer sees beside the purchase in this submission
+const sold = holds(items.find(x => holds(x, 'inAppPurchaseVersion') && x.attributes.state !== 'REMOVED') ?? {}, 'inAppPurchaseVersion');
+const promo = async () => (sold ? (await get(`/v1/inAppPurchaseVersions/${sold}/images?fields[inAppPurchaseImages]=fileName&limit=50`)).data : []);
+const images = await promo();
+say(`promotional images of the purchase: ${images.length}${images.length ? ` (${images.map(i => i.attributes?.fileName ?? i.id).join(', ')})${DROP ? ', to delete' : ''}` : ''}`);
+if (DROP && !sold) stop('The purchase is not in this submission, so its promotional image cannot be found. Delete it by hand in App Store Connect.');
+const detail = (await get(`/v1/appStoreVersions/${version.id}/appStoreReviewDetail`)).data;
+const old = detail?.attributes.notes ?? '';
+if (!detail) stop('There are no contact details for the reviewer.');
+// Apple saw an image: finding none means looking in the wrong place, unless an earlier run took it away
+if (DROP && !images.length && !old.includes(IMAGE_NOTE)) stop('No promotional image found, although Apple saw one. Look at the purchase in App Store Connect; if you deleted it yourself, run this again with the image box off.');
 
 const locs = (await get(`/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations?fields[appStoreVersionLocalizations]=locale&limit=50`)).data;
 const locale = { en: locs.find(l => l.attributes.locale === 'en-US'), nl: locs.find(l => l.attributes.locale.startsWith('nl')) };
@@ -120,11 +138,9 @@ const chosen = (await get(`/v1/appStoreVersions/${version.id}/relationships/buil
 if (chosen !== build.id) await call('PATCH', `/v1/appStoreVersions/${version.id}/relationships/build`, { type: 'builds', id: build.id });
 say(`build ${BUILD} chosen`);
 
-const detail = (await get(`/v1/appStoreVersions/${version.id}/appStoreReviewDetail`)).data;
-const old = detail?.attributes.notes ?? '';
-if (!detail) stop('There are no contact details for the reviewer.');
-if (!old.includes(NOTE)) {
-  const notes = old ? `${NOTE}\n\n${old}` : NOTE;
+const fresh = [...(DROP ? [IMAGE_NOTE] : []), NOTE].filter(n => !old.includes(n));
+if (fresh.length) {
+  const notes = [...fresh, ...(old ? [old] : [])].join('\n\n');
   if (notes.length > 4000) stop(`The note to the reviewer would be ${notes.length} characters, and 4000 fit.`);
   await call('PATCH', `/v1/appStoreReviewDetails/${detail.id}`, { type: 'appStoreReviewDetails', id: detail.id, attributes: { notes } });
 }
@@ -177,6 +193,14 @@ for (const w of wanted.filter(w => !same(w.now, w.files))) {
   for (let go = 0; go < 24 && (!same(now, w.files) || now.some(p => p.state === 'ASSET_PROCESSING')); go++) { await sleep(POLL); now = await placed(w); }
   if (!same(now, w.files) || now.some(p => ['ASSET_PROCESSING', 'FAILED'].includes(p.state))) stop(`pictures ${w.lang} ${w.group}: not in place yet. Nothing was submitted; run this again.`);
   say(`pictures ${w.lang} ${w.group}: ${now.length} in place`);
+}
+
+if (DROP) {
+  for (const i of images) await call('DELETE', `/v2/inAppPurchaseImages/${i.id}`);
+  let left = await promo();
+  for (let go = 0; go < 12 && left.length; go++) { await sleep(POLL); left = await promo(); }
+  if (left.length) stop('The promotional image is still there. Nothing was submitted; delete it by hand in App Store Connect and run this again.');
+  say('no promotional image left at the purchase');
 }
 
 // ---------------------------------------------------------------- and only then submit

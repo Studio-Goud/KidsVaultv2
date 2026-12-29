@@ -9,6 +9,10 @@ on:
         description: "Build number to submit"
         required: true
         default: "116"
+      drop_image:
+        description: "Delete the promotional image of the purchase (Apple, 28 December)"
+        type: boolean
+        default: true
       submit:
         description: "Really submit (off: only look, change nothing)"
         type: boolean
@@ -32,4 +36,5 @@ jobs:
           APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
           BUILD: ${{ inputs.build }}
           SUBMIT: ${{ inputs.submit }}
+          DROP_IMAGE: ${{ inputs.drop_image }}
         run: node scripts/asc-submit.mjs
