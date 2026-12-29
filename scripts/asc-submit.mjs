@@ -13,6 +13,10 @@
  * On 2026-12-28 build 116 was sent back for one thing: the promotional image of the purchase was the app
  * icon (guideline 2.3.2). Apple says it may be deleted if the purchase is not promoted, and it is not, so
  * DROP_IMAGE=true takes it away. The picture itself is not lost: it is the icon in public/icons.
+ * The first try, on 2026-12-29, was refused: only the app was rejected, so the purchase stayed locked inside
+ * the returned submission, and nothing can be added to that one again. So the old submission is withdrawn
+ * first, then the image goes, and the app and the purchase go into a new submission together. A run that
+ * stops halfway has submitted nothing, and the next one goes on from where Apple says things are.
  *
  * Answering the reviewer's message itself is not in Apple's API, so the explanation goes in the notes
  * for the reviewer, which they read with every submission.
@@ -58,7 +62,7 @@ if (['WAITING_FOR_REVIEW', 'IN_REVIEW', 'ACCEPTED', 'PENDING_DEVELOPER_RELEASE',
   say('Already with Apple, or past it. Nothing to do.');
   process.exit(0);
 }
-if (!['REJECTED', 'METADATA_REJECTED', 'DEVELOPER_REJECTED', 'INVALID_BINARY', 'PREPARE_FOR_SUBMISSION'].includes(state)) stop(`A version in state ${state} cannot be changed.`);
+if (!['REJECTED', 'METADATA_REJECTED', 'DEVELOPER_REJECTED', 'INVALID_BINARY', 'PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW'].includes(state)) stop(`A version in state ${state} cannot be changed.`);
 
 const build = (await get(`/v1/builds?filter[app]=${APP}&filter[version]=${BUILD}&fields[builds]=version,processingState,expired`)).data[0] ?? stop(`Build ${BUILD} is not in App Store Connect.`);
 say(`build ${BUILD}: ${build.attributes.processingState}`);
@@ -66,23 +70,34 @@ if (build.attributes.processingState !== 'VALID' || build.attributes.expired) st
 
 const subs = (await get(`/v1/reviewSubmissions?filter[app]=${APP}&filter[state]=READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES&limit=10`)).data;
 for (const s of subs) say(`submission ${s.attributes.submittedDate ?? '(draft)'}: ${s.attributes.state}`);
-const sub = subs.find(s => s.attributes.state === 'UNRESOLVED_ISSUES') ?? stop('There is no rejected submission to send again.');
-const items = (await get(`/v1/reviewSubmissions/${sub.id}/items?include=appStoreVersion,inAppPurchaseVersion&limit=50`)).data;
+const sub = subs.find(s => s.attributes.state === 'UNRESOLVED_ISSUES');
+if (subs.some(s => ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(s.attributes.state))) stop('Another submission is with Apple already.');
 const holds = (x, rel) => x.relationships?.[rel]?.data?.id;
+const inside = async id => (await get(`/v1/reviewSubmissions/${id}/items?include=appStoreVersion,inAppPurchaseVersion&limit=50`)).data.filter(x => x.attributes.state !== 'REMOVED');
+const items = sub ? await inside(sub.id) : [];
 for (const x of items) say(`  item ${holds(x, 'appStoreVersion') ? 'app version' : holds(x, 'inAppPurchaseVersion') ? 'purchase' : 'other'}: ${x.attributes.state}`);
-if (!items.some(x => holds(x, 'appStoreVersion') === version.id && x.attributes.state !== 'REMOVED')) stop('The rejected submission does not hold this version.');
+
 // the first purchase has to go to review together with the app, or the reviewer finds a button that sells nothing
 const iaps = (await get(`/v1/apps/${APP}/inAppPurchasesV2?fields[inAppPurchases]=name,state&limit=10`)).data;
 for (const x of iaps) say(`purchase ${x.attributes.name}: ${x.attributes.state}`);
-if (!items.some(x => holds(x, 'inAppPurchaseVersion') && x.attributes.state !== 'REMOVED')
-  && !iaps.some(x => ['WAITING_FOR_REVIEW', 'IN_REVIEW', 'APPROVED'].includes(x.attributes.state))) stop('The purchase is not part of the submission.');
-
-// what the reviewer sees beside the purchase in this submission
-const sold = holds(items.find(x => holds(x, 'inAppPurchaseVersion') && x.attributes.state !== 'REMOVED') ?? {}, 'inAppPurchaseVersion');
-const promo = async () => (sold ? (await get(`/v1/inAppPurchaseVersions/${sold}/images?fields[inAppPurchaseImages]=fileName&limit=50`)).data : []);
+if (iaps.length !== 1) stop(`One purchase was expected, and there are ${iaps.length}.`);
+/** the newest version of the purchase, which is the one that goes to review */
+const newest = async () => (await get(`/v2/inAppPurchases/${iaps[0].id}/versions?fields[inAppPurchaseVersions]=version,state&limit=50`)).data
+  .sort((a, b) => b.attributes.version - a.attributes.version)[0] ?? stop('The purchase has no version to send in.');
+let sold = await newest();
+say(`purchase version ${sold.attributes.version}: ${sold.attributes.state}`);
+const promo = async () => (await get(`/v1/inAppPurchaseVersions/${sold.id}/images?fields[inAppPurchaseImages]=fileName&limit=50`)).data;
 const images = await promo();
 say(`promotional images of the purchase: ${images.length}${images.length ? ` (${images.map(i => i.attributes?.fileName ?? i.id).join(', ')})${DROP ? ', to delete' : ''}` : ''}`);
-if (DROP && !sold) stop('The purchase is not in this submission, so its promotional image cannot be found. Delete it by hand in App Store Connect.');
+
+const mine = (list, v) => list.some(x => holds(x, 'appStoreVersion') === version.id) && list.some(x => holds(x, 'inAppPurchaseVersion') === v.id);
+const others = list => list.filter(x => holds(x, 'appStoreVersion') !== version.id && !holds(x, 'inAppPurchaseVersion'));
+// the returned submission can go back as it is only if it still holds both and nothing inside a locked item has to change
+const anew = !sub || !mine(items, sold) || (DROP && images.length > 0);
+if (anew && others(items).length) stop('The returned submission holds something besides the app and the purchase. Look in App Store Connect.');
+let draft = subs.find(s => s.attributes.state === 'READY_FOR_REVIEW');
+if (anew && draft && others(await inside(draft.id)).length) stop('The draft submission holds something besides the app and the purchase. Look in App Store Connect.');
+say(anew ? 'plan: withdraw the returned submission and send the app and the purchase in a new one' : 'plan: send the returned submission again');
 const detail = (await get(`/v1/appStoreVersions/${version.id}/appStoreReviewDetail`)).data;
 const old = detail?.attributes.notes ?? '';
 if (!detail) stop('There are no contact details for the reviewer.');
@@ -195,21 +210,80 @@ for (const w of wanted.filter(w => !same(w.now, w.files))) {
   say(`pictures ${w.lang} ${w.group}: ${now.length} in place`);
 }
 
-if (DROP) {
-  for (const i of images) await call('DELETE', `/v2/inAppPurchaseImages/${i.id}`);
-  let left = await promo();
-  for (let go = 0; go < 12 && left.length; go++) { await sleep(POLL); left = await promo(); }
-  if (left.length) stop('The promotional image is still there. Nothing was submitted; delete it by hand in App Store Connect and run this again.');
-  say('no promotional image left at the purchase');
+const refused = e => / 409 /.test(e.message);
+let send = sub?.id;
+if (anew) {
+  if (sub && items.length) {
+    try {
+      await call('PATCH', `/v1/reviewSubmissions/${sub.id}`, { type: 'reviewSubmissions', id: sub.id, attributes: { canceled: true } });
+    } catch (e) {
+      if (!refused(e)) throw e;
+      // Apple does not cancel every returned submission; taking its items out does the same. The purchase first:
+      // if that is refused, nothing has changed
+      say(`cancelling was refused, so the items are taken out one by one (${e.message.slice(0, 200)})`);
+      for (const x of [...items].sort((a, b) => Number(!!holds(b, 'inAppPurchaseVersion')) - Number(!!holds(a, 'inAppPurchaseVersion')))) {
+        await call('PATCH', `/v1/reviewSubmissionItems/${x.id}`, { type: 'reviewSubmissionItems', id: x.id, attributes: { removed: true } });
+      }
+    }
+    const busy = async () => (await inside(sub.id)).length > 0 || (await get(`/v1/reviewSubmissions/${sub.id}`)).data.attributes.state === 'CANCELING';
+    let wait = await busy();
+    for (let go = 0; go < 36 && wait; go++) { await sleep(POLL); wait = await busy(); }
+    if (wait) stop('Apple is still busy withdrawing the returned submission. Nothing was submitted; run this again in ten minutes.');
+    say('returned submission withdrawn');
+  }
+
+  if (DROP && images.length) {
+    for (let go = 0; go < 12 && ['READY_FOR_REVIEW', 'WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(sold.attributes.state); go++) { await sleep(POLL); sold = await newest(); }
+    say(`purchase version ${sold.attributes.version}: ${sold.attributes.state}`);
+    try {
+      for (const i of images) await call('DELETE', `/v2/inAppPurchaseImages/${i.id}`);
+    } catch (e) {
+      if (!refused(e)) throw e;
+      // a version that has been to review may stay read-only for good; Apple's way is then a new version with the same text
+      const texts = async () => (await get(`/v1/inAppPurchaseVersions/${sold.id}/localizations?limit=50`)).data.map(l => l.attributes);
+      const old = await texts();
+      if (!old.length) stop('The purchase has no name to copy to a new version.');
+      sold = (await call('POST', '/v1/inAppPurchaseVersions', { type: 'inAppPurchaseVersions', relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id: iaps[0].id } } } })).data;
+      const there = await texts();
+      for (const l of old.filter(l => !there.some(t => t.locale === l.locale))) await call('POST', '/v2/inAppPurchaseLocalizations', {
+        type: 'inAppPurchaseLocalizations', attributes: { locale: l.locale, name: l.name, ...(l.description ? { description: l.description } : {}) },
+        relationships: { version: { data: { type: 'inAppPurchaseVersions', id: sold.id } } },
+      });
+      for (const i of await promo()) await call('DELETE', `/v2/inAppPurchaseImages/${i.id}`);
+      const now = await texts();
+      if (now.length !== old.length || old.some(l => !now.some(t => t.locale === l.locale && t.name === l.name && (t.description ?? '') === (l.description ?? '')))) stop('The new version of the purchase does not have the same text as the old one. Nothing was submitted.');
+      say(`new version of the purchase with the same text (${now.length} languages)`);
+    }
+    let left = await promo();
+    for (let go = 0; go < 12 && left.length; go++) { await sleep(POLL); left = await promo(); }
+    if (left.length) stop('The promotional image is still there. Nothing was submitted; delete it by hand in App Store Connect and run this again.');
+    say('no promotional image left at the purchase');
+  }
+
+  // an earlier run may have left a draft behind, and Apple does not let a draft be thrown away
+  draft ??= (await call('POST', '/v1/reviewSubmissions', { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } })).data;
+  const had = await inside(draft.id);
+  for (const [rel, type, id] of [['appStoreVersion', 'appStoreVersions', version.id], ['inAppPurchaseVersion', 'inAppPurchaseVersions', sold.id]]) {
+    if (had.some(x => holds(x, rel) === id)) continue;
+    try {
+      await call('POST', '/v1/reviewSubmissionItems', { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: draft.id } }, [rel]: { data: { type, id } } } });
+    } catch (e) {
+      if (rel === 'inAppPurchaseVersion' && refused(e)) say('Apple wants the first purchase added by hand: App Store Connect, In-App Purchases, Suri compleet, Add for Review, choose the draft with version 1.0, then Submit for Review.');
+      throw e;
+    }
+  }
+  if (!mine(await inside(draft.id), sold)) stop('The app and the purchase are not both in the new submission. Nothing was submitted.');
+  say('app and purchase together in a new submission');
+  send = draft.id;
 }
 
 // ---------------------------------------------------------------- and only then submit
 
-for (const x of items.filter(x => x.attributes.state === 'REJECTED')) await call('PATCH', `/v1/reviewSubmissionItems/${x.id}`, { type: 'reviewSubmissionItems', id: x.id, attributes: { resolved: true } });
-await call('PATCH', `/v1/reviewSubmissions/${sub.id}`, { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } });
+if (!anew) for (const x of items.filter(x => x.attributes.state === 'REJECTED')) await call('PATCH', `/v1/reviewSubmissionItems/${x.id}`, { type: 'reviewSubmissionItems', id: x.id, attributes: { resolved: true } });
+await call('PATCH', `/v1/reviewSubmissions/${send}`, { type: 'reviewSubmissions', id: send, attributes: { submitted: true } });
 let end = '';
 for (let go = 0; go < 12; go++) {
-  end = (await get(`/v1/reviewSubmissions/${sub.id}`)).data.attributes.state;
+  end = (await get(`/v1/reviewSubmissions/${send}`)).data.attributes.state;
   if (['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(end)) break;
   await sleep(POLL);
 }

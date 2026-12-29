@@ -217,7 +217,9 @@ browser en op Android is er geen plug-in en staat alles open; Google Play Billin
 
 **Geen promotieplaatje bij de aankoop.** Laat *Promotional Image* bij de aankoop leeg. Apple stuurde build 116 op
 28 december 2026 terug omdat daar het icoon van de app stond (richtlijn 2.3.2). Het is alleen nodig als de aankoop
-los in de App Store wordt getoond, en dan moet het een eigen beeld zijn. `scripts/asc-submit.mjs` haalt het weg.
+los in de App Store wordt getoond, en dan moet het een eigen beeld zijn. `scripts/asc-submit.mjs` haalt het weg. Zolang de
+aankoop in een teruggestuurde inzending zit, laat Apple er niets aan wijzigen; het script trekt die daarom eerst in en
+zet app en aankoop samen in een nieuwe.
 
 **Testen in TestFlight.** Aankopen in TestFlight zijn gratis: ze lopen via Apple's sandbox, je koopt
 met je eigen Apple ID en er wordt niets afgeschreven. Wat je nagaat op een iPhone:
