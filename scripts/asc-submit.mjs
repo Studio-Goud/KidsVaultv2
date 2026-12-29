@@ -73,7 +73,9 @@ for (const s of subs) say(`submission ${s.attributes.submittedDate ?? '(draft)'}
 const sub = subs.find(s => s.attributes.state === 'UNRESOLVED_ISSUES');
 if (subs.some(s => ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(s.attributes.state))) stop('Another submission is with Apple already.');
 const holds = (x, rel) => x.relationships?.[rel]?.data?.id;
-const inside = async id => (await get(`/v1/reviewSubmissions/${id}/items?include=appStoreVersion,inAppPurchaseVersion&limit=50`)).data.filter(x => x.attributes.state !== 'REMOVED');
+// Apple throws a cancelled submission away altogether (seen on 2026-12-29), so one that is not found is empty
+const gone = none => e => { if (/: 404 /.test(e.message)) return none; throw e; };
+const inside = async id => (await get(`/v1/reviewSubmissions/${id}/items?include=appStoreVersion,inAppPurchaseVersion&limit=50`).catch(gone({ data: [] }))).data.filter(x => x.attributes.state !== 'REMOVED');
 const items = sub ? await inside(sub.id) : [];
 for (const x of items) say(`  item ${holds(x, 'appStoreVersion') ? 'app version' : holds(x, 'inAppPurchaseVersion') ? 'purchase' : 'other'}: ${x.attributes.state}`);
 
@@ -225,7 +227,7 @@ if (anew) {
         await call('PATCH', `/v1/reviewSubmissionItems/${x.id}`, { type: 'reviewSubmissionItems', id: x.id, attributes: { removed: true } });
       }
     }
-    const busy = async () => (await inside(sub.id)).length > 0 || (await get(`/v1/reviewSubmissions/${sub.id}`)).data.attributes.state === 'CANCELING';
+    const busy = async () => (await inside(sub.id)).length > 0 || (await get(`/v1/reviewSubmissions/${sub.id}`).catch(gone(null)))?.data.attributes.state === 'CANCELING';
     let wait = await busy();
     for (let go = 0; go < 36 && wait; go++) { await sleep(POLL); wait = await busy(); }
     if (wait) stop('Apple is still busy withdrawing the returned submission. Nothing was submitted; run this again in ten minutes.');
